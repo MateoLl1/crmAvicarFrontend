@@ -13,13 +13,20 @@ export class AmountService {
 
   constructor(private http: HttpClient) {}
 
-  getAll(): Observable<AmountModel[]> {
-    return this.http
-      .get<ApiResponse<AmountModel[]>>(this.baseUrl)
-      .pipe(
-        map(response => response.data),
-        catchError(Handle.render)
-      );
+  getAll(
+    page: number = 1,
+    perPage: number = 5,
+    sortBy: string = 'id',
+    sortOrder: string = 'asc',
+    search: string = ''
+  ): Observable<ApiResponse<AmountModel[]>> {
+    let params = `?page=${page}&per_page=${perPage}&sort_by=${sortBy}&sort_order=${sortOrder}`;
+    if (search) {
+      params += `&search=${search}`;
+    }
+
+    return this.http.get<ApiResponse<AmountModel[]>>(`${this.baseUrl}${params}`)
+      .pipe(catchError(Handle.render));
   }
   show(id: number): Observable<AmountModel> {
     return this.http

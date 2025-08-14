@@ -11,13 +11,20 @@
         <h1 class="modal-title fs-5" id="exampleModalLabel">Amount</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
+      <!--   STAR FILTERS    -->
+      <div>
+
+      </div>
+      <!--   END FILTERS    -->
       <div class="modal-body">
         <!--   STAR BUTTONS    -->
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-primary flex-fill d-flex" (click)="newAmount()">New</button>
           <button type="button" class="btn btn-warning flex-fill"  (click)="selectAmount(selectedAmount!)">Edit</button>
           <button type="button" class="btn btn-primary flex-fill">Print</button>
-          <button type="button" class="btn btn-danger flex-fill" (click)="deleteAmount(selectedAmount?.id!)">Delete</button>
+          <button type="button" class="btn btn-danger flex-fill" (click)="deleteAmount(selectedAmount?.id!)">
+<!--            <mat-icon>delete_outline</mat-icon>-->
+            Delete</button>
         </div>
         <!--   END BUTTONS    -->
         <!--   STAR FORM    -->
@@ -40,7 +47,11 @@
             <thead>
             <tr>
               <th scope="col"></th>
-              <th scope="col">First</th>
+              <th scope="col" class="d-flex align-items-center"
+                  (click)="changeSort('value')" style="cursor:pointer">
+                <p class="m-0 me-1">Value</p>
+                <span *ngIf="sortBy === 'value'">{{ sortOrder === 'asc' ? '▲' : '▼' }}</span>
+              </th>
             </tr>
             </thead>
             <tbody>
@@ -64,6 +75,33 @@
           </table>
         </div>
         <!-- END   LIST    -->
+        <!-- STAR PAGINATION    -->
+        <div class="d-flex justify-content-center mt-3">
+          <nav aria-label="Page navigation example">
+            <ul class="pagination">
+              <!-- Botón Anterior -->
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <button class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
+                  &laquo;
+                </button>
+              </li>
+
+              <!-- Botones de página dinámicos -->
+              <li class="page-item" *ngFor="let page of [].constructor(lastPage); let i = index"
+                  [class.active]="currentPage === (i + 1)">
+                <button class="page-link" (click)="getAmounts(i + 1)">{{ i + 1 }}</button>
+              </li>
+
+              <!-- Botón Siguiente -->
+              <li class="page-item" [class.disabled]="currentPage === lastPage">
+                <button class="page-link" (click)="nextPage()" [disabled]="currentPage === lastPage">
+                  &raquo;
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <!-- END PAGINATION    -->
       </div>
     </div>
   </div>

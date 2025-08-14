@@ -20,6 +20,12 @@ export class AmountsComponent implements OnInit{
   amounts: AmountModel[] = []
   selectedAmount: AmountModel | null = null;
   showForm: boolean = false;
+  currentPage = 1;
+  lastPage = 1;
+  perPage = 5;
+  total = 0;
+  sortBy: string = 'id';
+  sortOrder: string = 'asc';
 
   formAmount = signal<FormGroup>(
     new FormGroup({
@@ -31,7 +37,6 @@ export class AmountsComponent implements OnInit{
   }
   ngOnInit() {
     this.getAmounts()
-    console.log('ttt')
   }
 
   onSubmit(amount: AmountModel){
@@ -42,11 +47,13 @@ export class AmountsComponent implements OnInit{
     }
   }
 
-  getAmounts(): void {
-    this.amountService.getAll().subscribe({
-      next: data => {
-        this.amounts = data;
-        console.log('All amounts:', this.amounts);
+  getAmounts(page: number = 1): void {
+    this.amountService.getAll(page, this.perPage, this.sortBy, this.sortOrder).subscribe({
+      next: res => {
+        this.amounts = res.data || [];
+        this.currentPage = res.meta?.current_page || 1;
+        this.lastPage = res.meta?.last_page || 1;
+        this.total = res.meta?.total || 0;
       },
       error: err => console.log(err)
     });
@@ -67,8 +74,7 @@ export class AmountsComponent implements OnInit{
   updateAmount(id: number, amount: AmountModel): void {
     this.amountService.update(id, amount).subscribe({
       next: data => {
-        console.log('Updated:', data);
-        this.getAmounts(); // refrescar lista
+        this.getAmounts();
       },
       error: err => console.log(err)
     });
@@ -116,7 +122,28 @@ export class AmountsComponent implements OnInit{
 
   newAmount() {
     this.selectedAmount = null;
-    this.showForm = true; // mostrar el formulario
-    this.formAmount().reset(); // limpiar campos
+    this.showForm = true;
+    this.formAmount().reset();
+  }
+
+  prevPage() {
+    if (this.currentPage > 1) {
+      this.getAmounts(this.currentPage - 1);
+    }
+  }
+
+  nextPage() {
+    if (this.currentPage < this.lastPage) {
+      this.getAmounts(this.currentPage + 1);
+    }
+  }
+  changeSort(column: string) {
+    if (this.sortBy === column) {
+      this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortBy = column;
+      this.sortOrder = 'asc';
+    }
+    this.getAmounts(1);
   }
 }
