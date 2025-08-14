@@ -25,7 +25,7 @@ export class AmountsComponent implements OnInit{
   showForm: boolean = false;
   currentPage = 1;
   lastPage = 1;
-  perPage = 5;
+  perPage = 10;
   total = 0;
   sortBy: string = 'id';
   sortOrder: string = 'desc';
