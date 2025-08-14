@@ -3,7 +3,7 @@ import {AmountModel} from '../../../models/model.index';
 import {AmountService} from '../../../services/amount.service';
 import {ModalComponent} from '../../../components/modal/modal.component';
 import { CommonModule } from '@angular/common';
-import {FormControl, ReactiveFormsModule, FormGroup, Validators} from '@angular/forms';
+import {FormControl, ReactiveFormsModule, FormGroup, Validators, FormsModule} from '@angular/forms';
 
 @Component({
   selector: 'app-amounts',
@@ -11,7 +11,8 @@ import {FormControl, ReactiveFormsModule, FormGroup, Validators} from '@angular/
   imports: [
     ModalComponent,
     CommonModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    FormsModule
   ],
   templateUrl: './amounts.component.html',
   styleUrl: './amounts.component.css'
@@ -26,6 +27,7 @@ export class AmountsComponent implements OnInit{
   total = 0;
   sortBy: string = 'id';
   sortOrder: string = 'asc';
+  searchTerm: string = '';
 
   formAmount = signal<FormGroup>(
     new FormGroup({
@@ -48,7 +50,7 @@ export class AmountsComponent implements OnInit{
   }
 
   getAmounts(page: number = 1): void {
-    this.amountService.getAll(page, this.perPage, this.sortBy, this.sortOrder).subscribe({
+    this.amountService.getAll(page, this.perPage, this.sortBy, this.sortOrder, this.searchTerm).subscribe({
       next: res => {
         this.amounts = res.data || [];
         this.currentPage = res.meta?.current_page || 1;
@@ -103,18 +105,16 @@ export class AmountsComponent implements OnInit{
   selectOnly(amount: AmountModel) {
     if (this.selectedAmount?.id === amount.id) {
       this.selectedAmount = null;
-      this.showForm = false;
-      this.formAmount().reset();
     } else {
       this.selectedAmount = amount;
-      this.showForm = true;
-      this.formAmount().patchValue({
-        value: amount.value
-      });
     }
+    this.showForm = false;
+    this.formAmount().reset();
   }
 
   selectAmount(amount: AmountModel): void {
+    if (!amount) return;
+    this.showForm = true;
     this.formAmount().patchValue({
       value: amount.value
     });
@@ -145,5 +145,8 @@ export class AmountsComponent implements OnInit{
       this.sortOrder = 'asc';
     }
     this.getAmounts(1);
+  }
+  onSearch(): void {
+    this.getAmounts(1); // reinicia a la primera página con el filtro aplicado
   }
 }

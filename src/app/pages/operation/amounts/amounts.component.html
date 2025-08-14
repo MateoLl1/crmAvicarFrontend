@@ -1,6 +1,6 @@
 <!-- Button trigger modal -->
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
-  Launch demo modal
+  Amounts
 </button>
 
 <!-- Modal -->
@@ -11,17 +11,25 @@
         <h1 class="modal-title fs-5" id="exampleModalLabel">Amount</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <!--   STAR FILTERS    -->
-      <div>
-
-      </div>
-      <!--   END FILTERS    -->
       <div class="modal-body">
+        <!--   STAR FILTERS    -->
+        <div class="input-group mb-3">
+          <input type="text"
+                 class="form-control"
+                 placeholder="Buscar por valor"
+                 [(ngModel)]="searchTerm"
+                 name="searchTerm">
+          <button class="btn btn-outline-primary" type="button" (click)="onSearch()">
+            Buscar
+          </button>
+        </div>
+        <!--   END FILTERS    -->
         <!--   STAR BUTTONS    -->
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-primary flex-fill d-flex" (click)="newAmount()">New</button>
-          <button type="button" class="btn btn-warning flex-fill"  (click)="selectAmount(selectedAmount!)">Edit</button>
-          <button type="button" class="btn btn-primary flex-fill">Print</button>
+          <button type="button" class="btn btn-warning flex-fill"
+                  (click)="selectAmount(selectedAmount!)"
+                  [disabled]="!selectedAmount">Edit</button>          <button type="button" class="btn btn-primary flex-fill">Print</button>
           <button type="button" class="btn btn-danger flex-fill" (click)="deleteAmount(selectedAmount?.id!)">
 <!--            <mat-icon>delete_outline</mat-icon>-->
             Delete</button>
@@ -29,10 +37,14 @@
         <!--   END BUTTONS    -->
         <!--   STAR FORM    -->
         <div *ngIf="showForm">
+          <div class="d-flex justify-content-center">
+            <h1 class="modal-title fs-5 mt-3" >{{ selectedAmount?.id ? 'Edit' : 'Create' }}</h1>
+          </div>
           <form [formGroup]="formAmount()" (ngSubmit)="onSubmit(this.formAmount().value)">
             <div class="form-floating mb-3 py-3 px-2">
-              <div class="mb-3">
-                <input type="number" class="form-control" id="value" placeholder="value" formControlName="value">
+              <div class="form-floating mb-3">
+                <input type="number" class="form-control" id="valueInput" placeholder="value" formControlName="value">
+                <label for="valueInput">value</label>
               </div>
               <div class="d-flex justify-content-center">
                 <button type="submit" class="btn btn-success" [disabled]="formAmount().invalid">Save</button>
