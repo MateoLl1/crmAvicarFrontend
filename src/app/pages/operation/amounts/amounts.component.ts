@@ -4,6 +4,7 @@ import {AmountService} from '../../../services/amount.service';
 import {ModalComponent} from '../../../components/modal/modal.component';
 import { CommonModule } from '@angular/common';
 import {FormControl, ReactiveFormsModule, FormGroup, Validators, FormsModule} from '@angular/forms';
+import {MatIcon} from '@angular/material/icon';
 
 @Component({
   selector: 'app-amounts',
@@ -12,7 +13,8 @@ import {FormControl, ReactiveFormsModule, FormGroup, Validators, FormsModule} fr
     ModalComponent,
     CommonModule,
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
+    MatIcon
   ],
   templateUrl: './amounts.component.html',
   styleUrl: './amounts.component.css'
