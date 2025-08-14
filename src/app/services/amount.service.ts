@@ -1,0 +1,58 @@
+import { Injectable } from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {catchError, map, Observable} from 'rxjs';
+import {AmountModel, ApiResponse} from '../models/model.index';
+import {Handle} from '../exceptions/handler';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AmountService {
+
+  private baseUrl = 'http://localhost:8000/api/amounts';
+
+  constructor(private http: HttpClient) {}
+
+  getAll(): Observable<AmountModel[]> {
+    return this.http
+      .get<ApiResponse<AmountModel[]>>(this.baseUrl)
+      .pipe(
+        map(response => response.data),
+        catchError(Handle.render)
+      );
+  }
+  show(id: number): Observable<AmountModel> {
+    return this.http
+      .get<ApiResponse<AmountModel>>(`${this.baseUrl}/${id}`)
+      .pipe(map(response => response.data),
+        catchError(Handle.render));
+  }
+
+  // Crear nuevo
+  store(amount: AmountModel): Observable<AmountModel> {
+    return this.http
+      .post<ApiResponse<AmountModel>>(this.baseUrl, amount)
+      .pipe(map(response => response.data),
+        catchError(Handle.render));
+  }
+
+  // Actualizar
+  update(id: number, amount: AmountModel): Observable<AmountModel> {
+    return this.http
+      .put<ApiResponse<AmountModel>>(`${this.baseUrl}/${id}`, amount)
+      .pipe(map(response => response.data),
+        catchError(Handle.render));
+  }
+
+  // Eliminar
+  delete(id: number): Observable<void> {
+    return this.http
+      .delete<ApiResponse<null>>(`${this.baseUrl}/${id}`)
+      .pipe(map(() => void 0),
+        catchError(Handle.render));
+  }
+}
+
+
+
+

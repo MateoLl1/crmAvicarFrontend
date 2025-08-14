@@ -1,0 +1,70 @@
+<!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+  Launch demo modal
+</button>
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Amount</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!--   STAR BUTTONS    -->
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-primary flex-fill d-flex" (click)="newAmount()">New</button>
+          <button type="button" class="btn btn-warning flex-fill"  (click)="selectAmount(selectedAmount!)">Edit</button>
+          <button type="button" class="btn btn-primary flex-fill">Print</button>
+          <button type="button" class="btn btn-danger flex-fill" (click)="deleteAmount(selectedAmount?.id!)">Delete</button>
+        </div>
+        <!--   END BUTTONS    -->
+        <!--   STAR FORM    -->
+        <div *ngIf="showForm">
+          <form [formGroup]="formAmount()" (ngSubmit)="onSubmit(this.formAmount().value)">
+            <div class="form-floating mb-3 py-3 px-2">
+              <div class="mb-3">
+                <input type="number" class="form-control" id="value" placeholder="value" formControlName="value">
+              </div>
+              <div class="d-flex justify-content-center">
+                <button type="submit" class="btn btn-success" [disabled]="formAmount().invalid">Save</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <!--   END FORM    -->
+        <!-- STAR   LIST    -->
+        <div>
+          <table class="table">
+            <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">First</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let amount of amounts">
+              <th scope="row">
+                <input
+                  data-bs-toggle="collapse"
+                  href="#collapseExample"
+                  role="button"
+                  aria-expanded="false"
+                  aria-controls="collapseExample"
+                  type="checkbox"
+                  class="form-check-input"
+                  [checked]="selectedAmount?.id === amount.id"
+                  (change)="selectOnly(amount)"
+                />
+              </th>
+              <td>{{ amount.value }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- END   LIST    -->
+      </div>
+    </div>
+  </div>
+</div>

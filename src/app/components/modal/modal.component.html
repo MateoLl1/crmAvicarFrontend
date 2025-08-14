@@ -1,0 +1,42 @@
+<!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" [attr.data-bs-target]="'#' + modalId" data-bs-toggle="modal">
+  Open Modal
+</button>
+
+<!-- Modal -->
+<div class="modal fade" [id]="modalId" tabindex="-1" [attr.aria-labelledby]="modalId + 'Label'" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" [id]="modalId + 'Label'">{{ title }}</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Buttons -->
+        <div class="d-flex gap-2 mb-3">
+          <button *ngFor="let btn of buttons"
+                  type="button"
+                  [class]="'btn ' + (btn.class || 'btn-primary') + ' flex-fill'">
+            {{ btn.label }}
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div *ngIf="tableData.length > 0">
+          <table class="table">
+            <thead>
+            <tr>
+              <th *ngFor="let header of tableHeaders">{{ header }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let row of tableData">
+              <td *ngFor="let val of row.values">{{ val }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
