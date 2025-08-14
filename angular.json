@@ -88,18 +88,15 @@
               }
             ],
             "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "src/styles.css"
             ],
-            "scripts": [
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
-            ]
+            "scripts": []
           }
         }
       }
     }
   },
   "cli": {
-    "analytics": "73bb4c29-4cb0-4d51-b2b4-c6f68050c014"
+    "analytics": "3c37bb88-c96e-451e-b1da-b91b98206495"
   }
 }
