@@ -28,8 +28,9 @@ export class AmountsComponent implements OnInit{
   perPage = 5;
   total = 0;
   sortBy: string = 'id';
-  sortOrder: string = 'asc';
+  sortOrder: string = 'desc';
   searchTerm: string = '';
+  alertMessage: string = '';
 
   formAmount = signal<FormGroup>(
     new FormGroup({
@@ -53,25 +54,25 @@ export class AmountsComponent implements OnInit{
 
   getAmounts(page: number = 1): void {
     this.amountService.getAll(page, this.perPage, this.sortBy, this.sortOrder, this.searchTerm).subscribe({
-      next: res => {
-        this.amounts = res.data || [];
-        this.currentPage = res.meta?.current_page || 1;
-        this.lastPage = res.meta?.last_page || 1;
-        this.total = res.meta?.total || 0;
+      next: response => {
+        this.amounts = response.data || [];
+        this.currentPage = response.meta?.current_page || 1;
+        this.lastPage = response.meta?.last_page || 1;
+        this.total = response.meta?.total || 0;
       },
       error: err => console.log(err)
     });
   }
 
   createAmount(amount: AmountModel): void {
-    this.amountService.store(amount).subscribe(
-      response =>{
-        this.saveAmount(amount)
+    this.amountService.store(amount).subscribe({
+      next: (response) => {
+        this.amounts.unshift(response);
+        this.alertMessage = 'Registro creado con éxito';
         this.formAmount().reset();
-        // this.getAmounts()
       },
-      err => console.log(err)
-    );
+      error: err => this.alertMessage = 'Error al crear el registro'
+    });
   }
 
 
