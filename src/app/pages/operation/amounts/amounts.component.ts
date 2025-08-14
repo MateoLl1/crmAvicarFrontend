@@ -1,7 +1,6 @@
 import {Component, OnInit, signal} from '@angular/core';
 import {AmountModel} from '../../../models/model.index';
 import {AmountService} from '../../../services/amount.service';
-import {ModalComponent} from '../../../components/modal/modal.component';
 import { CommonModule } from '@angular/common';
 import {FormControl, ReactiveFormsModule, FormGroup, Validators, FormsModule} from '@angular/forms';
 import {MatIcon} from '@angular/material/icon';
@@ -10,7 +9,6 @@ import {MatIcon} from '@angular/material/icon';
   selector: 'app-amounts',
   standalone: true,
   imports: [
-    ModalComponent,
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
