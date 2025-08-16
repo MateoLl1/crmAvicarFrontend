@@ -1,4 +1,59 @@
-/* You can add global styles to this file, and also import other style files */
+/********************* TIPOGRAFÍA GLOBAL **************************/
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Open Sans", sans-serif; /* texto por defecto */
+  font-weight: 400;
+}
+
+/* Titulares y logotipo → Poppins Bold */
+h1,
+h2,
+h3 {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700; /* Bold */
+}
+
+app-logo-text {
+  font-family: "Poppins", sans-serif !important;
+  font-weight: 700 !important; /* logotipo igual que titulares */
+}
+
+/* Subtítulos y encabezados → Poppins Medium */
+h4,
+h5,
+h6,
+.subtitle {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500; /* Medium */
+}
+
+/* Textos y contenido → Open Sans Regular */
+p,
+li,
+a,
+button,
+input,
+mat-label,
+span {
+  font-family: "Open Sans", sans-serif;
+  font-weight: 400; /* Regular */
+}
+
+/********************* LOGO TEXT **************************/
+#logo-text {
+  font-family: "Roboto", sans-serif !important;
+  font-weight: 900 !important; /* Black: más grueso que Bold */
+  text-shadow: 1px 0 currentColor, -1px 0 currentColor, 0 1px currentColor,
+    0 -1px currentColor, 1px 1px currentColor, -1px -1px currentColor,
+    1px -1px currentColor, -1px 1px currentColor; /* sombras diagonales extra */
+}
+
+/********************* COLORES DEL SISTEMA **************************/
+
+:root {
+  --color-primary: #0d47a1;
+}

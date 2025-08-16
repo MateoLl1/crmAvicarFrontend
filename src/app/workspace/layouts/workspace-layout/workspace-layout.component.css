@@ -1,0 +1,19 @@
+.dashboard-container {
+  height: 100vh; /* ocupa todo el alto de la pantalla */
+}
+
+/* opcional: si quieres que el drawer y el content también llenen */
+mat-drawer,
+mat-drawer-content {
+  height: 100%;
+}
+
+.sidebar {
+  background-color: var(--color-primary); /* 🎨 usa la variable global */
+  color: #fff;
+}
+
+.sidebar mat-icon,
+.sidebar span {
+  color: #fff;
+}
