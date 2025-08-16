@@ -1,1 +1,66 @@
-asdsad
+<div class="grid h-screen">
+  <!-- Columna izquierda: formulario -->
+  <div
+    class="col-12 md:col-6 flex align-items-center justify-content-center bg-white"
+  >
+    <div style="width: 100%; max-width: 400px">
+      <!-- Selector de idioma -->
+      <div class="flex justify-content-end mb-4">
+        <button mat-button class="flex align-items-center gap-2">
+          ES
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+      </div>
+
+      <!-- Logo centrado -->
+      <div class="flex justify-content-center mb-5">
+        <app-logo-text variant="color" [size]="70"></app-logo-text>
+      </div>
+
+      <!-- Formulario -->
+      <form>
+        <!-- Usuario -->
+        <mat-form-field appearance="outline" class="w-full mb-3">
+          <mat-label>Usuario</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input matInput placeholder="Correo electrónico o usuario" />
+        </mat-form-field>
+
+        <!-- Contraseña -->
+        <mat-form-field appearance="outline" class="w-full mb-3 password-field">
+          <mat-label>Contraseña</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+
+          <input
+            matInput
+            [type]="hide ? 'password' : 'text'"
+            placeholder="Contraseña"
+            autocomplete="current-password"
+            required
+          />
+        </mat-form-field>
+
+        <!-- Botón Ingresar -->
+        <button mat-flat-button color="accent" class="w-full py-2 mb-3">
+          Ingresar
+        </button>
+
+        <!-- Recordar contraseña -->
+        <div class="text-center">
+          <a href="#">¿Recordar contraseña?</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Columna derecha: bienvenida -->
+  <div
+    class="col-12 md:col-6 flex justify-content-center align-items-center p-6 text-white"
+    style="background-color: #0a2d5e"
+  >
+    <div class="flex flex-column align-items-start">
+      <app-logo-text variant="dark" [size]="70"></app-logo-text>
+      <login-welcome></login-welcome>
+    </div>
+  </div>
+</div>
