@@ -8,8 +8,8 @@ export const routes: Routes = [
   { path: 'home', loadChildren: () => import('./workspace/routes/workspace.routes').then(m => m.default) },
 
   // Raíz => redirige a /auth (dentro ya redirige a /auth/login)
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  { path: '', pathMatch: 'full', redirectTo: 'auth' },
 
   // Cualquier otra ruta => /auth
-  { path: '**', redirectTo: 'home' }
+  { path: '**', redirectTo: 'auth' }
 ];

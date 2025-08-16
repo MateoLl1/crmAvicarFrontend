@@ -18,12 +18,23 @@
       </div>
 
       <!-- Formulario -->
-      <form>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <!-- Usuario -->
         <mat-form-field appearance="outline" class="w-full mb-3">
           <mat-label>Usuario</mat-label>
           <mat-icon matPrefix>person</mat-icon>
-          <input matInput placeholder="Correo electrónico o usuario" />
+          <input
+            matInput
+            placeholder="Correo electrónico o usuario"
+            formControlName="email"
+          />
+          <mat-error
+            *ngIf="
+              loginForm.get('email')?.invalid && loginForm.get('email')?.touched
+            "
+          >
+            Ingresa un correo válido
+          </mat-error>
         </mat-form-field>
 
         <!-- Contraseña -->
@@ -33,15 +44,31 @@
 
           <input
             matInput
-            [type]="hide ? 'password' : 'text'"
+            [type]="hide() ? 'password' : 'text'"
             placeholder="Contraseña"
             autocomplete="current-password"
+            formControlName="password"
             required
           />
+
+          <mat-error
+            *ngIf="
+              loginForm.get('password')?.invalid &&
+              loginForm.get('password')?.touched
+            "
+          >
+            La contraseña debe tener al menos 6 caracteres
+          </mat-error>
         </mat-form-field>
 
         <!-- Botón Ingresar -->
-        <button mat-flat-button color="accent" class="w-full py-2 mb-3">
+        <button
+          mat-flat-button
+          color="accent"
+          class="w-full py-2 mb-3"
+          type="submit"
+          [disabled]="loginForm.invalid"
+        >
           Ingresar
         </button>
 
