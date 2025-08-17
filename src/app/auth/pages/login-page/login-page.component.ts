@@ -12,6 +12,10 @@ import { LogoTextComponent } from '../../../shared/components/logo-text/logo-tex
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { CommonModule } from '@angular/common';
+import { MaterialAlertDialogComponent } from "../../../shared/components/material-alert-dialog/material-alert-dialog.component";
+import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-login-page',
@@ -24,22 +28,35 @@ import { CommonModule } from '@angular/common';
     ReactiveFormsModule,
     LoginWelcomeComponent,
     LogoTextComponent,
-  ],
+],
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.component.css',
 })
 export class LoginPageComponent {
   hide = signal(true);
+  readonly dialog = inject(MatDialog);
+
   authService = inject(AuthService);
+  router = inject(Router)
 
   // Reactive Form
   loginForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [
       Validators.required,
-      Validators.minLength(6),
     ]),
   });
+
+
+  openDialog(title:string,content?:string) {
+    this.dialog.open(MaterialAlertDialogComponent, {
+      data: {
+        title,
+        content
+      }
+    });
+  }
+
 
   onSubmit() {
     if (this.loginForm.valid) {
@@ -47,16 +64,14 @@ export class LoginPageComponent {
 
       this.authService.login(email!, password!).subscribe({
         next: (res) => {
-          console.log('Login exitoso:', res);
-
-          // Aquí podrías redirigir al dashboard
-          // this.router.navigate(['/dashboard']);
+          this.router.navigate(['/home']);
         },
         error: (err) => {
-          console.error('Error en login:', err);
-
-          // Puedes mostrar un mensaje amigable
-          alert('Usuario o contraseña incorrecta');
+          const title = err.error.message;
+          const content = 'Las credenciales que ingresaste son incorrectas. Inténtalo de nuevo.';
+          this.loginForm.markAllAsTouched();
+          this.loginForm.reset();
+          this.openDialog(title,content);
         },
       });
     }
