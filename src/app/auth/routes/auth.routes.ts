@@ -10,11 +10,12 @@ export const authRoutes: Routes = [
     component: AuthLayoutComponent,
     children: [
       { path: '', redirectTo: 'login', pathMatch: 'full' },
-      { path: 'login', component: LoginPageComponent },
-      { path: 'register', component: RegisterPageComponent },
+      { path: 'login', component: LoginPageComponent, data: { animation: 'login' } },
+      { path: 'register', component: RegisterPageComponent, data: { animation: 'register' } },
       { path: '**', redirectTo: 'login' }
     ]
   }
 ];
+
 
 export default authRoutes;
