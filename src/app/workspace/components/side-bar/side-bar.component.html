@@ -75,16 +75,24 @@
   </style>
 
   <ng-container *ngFor="let item of items">
-    <!-- Item sin submenu -->
+    <!-- Item sin submenu y con ruta -->
     <a
       mat-list-item
-      *ngIf="!item.children"
+      *ngIf="!item.children && !item.action"
       [routerLink]="item.route"
       routerLinkActive="active"
     >
       <mat-icon>{{ item.icon }}</mat-icon>
       <span>{{ item.label }}</span>
     </a>
+
+    <!-- Item con acción (ej: logout) -->
+    <ng-container *ngIf="!item.children && item.action">
+      <button mat-list-item (click)="onItemClick(item)">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+      </button>
+    </ng-container>
 
     <!-- Item con submenu -->
     <div *ngIf="item.children" class="submenu">
@@ -97,15 +105,28 @@
       </button>
 
       <div *ngIf="expandedItem === item" class="submenu-items">
-        <a
-          mat-list-item
-          *ngFor="let child of item.children"
-          [routerLink]="child.route"
-          routerLinkActive="active"
-        >
-          <mat-icon>{{ child.icon }}</mat-icon>
-          <span>{{ child.label }}</span>
-        </a>
+        <!-- Subitem normal -->
+        <ng-container *ngFor="let child of item.children">
+          <a
+            mat-list-item
+            *ngIf="!child.action"
+            [routerLink]="child.route"
+            routerLinkActive="active"
+          >
+            <mat-icon>{{ child.icon }}</mat-icon>
+            <span>{{ child.label }}</span>
+          </a>
+
+          <!-- Subitem con acción -->
+          <button
+            mat-list-item
+            *ngIf="child.action"
+            (click)="onItemClick(child)"
+          >
+            <mat-icon>{{ child.icon }}</mat-icon>
+            <span>{{ child.label }}</span>
+          </button>
+        </ng-container>
       </div>
     </div>
   </ng-container>
