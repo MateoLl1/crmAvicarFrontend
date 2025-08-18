@@ -1,12 +1,17 @@
 <mat-drawer-container class="dashboard-container">
   <!-- Sidebar -->
-  <mat-drawer mode="side" opened class="sidebar p-4">
-    <!-- Logo -->
-    <div class="logo">
-      <app-logo-text [variant]="'dark'"></app-logo-text>
-    </div>
+  <mat-drawer mode="side" opened class="sidebar px-4">
+    <div class="flex flex-column h-full">
+      <!-- Logo fijo -->
+      <div class="logo py-3">
+        <app-logo-text [variant]="'dark'"></app-logo-text>
+      </div>
 
-    <app-side-bar [items]="navItems"></app-side-bar>
+      <!-- Menú scrollable -->
+      <div class="flex-1 overflow-y-auto">
+        <app-side-bar [items]="navItems"></app-side-bar>
+      </div>
+    </div>
   </mat-drawer>
 
   <!-- Contenido -->

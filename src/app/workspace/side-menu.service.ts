@@ -22,6 +22,13 @@ export class SideMenuService {
       { label: 'Embudo de Ventas', icon: 'filter_alt', route: '/sales-funnel' },
       { label: 'Redes Sociales', icon: 'share', route: '/social' },
       { label: 'Google y Web', icon: 'public', route: '/google' },
+      { label: 'Google y Web', icon: 'public', route: '/google' },
+      { label: 'Google y Web', icon: 'public', route: '/google' },
+      { label: 'Google y Web', icon: 'public', route: '/google' },
+      { label: 'Biblioteca', icon: 'menu_book', route: '/library' },
+      { label: 'Biblioteca', icon: 'menu_book', route: '/library' },
+      { label: 'Biblioteca', icon: 'menu_book', route: '/library' },
+      { label: 'Biblioteca', icon: 'menu_book', route: '/library' },
       { label: 'Biblioteca', icon: 'menu_book', route: '/library' },
       { label: 'Documentación', icon: 'description', route: '/docs' },
       {

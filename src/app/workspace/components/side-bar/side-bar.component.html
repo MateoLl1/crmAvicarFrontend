@@ -1,35 +1,79 @@
-<style>
-  :host {
-    display: block;
-    height: 100%;
-  }
+<mat-nav-list class="hide-scrollbar">
+  <style>
+    /* Contenedor de cada ítem */
+    .mat-mdc-list-item {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 20px !important;
 
-  mat-nav-list {
-    padding: 0;
-  }
+      margin: 6px 0 !important;
+      padding: 0 20px !important;
+      min-height: 46px !important;
+      border-radius: 6px !important;
+    }
 
-  .mat-mdc-list-item .mdc-list-item__primary-text,
-  .mat-mdc-list-item mat-icon {
-    color: #fff !important;
-    fill: #fff !important;
-  }
+    /* Ícono */
+    .mat-mdc-list-item mat-icon {
+      font-size: 20px !important;
+      color: #fff !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-width: 28px !important;
+    }
 
-  a.mat-mdc-list-item.active {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border-radius: 4px;
-  }
+    /* Texto */
+    .mat-mdc-list-item span,
+    .mat-mdc-list-item .mdc-list-item__primary-text {
+      color: #fff !important;
+      font-size: 15px !important;
+      line-height: 1.4 !important;
+      display: flex !important;
+      align-items: center !important;
+    }
 
-  .submenu-items {
-    padding-left: 24px;
-  }
+    /* Hover */
+    .mat-mdc-list-item:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
 
-  .expand-icon {
-    margin-left: auto;
-    color: #fff !important;
-  }
-</style>
+    /* Activo */
+    a.mat-mdc-list-item.active {
+      background: rgba(255, 255, 255, 0.18) !important;
+      font-weight: 600;
+    }
 
-<mat-nav-list>
+    /* Submenús */
+    .submenu-items a.mat-mdc-list-item {
+      padding-left: 44px !important;
+      font-size: 14px !important;
+      opacity: 0.95;
+      gap: 18px !important;
+    }
+
+    /* Expand/Collapse icon */
+    .expand-icon {
+      margin-left: auto;
+      color: #fff !important;
+      font-size: 20px !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    /* 🔹 Quitar borde/notorio de botones (submenu) */
+    .submenu button.mat-mdc-list-item {
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      background: transparent !important; /* mismo estilo base */
+    }
+
+    .submenu button.mat-mdc-list-item:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+  </style>
+
   <ng-container *ngFor="let item of items">
     <!-- Item sin submenu -->
     <a
@@ -38,15 +82,15 @@
       [routerLink]="item.route"
       routerLinkActive="active"
     >
-      <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-      <span matLine>{{ item.label }}</span>
+      <mat-icon>{{ item.icon }}</mat-icon>
+      <span>{{ item.label }}</span>
     </a>
 
     <!-- Item con submenu -->
     <div *ngIf="item.children" class="submenu">
       <button mat-list-item (click)="toggle(item)">
-        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-        <span matLine>{{ item.label }}</span>
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
         <mat-icon class="expand-icon">
           {{ expandedItem === item ? "expand_less" : "expand_more" }}
         </mat-icon>
@@ -59,8 +103,8 @@
           [routerLink]="child.route"
           routerLinkActive="active"
         >
-          <mat-icon matListItemIcon>{{ child.icon }}</mat-icon>
-          <span matLine>{{ child.label }}</span>
+          <mat-icon>{{ child.icon }}</mat-icon>
+          <span>{{ child.label }}</span>
         </a>
       </div>
     </div>
