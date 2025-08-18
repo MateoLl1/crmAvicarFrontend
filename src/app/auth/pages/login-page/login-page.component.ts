@@ -70,9 +70,9 @@ export class LoginPageComponent {
         error: (err) => {
           const title = err.error.message;
           const content = 'Las credenciales que ingresaste son incorrectas. Inténtalo de nuevo.';
+          this.openDialog(title,content);
           this.loginForm.markAllAsTouched();
           this.loginForm.reset();
-          this.openDialog(title,content);
         },
       });
     }

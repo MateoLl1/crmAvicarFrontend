@@ -2,7 +2,7 @@ import { environments } from './../../../environments/environment.development';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { UserResponse } from '../../interfaces/user.interface';
+import { UserAuthResponse, User, UserRegisterResponse, UserRegisterPayload } from '../../interfaces/user.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -13,17 +13,33 @@ export class AuthService {
 
   private http = inject(HttpClient);
 
-  login(email: string, password: string): Observable<UserResponse> {
+  login(email: string, password: string): Observable<UserAuthResponse> {
     return this.http
-      .post<UserResponse>(`${this.apiUrl}/auth/login`, { email, password })
+      .post<UserAuthResponse>(`${this.apiUrl}/auth/login`, { email, password })
       .pipe(
-        tap((res: UserResponse) => {
+        tap((res: UserAuthResponse) => {
           if (res.token) {
             localStorage.setItem(this.tokenKey, res.token);
           }
         })
       );
   }
+
+  registerUser(user: UserRegisterPayload): Observable<UserRegisterResponse> {
+  return this.http
+    .post<UserRegisterResponse>(`${this.apiUrl}/auth/register-company`, user)
+    .pipe(
+      tap((res) => {
+        if (res.token) {
+          localStorage.setItem(this.tokenKey, res.token);
+        }
+      })
+    );
+}
+
+
+
+
 
   isTokenValid(): Observable<any> {
     return this.http.get(`${this.apiUrl}/user`);
