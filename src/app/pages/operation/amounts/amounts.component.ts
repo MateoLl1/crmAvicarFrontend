@@ -25,9 +25,12 @@ export class AmountsComponent implements OnInit{
   lastPage = 1;
   perPage = 10;
   total = 0;
+  totalAll = 0;
+
   sortBy: string = 'id';
   sortOrder: string = 'desc';
   searchTerm: string = '';
+  state: string = '1';
   alertMessage: string = '';
 
   formAmount = signal<FormGroup>(
@@ -51,12 +54,13 @@ export class AmountsComponent implements OnInit{
   }
 
   getAmounts(page: number = 1): void {
-    this.amountService.getAll(page, this.perPage, this.sortBy, this.sortOrder, this.searchTerm).subscribe({
+    this.amountService.getAll(page, this.perPage, this.sortBy, this.sortOrder, this.searchTerm, this.state).subscribe({
       next: response => {
         this.amounts = response.data || [];
         this.currentPage = response.meta?.current_page || 1;
         this.lastPage = response.meta?.last_page || 1;
         this.total = response.meta?.total || 0;
+        this.totalAll = response.meta?.total_all || 0;
       },
       error: err => console.log(err)
     });
@@ -66,7 +70,7 @@ export class AmountsComponent implements OnInit{
     this.amountService.store(amount).subscribe({
       next: (response) => {
         this.amounts.unshift(response);
-        this.alertMessage = 'Registro creado con éxito';
+        this.getAmounts();
         this.formAmount().reset();
       },
       error: err => this.alertMessage = 'Error al crear el registro'
@@ -86,7 +90,7 @@ export class AmountsComponent implements OnInit{
   deleteAmount(id: number): void {
     this.amountService.delete(id).subscribe({
       next: () => {
-        this.showForm = false; // mostrar el formulario
+        this.showForm = false;
         this.formAmount().reset();
         this.getAmounts();
       },
@@ -94,13 +98,15 @@ export class AmountsComponent implements OnInit{
     });
   }
 
-  saveAmount(amount: AmountModel){
-    const index = this.amounts.findIndex(element => element.id === amount.id)
-    if (index === -1){
-      this.amounts.push()
-    }else {
-      this.amounts[index] = amount
-    }
+  toggleState(id: number):void{
+    this.amountService.changeState(id).subscribe({
+      next: () => {
+        this.showForm = false;
+        this.formAmount().reset();
+        this.getAmounts();
+      },
+      error: err => console.log(err)
+    });
   }
 
   selectOnly(amount: AmountModel) {
@@ -147,7 +153,12 @@ export class AmountsComponent implements OnInit{
     }
     this.getAmounts(1);
   }
+
+  cancelForm(): void {
+    this.formAmount().reset();
+    this.showForm = false;
+  }
   onSearch(): void {
-    this.getAmounts(1); // reinicia a la primera página con el filtro aplicado
+    this.getAmounts(1);
   }
 }

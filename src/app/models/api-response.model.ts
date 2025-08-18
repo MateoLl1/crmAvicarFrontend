@@ -18,6 +18,7 @@ interface PaginationMeta {
   last_page: number;
   per_page: number;
   total: number;
+  total_all: number;
   from?: number;
   to?: number;
   links?: any[];

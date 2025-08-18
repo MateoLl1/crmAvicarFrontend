@@ -2,3 +2,104 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.btn-add,
+.btn-save,
+.btn-edit,
+.btn-delete,
+.btn-print,
+.btn-excel,
+.btn-state,
+.btn-cancel {
+  color: white !important;
+  transition: all 0.2s ease;
+}
+
+/* ----- BOTONES ----- */
+.btn-add {
+  background-color: #0055c9 !important;
+  border-color: #0055c9 !important;
+}
+.btn-add:hover {
+  background-color: #0040a0 !important;
+  border-color: #0040a0 !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(0, 85, 201, 0.4);
+}
+
+.btn-save {
+  background-color: #019950 !important;
+  border-color: #019950 !important;
+}
+.btn-save:hover {
+  background-color: #017a3f !important;
+  border-color: #017a3f !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(1, 153, 80, 0.4);
+}
+
+.btn-edit {
+  background-color: #ffa400 !important;
+  border-color: #ffa400 !important;
+}
+.btn-edit:hover {
+  background-color: #cc8400 !important;
+  border-color: #cc8400 !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(255, 164, 0, 0.4);
+}
+
+.btn-delete {
+  background-color: #ff5136 !important;
+  border-color: #ff5136 !important;
+}
+.btn-delete:hover {
+  background-color: #cc3f2b !important;
+  border-color: #cc3f2b !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(255, 81, 54, 0.4);
+}
+
+.btn-print {
+  background-color: #ff9000 !important;
+  border-color: #ff9000 !important;
+}
+.btn-print:hover {
+  background-color: #cc7300 !important;
+  border-color: #cc7300 !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(255, 144, 0, 0.4);
+}
+
+.btn-excel {
+  background-color: #009d50 !important;
+  border-color: #009d50 !important;
+}
+.btn-excel:hover {
+  background-color: #007a3e !important;
+  border-color: #007a3e !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(0, 157, 80, 0.4);
+}
+
+.btn-state {
+  background-color: #0f4b81 !important;
+  border-color: #0f4b81 !important;
+}
+.btn-state:hover {
+  background-color: #0c3a66 !important;
+  border-color: #0c3a66 !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(15, 75, 129, 0.4);
+}
+
+.btn-cancel {
+  background-color: #959ca2 !important;
+  border-color: #959ca2 !important;
+}
+.btn-cancel:hover {
+  background-color: #7d848a !important;
+  border-color: #7d848a !important;
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(149, 156, 162, 0.4);
+}
