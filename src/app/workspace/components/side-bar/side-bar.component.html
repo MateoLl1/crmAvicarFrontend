@@ -1,0 +1,68 @@
+<style>
+  :host {
+    display: block;
+    height: 100%;
+  }
+
+  mat-nav-list {
+    padding: 0;
+  }
+
+  .mat-mdc-list-item .mdc-list-item__primary-text,
+  .mat-mdc-list-item mat-icon {
+    color: #fff !important;
+    fill: #fff !important;
+  }
+
+  a.mat-mdc-list-item.active {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 4px;
+  }
+
+  .submenu-items {
+    padding-left: 24px;
+  }
+
+  .expand-icon {
+    margin-left: auto;
+    color: #fff !important;
+  }
+</style>
+
+<mat-nav-list>
+  <ng-container *ngFor="let item of items">
+    <!-- Item sin submenu -->
+    <a
+      mat-list-item
+      *ngIf="!item.children"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+    >
+      <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+      <span matLine>{{ item.label }}</span>
+    </a>
+
+    <!-- Item con submenu -->
+    <div *ngIf="item.children" class="submenu">
+      <button mat-list-item (click)="toggle(item)">
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matLine>{{ item.label }}</span>
+        <mat-icon class="expand-icon">
+          {{ expandedItem === item ? "expand_less" : "expand_more" }}
+        </mat-icon>
+      </button>
+
+      <div *ngIf="expandedItem === item" class="submenu-items">
+        <a
+          mat-list-item
+          *ngFor="let child of item.children"
+          [routerLink]="child.route"
+          routerLinkActive="active"
+        >
+          <mat-icon matListItemIcon>{{ child.icon }}</mat-icon>
+          <span matLine>{{ child.label }}</span>
+        </a>
+      </div>
+    </div>
+  </ng-container>
+</mat-nav-list>

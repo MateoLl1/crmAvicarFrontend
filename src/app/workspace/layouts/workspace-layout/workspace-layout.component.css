@@ -10,10 +10,4 @@ mat-drawer-content {
 
 .sidebar {
   background-color: var(--color-primary); /* 🎨 usa la variable global */
-  color: #fff;
-}
-
-.sidebar mat-icon,
-.sidebar span {
-  color: #fff;
 }
