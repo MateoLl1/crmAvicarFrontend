@@ -1,0 +1,70 @@
+import { Injectable } from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {catchError, map, Observable} from 'rxjs';
+import {ApiResponse} from '../models/api-response.model';
+import {CollaboratorModel} from '../models/model.index';
+import {Handle} from '../exceptions/handler';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CollaboratorService {
+
+  private baseUrl = 'http://localhost:8000/api/collaborators';
+
+  constructor(private http: HttpClient) {}
+
+  getAll(
+    page: number = 1,
+    perPage: number = 5,
+    sortBy: string = 'id',
+    sortOrder: string = 'asc',
+    search: string = '',
+    state: string = '1'
+  ): Observable<ApiResponse<CollaboratorModel[]>> {
+    let params = `?page=${page}&per_page=${perPage}&sort_by=${sortBy}&sort_order=${sortOrder}&state=${state}`;
+    if (search) {
+      params += `&search=${search}`;
+    }
+    return this.http.get<ApiResponse<CollaboratorModel[]>>(`${this.baseUrl}${params}`)
+      .pipe(catchError(Handle.render));
+  }
+  show(id: number): Observable<CollaboratorModel> {
+    return this.http
+      .get<ApiResponse<CollaboratorModel>>(`${this.baseUrl}/${id}`)
+      .pipe(map(response => response.data),
+        catchError(Handle.render));
+  }
+
+  // Crear nuevo
+  store(collaborator: CollaboratorModel): Observable<CollaboratorModel> {
+    return this.http
+      .post<ApiResponse<CollaboratorModel>>(this.baseUrl, collaborator)
+      .pipe(map(response => response.data),
+        catchError(Handle.render));
+  }
+
+  // Actualizar
+  update(id: number, collaborator: CollaboratorModel): Observable<CollaboratorModel> {
+    return this.http
+      .put<ApiResponse<CollaboratorModel>>(`${this.baseUrl}/${id}`, collaborator)
+      .pipe(map(response => response.data),
+        catchError(Handle.render));
+  }
+
+  // Eliminar
+  delete(id: number): Observable<void> {
+    return this.http
+      .delete<ApiResponse<null>>(`${this.baseUrl}/${id}`)
+      .pipe(map(() => void 0),
+        catchError(Handle.render));
+  }
+
+  changeState(id: number): Observable<void> {
+    return this.http
+      .patch<ApiResponse<null>>(`${this.baseUrl}/${id}/state`, {})
+      .pipe(map(() => void 0),
+        catchError(Handle.render));
+  }
+}
+
