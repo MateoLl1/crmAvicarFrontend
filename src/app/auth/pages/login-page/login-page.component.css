@@ -6,6 +6,13 @@
   color: #fff;
 }
 
+/* Ocultar el panel azul en móviles */
+@media (max-width: 768px) {
+  .welcome-col {
+    display: none !important;
+  }
+}
+
 /* Inputs redondeados y con borde en hover/focus */
 mat-form-field.appearance-outline .mat-form-field-flex,
 .password-field .mat-form-field-flex {
@@ -41,6 +48,17 @@ button[mat-flat-button].w-full:hover {
 }
 
 /* Enlace de recordar contraseña */
+.text-center a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.text-center a:hover {
+  text-decoration: underline;
+}
+
+/* Enlace de registro */
 .text-center a {
   color: var(--color-primary);
   text-decoration: none;

@@ -1,1 +1,144 @@
-<p>register-page works!</p>
+<div class="register-grid">
+  <!-- Columna izquierda: bienvenida (azul) -->
+  <div class="welcome-col">
+    <div class="flex flex-column align-items-start">
+      <app-logo-text variant="dark" [size]="70"></app-logo-text>
+      <login-welcome></login-welcome>
+    </div>
+  </div>
+
+  <!-- Columna derecha: formulario -->
+  <div class="form-col">
+    <div class="form-wrapper">
+      <!-- Selector de idioma -->
+      <div class="flex justify-content-end mb-4">
+        <button mat-button class="flex align-items-center gap-2">
+          ES
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+      </div>
+
+      <!-- Logo centrado -->
+      <div class="flex justify-content-center mb-5">
+        <app-logo-text variant="color" [size]="70"></app-logo-text>
+      </div>
+
+      <!-- Formulario de registro -->
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <!-- Nombre -->
+        <mat-form-field appearance="outline" class="w-full mb-3">
+          <mat-label>Nombre completo</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input
+            matInput
+            placeholder="Ej: Mateo Llerena"
+            formControlName="name"
+          />
+          <mat-error
+            *ngIf="
+              registerForm.get('name')?.invalid &&
+              registerForm.get('name')?.touched
+            "
+          >
+            Ingresa tu nombre
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Email -->
+        <mat-form-field appearance="outline" class="w-full mb-3">
+          <mat-label>Correo electrónico</mat-label>
+          <mat-icon matPrefix>email</mat-icon>
+          <input
+            matInput
+            placeholder="Ej: correo@ejemplo.com"
+            formControlName="email"
+          />
+          <mat-error
+            *ngIf="
+              registerForm.get('email')?.invalid &&
+              registerForm.get('email')?.touched
+            "
+          >
+            Ingresa un correo válido
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Contraseña -->
+        <mat-form-field appearance="outline" class="w-full mb-3 password-field">
+          <mat-label>Contraseña</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password"
+            placeholder="Mínimo 6 caracteres"
+          />
+          <mat-error
+            *ngIf="
+              registerForm.get('password')?.invalid &&
+              registerForm.get('password')?.touched
+            "
+          >
+            La contraseña debe tener al menos 6 caracteres
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Confirmación de contraseña -->
+        <mat-form-field appearance="outline" class="w-full mb-3 password-field">
+          <mat-label>Confirmar contraseña</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password_confirmation"
+            placeholder="Repite la contraseña"
+          />
+          <mat-error
+            *ngIf="
+              registerForm.get('password_confirmation')?.invalid &&
+              registerForm.get('password_confirmation')?.touched
+            "
+          >
+            Las contraseñas deben coincidir
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Empresa -->
+        <mat-form-field appearance="outline" class="w-full mb-3">
+          <mat-label>Nombre de la empresa</mat-label>
+          <mat-icon matPrefix>business</mat-icon>
+          <input
+            matInput
+            placeholder="Ej: Real Madrid FC"
+            formControlName="company_name"
+          />
+          <mat-error
+            *ngIf="
+              registerForm.get('company_name')?.invalid &&
+              registerForm.get('company_name')?.touched
+            "
+          >
+            Ingresa el nombre de la empresa
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Botón de registro -->
+        <button
+          mat-flat-button
+          color="accent"
+          class="w-full py-2 mb-3"
+          type="submit"
+          [disabled]="registerForm.invalid"
+        >
+          Crear cuenta
+        </button>
+
+        <!-- Enlace a login -->
+        <div class="text-center">
+          <span>¿Ya tienes cuenta? </span>
+          <a routerLink="/auth/login">Inicia sesión aquí</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

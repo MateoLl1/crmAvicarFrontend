@@ -14,7 +14,7 @@ import { AuthService } from '../../../core/services/auth/auth.service';
 import { CommonModule } from '@angular/common';
 import { MaterialAlertDialogComponent } from "../../../shared/components/material-alert-dialog/material-alert-dialog.component";
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 
 @Component({
@@ -28,6 +28,7 @@ import { Router } from '@angular/router';
     ReactiveFormsModule,
     LoginWelcomeComponent,
     LogoTextComponent,
+    RouterLink
 ],
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.component.css',

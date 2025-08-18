@@ -76,13 +76,19 @@
         <div class="text-center">
           <a href="#">¿Recordar contraseña?</a>
         </div>
+
+        <!-- Enlace a registro -->
+        <div class="text-center mt-3">
+          <span>¿No tienes cuenta? </span>
+          <a routerLink="/auth/register">Regístrate aquí</a>
+        </div>
       </form>
     </div>
   </div>
 
   <!-- Columna derecha: bienvenida -->
   <div
-    class="col-12 md:col-6 flex justify-content-center align-items-center p-6 text-white login-welcome-col"
+    class="col-12 md:col-6 flex justify-content-center align-items-center p-6 text-white login-welcome-col welcome-col"
   >
     <div class="flex flex-column align-items-start">
       <app-logo-text variant="dark" [size]="70"></app-logo-text>
