@@ -6,12 +6,14 @@ import {MatListModule} from '@angular/material/list';
 import { NavItem } from '../../interfaces/nav-item.interfaces';
 import { SideMenuService } from '../../side-menu.service';
 import { SideBarComponent } from "../../components/side-bar/side-bar.component";
+import { RouterOutlet } from '@angular/router';
+
 
 
 @Component({
   selector: 'app-workspace-layout',
   standalone: true,
-  imports: [MatSidenavModule, LogoTextComponent, MatIconModule, MatListModule, SideBarComponent],
+  imports: [MatSidenavModule, LogoTextComponent, MatIconModule, MatListModule, SideBarComponent, RouterOutlet],
   templateUrl: './workspace-layout.component.html',
   styleUrl: './workspace-layout.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

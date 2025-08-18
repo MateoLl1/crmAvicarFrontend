@@ -12,10 +12,9 @@ import { LogoTextComponent } from '../../../shared/components/logo-text/logo-tex
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { CommonModule } from '@angular/common';
-import { MaterialAlertDialogComponent } from "../../../shared/components/material-alert-dialog/material-alert-dialog.component";
+import { MaterialAlertDialogComponent } from '../../../shared/components/material-alert-dialog/material-alert-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { Router, RouterLink } from '@angular/router';
-
 
 @Component({
   selector: 'app-login-page',
@@ -28,8 +27,8 @@ import { Router, RouterLink } from '@angular/router';
     ReactiveFormsModule,
     LoginWelcomeComponent,
     LogoTextComponent,
-    RouterLink
-],
+    RouterLink,
+  ],
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.component.css',
 })
@@ -38,26 +37,22 @@ export class LoginPageComponent {
   readonly dialog = inject(MatDialog);
 
   authService = inject(AuthService);
-  router = inject(Router)
+  router = inject(Router);
 
   // Reactive Form
   loginForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [
-      Validators.required,
-    ]),
+    password: new FormControl('', [Validators.required]),
   });
 
-
-  openDialog(title:string,content?:string) {
+  openDialog(title: string, content?: string) {
     this.dialog.open(MaterialAlertDialogComponent, {
       data: {
         title,
-        content
-      }
+        content,
+      },
     });
   }
-
 
   onSubmit() {
     if (this.loginForm.valid) {
@@ -68,16 +63,19 @@ export class LoginPageComponent {
           this.router.navigate(['/home']);
         },
         error: (err) => {
-          const title = err.error.message;
-          const content = 'Las credenciales que ingresaste son incorrectas. Inténtalo de nuevo.';
-          this.openDialog(title,content);
+          let title = err.error?.message;
+          if (!title || title.trim() === '') {
+            title = 'Error de autenticación';
+          }
+
+          const content =
+            'Las credenciales que ingresaste son incorrectas. Inténtalo de nuevo.';
+
+          this.openDialog(title, content);
           this.loginForm.markAllAsTouched();
           this.loginForm.reset();
         },
       });
     }
   }
-
-
-
 }
