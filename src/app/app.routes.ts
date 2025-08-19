@@ -14,6 +14,7 @@ import {RequirementsComponent} from './pages/operation/requirements/requirements
 import {StatesComponent} from './pages/operation/states/states.component';
 import {TaskCategoriesComponent} from './pages/operation/task-categories/task-categories.component';
 import {TicketsComponent} from './pages/process/tickets/tickets.component';
+import {RiskComponent} from './pages/operation/risk/risk.component';
 
 export const routes: Routes = [
   // TODO Rutas temporales
@@ -31,6 +32,7 @@ export const routes: Routes = [
   { path: 'operation/task-categories', component: TaskCategoriesComponent },
   { path: 'operation/states', component: StatesComponent },
   { path: 'operation/requirements', component: RequirementsComponent },
+  { path: 'operation/risks', component: RiskComponent },
 
   { path: 'process/departures', component: DeparturesComponent },
   { path: 'process/tickets', component: TicketsComponent },

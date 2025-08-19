@@ -89,41 +89,23 @@
         <!--   END FORM    -->
         <!-- STAR   LIST    -->
         <div>
-          <table class="table">
+          <table class="table"
+                 cdkDropList
+                 (cdkDropListDropped)="drop($event)">
             <thead>
             <tr>
               <th scope="col"></th>
-              <th scope="col" class="d-flex align-items-center"
-                  (click)="changeSort('name')" style="cursor:pointer">
-                <p class="m-0 me-1">Name</p>
-
-                <!-- Si está ordenando por "value" -->
-                <ng-container *ngIf="sortBy === 'value'; else defaultIcon">
-                  <mat-icon *ngIf="sortOrder === 'asc'">arrow_drop_up</mat-icon>
-                  <mat-icon *ngIf="sortOrder === 'desc'">arrow_drop_down</mat-icon>
-                </ng-container>
-
-                <!-- Ícono por defecto -->
-                <ng-template #defaultIcon>
-                  <mat-icon>swap_vert</mat-icon>
-                </ng-template>
-              </th>
+              <th scope="col">Name</th>
             </tr>
             </thead>
             <tbody>
-            <tr *ngFor="let priority of priorities">
+            <tr *ngFor="let priority of priorities"
+                cdkDrag>
               <th scope="row">
-                <input
-                  data-bs-toggle="collapse"
-                  href="#collapseExample"
-                  role="button"
-                  aria-expanded="false"
-                  aria-controls="collapseExample"
-                  type="checkbox"
-                  class="form-check-input"
-                  [checked]="selectedPriority?.id === priority.id"
-                  (change)="selectOnly(priority)"
-                />
+                <input type="checkbox"
+                       class="form-check-input"
+                       [checked]="selectedPriority?.id === priority.id"
+                       (change)="selectOnly(priority)" />
               </th>
               <td>{{ priority.name }}</td>
             </tr>

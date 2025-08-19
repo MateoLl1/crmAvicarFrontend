@@ -1,9 +1,10 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { PriorityModel } from '../../../models/model.index';
+import {PriorityModel, StateModel} from '../../../models/model.index';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PriorityService } from '../../../services/priority.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-priorities',
@@ -12,7 +13,9 @@ import { MatIcon } from '@angular/material/icon';
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
-    MatIcon
+    MatIcon,
+    CdkDrag,
+    CdkDropList
   ],
   templateUrl: './priorities.component.html',
   styleUrls: ['./priorities.component.css']
@@ -23,7 +26,7 @@ export class PrioritiesComponent implements OnInit {
   showForm: boolean = false;
   currentPage = 1;
   lastPage = 1;
-  perPage = 10;
+  perPage = 20;
   total = 0;
   totalAll = 0;
 
@@ -160,5 +163,19 @@ export class PrioritiesComponent implements OnInit {
 
   onSearch(): void {
     this.getPriorities(1);
+  }
+
+  drop(event: CdkDragDrop<StateModel[]>) {
+    // Reordenar en el frontend
+    moveItemInArray(this.priorities, event.previousIndex, event.currentIndex);
+
+    // Obtener IDs válidos
+    const orderedIds = this.priorities.map(s => s.id).filter((id): id is number => !!id);
+
+    // Enviar al backend
+    this.priorityService.updateOrder(orderedIds).subscribe({
+      next: () => console.log('Orden actualizado correctamente'),
+      error: err => console.error('Error al actualizar orden', err)
+    });
   }
 }

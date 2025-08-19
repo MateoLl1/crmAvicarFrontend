@@ -16,7 +16,7 @@ export class PriorityService {
 
   getAll(
     page: number = 1,
-    perPage: number = 5,
+    perPage: number,
     sortBy: string = 'id',
     sortOrder: string = 'asc',
     search: string = '',
@@ -77,5 +77,11 @@ export class PriorityService {
         map(() => void 0),
         catchError(Handle.render)
       );
+  }
+
+  updateOrder(items: number[]) {
+    // Filtramos posibles undefined
+    const validItems = items.filter((id): id is number => !!id);
+    return this.http.post<any>(`${this.baseUrl}/update-order`, { items: validItems });
   }
 }

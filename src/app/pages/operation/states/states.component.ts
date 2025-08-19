@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { StateService } from '../../../services/state.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {CdkDragDrop, DragDropModule, moveItemInArray} from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-states',
@@ -12,7 +13,8 @@ import { MatIcon } from '@angular/material/icon';
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
-    MatIcon
+    MatIcon,
+    DragDropModule
   ],
   templateUrl: './states.component.html',
   styleUrl: './states.component.css'
@@ -23,7 +25,7 @@ export class StatesComponent implements OnInit {
   showForm: boolean = false;
   currentPage = 1;
   lastPage = 1;
-  perPage = 10;
+  perPage = 20;
   total = 0;
   totalAll = 0;
 
@@ -161,5 +163,19 @@ export class StatesComponent implements OnInit {
 
   onSearch(): void {
     this.getStates(1);
+  }
+
+  drop(event: CdkDragDrop<StateModel[]>) {
+    // Reordenar en el frontend
+    moveItemInArray(this.states, event.previousIndex, event.currentIndex);
+
+    // Obtener IDs válidos
+    const orderedIds = this.states.map(s => s.id).filter((id): id is number => !!id);
+
+    // Enviar al backend
+    this.stateService.updateOrder(orderedIds).subscribe({
+      next: () => console.log('Orden actualizado correctamente'),
+      error: err => console.error('Error al actualizar orden', err)
+    });
   }
 }
