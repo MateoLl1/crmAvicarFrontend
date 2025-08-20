@@ -84,4 +84,18 @@ export class PriorityService {
     const validItems = items.filter((id): id is number => !!id);
     return this.http.post<any>(`${this.baseUrl}/update-order`, { items: validItems });
   }
+
+  // Export Excel
+  exportExcel(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/export/excel`, {
+      responseType: 'blob'
+    }).pipe(catchError(Handle.render));
+  }
+
+// Export PDF
+  exportPdf(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/export/pdf`, {
+      responseType: 'blob'
+    }).pipe(catchError(Handle.render));
+  }
 }

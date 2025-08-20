@@ -4,6 +4,7 @@ import {CommonModule} from '@angular/common';
 import {MatIcon} from '@angular/material/icon';
 import {KpiTypeModel} from '../../../models/model.index';
 import {KpiTypeService} from '../../../services/kpi-type.service';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-kpi-types',
@@ -83,6 +84,21 @@ export class KpiTypesComponent implements OnInit {
         this.getKpiTypes();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.kpiTypeService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'KIP.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.kpiTypeService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'KIP.pdf'); // igual para PDF
     });
   }
 

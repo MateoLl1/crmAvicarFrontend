@@ -5,6 +5,7 @@ import { StateService } from '../../../services/state.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import {CdkDragDrop, DragDropModule, moveItemInArray} from '@angular/cdk/drag-drop';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-states',
@@ -96,6 +97,21 @@ export class StatesComponent implements OnInit {
         this.getStates();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.stateService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'State.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.stateService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'State.pdf'); // igual para PDF
     });
   }
 

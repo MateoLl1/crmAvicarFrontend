@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { ProcessManagerService } from '../../../services/process-manager.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-process-managers',
@@ -94,6 +95,21 @@ export class ProcessManagersComponent implements OnInit {
         this.getProcessManagers();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.processManagerService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Process Manager.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.processManagerService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Process Manager.pdf'); // igual para PDF
     });
   }
 

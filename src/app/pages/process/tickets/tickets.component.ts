@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { TicketService } from '../../../services/ticket.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-tickets',
@@ -94,6 +95,21 @@ export class TicketsComponent implements OnInit {
         this.getTickets();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.ticketService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Tickets.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.ticketService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Tickets.pdf'); // igual para PDF
     });
   }
 

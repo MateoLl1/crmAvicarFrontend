@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { TypeProcessService } from '../../../services/type-process.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-type-processes',
@@ -94,6 +95,21 @@ export class TypeProcessesComponent implements OnInit {
         this.getTypeProcesses();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.typeProcessService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Type Process.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.typeProcessService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Type Process.pdf'); // igual para PDF
     });
   }
 

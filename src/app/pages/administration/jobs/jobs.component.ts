@@ -4,6 +4,7 @@ import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} fr
 import {JobService} from '../../../services/job.service';
 import {CommonModule} from '@angular/common';
 import {MatIcon} from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-jobs',
@@ -94,6 +95,21 @@ export class JobsComponent implements OnInit {
         this.getJobs();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.jobService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Jobs.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.jobService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Jobs.pdf'); // igual para PDF
     });
   }
 

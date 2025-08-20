@@ -4,6 +4,7 @@ import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} fr
 import {CollaboratorService} from '../../../services/collaborator.service';
 import {CommonModule} from '@angular/common';
 import {MatIcon} from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-collaborators',
@@ -117,6 +118,21 @@ export class CollaboratorsComponent  implements OnInit{
     }
     this.showForm = false;
     this.formCollaborator().reset();
+  }
+
+  downloadExcel() {
+    this.collaboratorService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Collaborators.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.collaboratorService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Collaboratorsadasdas.pdf'); // igual para PDF
+    });
   }
 
   selectCollaborator(collaborator: CollaboratorModel): void {

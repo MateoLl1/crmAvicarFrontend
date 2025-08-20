@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { DepartureService } from '../../../services/departure.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-departures',
@@ -95,6 +96,21 @@ export class DeparturesComponent implements OnInit {
         this.getDeparture();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.departureService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Departures.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.departureService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Departures.pdf'); // igual para PDF
     });
   }
 

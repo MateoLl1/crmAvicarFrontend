@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { TaskCategoryService } from '../../../services/task-category.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-task-categories',
@@ -94,6 +95,21 @@ export class TaskCategoriesComponent implements OnInit {
         this.getTaskCategories();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.taskCategories.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Task Category.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.taskCategories.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Task Category.pdf'); // igual para PDF
     });
   }
 

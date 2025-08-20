@@ -4,6 +4,7 @@ import {AmountService} from '../../../services/amount.service';
 import { CommonModule } from '@angular/common';
 import {FormControl, ReactiveFormsModule, FormGroup, Validators, FormsModule} from '@angular/forms';
 import {MatIcon} from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-amounts',
@@ -95,6 +96,21 @@ export class AmountsComponent implements OnInit{
         this.getAmounts();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.amountService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Amount.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.amountService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Amount.pdf'); // igual para PDF
     });
   }
 

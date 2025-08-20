@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { RequirementService } from '../../../services/requirement.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-requirements',
@@ -94,6 +95,21 @@ export class RequirementsComponent implements OnInit {
         this.getRequirements();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.requirementService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Requirement.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.requirementService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Requirement.pdf'); // igual para PDF
     });
   }
 

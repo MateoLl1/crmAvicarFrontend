@@ -80,4 +80,18 @@ export class FrequencyService {
         catchError(Handle.render)
       );
   }
+
+  // Export Excel
+  exportExcel(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/export/excel`, {
+      responseType: 'blob'
+    }).pipe(catchError(Handle.render));
+  }
+
+// Export PDF
+  exportPdf(): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/export/pdf`, {
+      responseType: 'blob'
+    }).pipe(catchError(Handle.render));
+  }
 }

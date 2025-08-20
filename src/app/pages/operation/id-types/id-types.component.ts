@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { IdTypeService } from '../../../services/id-type.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-id-types',
@@ -94,6 +95,21 @@ export class IdTypesComponent implements OnInit {
         this.getIdTypes();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.idTypeService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Id Types.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.idTypeService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Id Types.pdf'); // igual para PDF
     });
   }
 

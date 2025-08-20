@@ -5,6 +5,7 @@ import { PriorityService } from '../../../services/priority.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import {CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-priorities',
@@ -96,6 +97,21 @@ export class PrioritiesComponent implements OnInit {
         this.getPriorities();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.priorityService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Priority.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.priorityService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Priority.pdf'); // igual para PDF
     });
   }
 

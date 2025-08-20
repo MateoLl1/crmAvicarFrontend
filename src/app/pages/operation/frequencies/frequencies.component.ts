@@ -4,6 +4,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { FrequencyService } from '../../../services/frequency.service';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
+import {saveAs} from 'file-saver';
 
 @Component({
   selector: 'app-frequencies',
@@ -94,6 +95,21 @@ export class FrequenciesComponent implements OnInit {
         this.getFrequencies();
       },
       error: err => console.log(err)
+    });
+  }
+
+  downloadExcel() {
+    this.frequencyService.exportExcel().subscribe({
+      next: (blob: Blob) => {
+        saveAs(blob, 'Frequency.xlsx');
+      },
+      error: (err) => console.log(err)
+    });
+  }
+
+  downloadPdf() {
+    this.frequencyService.exportPdf().subscribe(blob => {
+      saveAs(blob, 'Frequency.pdf'); // igual para PDF
     });
   }
 
