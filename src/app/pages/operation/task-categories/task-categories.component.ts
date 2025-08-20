@@ -99,7 +99,7 @@ export class TaskCategoriesComponent implements OnInit {
   }
 
   downloadExcel() {
-    this.taskCategories.exportExcel().subscribe({
+    this.taskCategoryService.exportExcel().subscribe({
       next: (blob: Blob) => {
         saveAs(blob, 'Task Category.xlsx');
       },
@@ -108,7 +108,7 @@ export class TaskCategoriesComponent implements OnInit {
   }
 
   downloadPdf() {
-    this.taskCategories.exportPdf().subscribe(blob => {
+    this.taskCategoryService.exportPdf().subscribe(blob => {
       saveAs(blob, 'Task Category.pdf'); // igual para PDF
     });
   }
