@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { NavItem } from './interfaces/nav-item.interfaces';
+import { NavItem } from '../interfaces/nav-item.interfaces';
 
 @Injectable({
   providedIn: 'root',
@@ -8,6 +8,7 @@ import { NavItem } from './interfaces/nav-item.interfaces';
 export class SideMenuService {
   private menuItems = new BehaviorSubject<NavItem[]>([]);
   items$ = this.menuItems.asObservable();
+
 
   constructor() {
     this.loadDefaultMenu();

@@ -4,9 +4,10 @@ import { LogoTextComponent } from "../../../shared/components/logo-text/logo-tex
 import { MatIconModule } from '@angular/material/icon';
 import {MatListModule} from '@angular/material/list';
 import { NavItem } from '../../interfaces/nav-item.interfaces';
-import { SideMenuService } from '../../side-menu.service';
+
 import { SideBarComponent } from "../../components/side-bar/side-bar.component";
 import { RouterOutlet } from '@angular/router';
+import { SideMenuService } from '../../services/side-menu.service';
 
 
 
