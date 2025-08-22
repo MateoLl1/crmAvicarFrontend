@@ -11,6 +11,11 @@ mat-icon:hover{
   opacity: 1;
 }
 
+.accordion-auto {
+  width: fit-content;   /* se ajusta al contenido */
+  max-width: 100%;
+}
+
 .selected-button {
   background: none !important;
   border: none !important;
@@ -18,3 +23,4 @@ mat-icon:hover{
   margin: 0 !important;
   box-shadow: none !important;
 }
+
