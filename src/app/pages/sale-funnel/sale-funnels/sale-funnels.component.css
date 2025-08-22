@@ -1,0 +1,20 @@
+
+mat-icon {
+  opacity: 0.5;
+}
+
+mat-icon:hover{
+  opacity: 1;
+}
+
+.add-funnel-btn:hover{
+  opacity: 1;
+}
+
+.selected-button {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}

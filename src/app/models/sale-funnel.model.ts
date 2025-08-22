@@ -1,4 +1,4 @@
-import {FunnelCategoryModel} from './funnel-category.model';
+import {FunnelCategoryModel} from './model.index';
 
 export interface SaleFunnelModel {
   id?: number;

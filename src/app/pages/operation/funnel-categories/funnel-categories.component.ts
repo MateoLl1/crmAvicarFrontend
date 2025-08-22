@@ -133,7 +133,7 @@ export class FunnelCategoriesComponent implements OnInit {
 
   downloadPdf() {
     this.funnelCategoryService.exportPdf().subscribe({
-      next: (blob: Blob) => saveAs(blob, 'FunnelCategories.pdf'),
+      next: (blob: Blob) => saveAs(blob, 'Funnel Categories.pdf'),
       error: (err) => console.log(err)
     });
   }

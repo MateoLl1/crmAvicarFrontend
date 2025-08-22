@@ -1,1 +1,103 @@
-<p>sale-funnels works!</p>
+<ul class="p-3">
+  <li>
+    <div class="table-responsive">
+      <table class="table table-hover mb-2">
+        <tbody>
+        <tr *ngFor="let funnel of saleFunnels">
+          <th class="p-2">
+
+            <!-- inputs de edición -->
+            <div *ngIf="isEditing(funnel)" class="d-flex flex-column gap-2">
+              <input [(ngModel)]="funnel.name"
+                     (blur)="updateSaleFunnel(funnel)" />
+
+              <input [(ngModel)]="funnel.description"
+                     (blur)="updateSaleFunnel(funnel)" />
+              <select class="form-select"
+                      [(ngModel)]="funnel.funnel_category_id"
+                      name="category-{{funnel.id}}">
+                <option *ngFor="let category of funnelCategories" [ngValue]="category.id">
+                  {{ category.name }}
+                </option>
+              </select>
+            </div>
+
+            <span *ngIf="!isEditing(funnel)">
+              {{ funnel.name }}
+            </span>
+          </th>
+
+          <td class="align-middle">
+            <!-- botón principal editar/guardar -->
+            <mat-icon class="fs-5" (click)="toggleEdit(funnel)">
+              {{ isEditing(funnel) ? 'check' : 'edit' }}
+            </mat-icon>
+
+            <!-- visibles en edición -->
+            <ng-container *ngIf="isEditing(funnel)">
+              <mat-icon (click)="toggleState(funnel)" class="text-primary">archive</mat-icon>
+              <mat-icon (click)="deleteSaleFunnel(funnel)" class="text-danger">delete</mat-icon>
+<!--              <div class="btn-group dropend mb-3">-->
+<!--                <button type="button" class="selected-button btn dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">-->
+<!--                  <mat-icon (click)="getCategories()">category</mat-icon>-->
+<!--                </button>-->
+<!--                <ul class="dropdown-menu">-->
+<!--                  <li *ngFor="let category of funnelCategories">-->
+<!--                    <a class="dropdown-item" href="#" (click)="selectCategory(category, $event)">-->
+<!--                      {{ category.name }}-->
+<!--                    </a>-->
+<!--                  </li>-->
+<!--                </ul>-->
+<!--              </div>-->
+            </ng-container>
+          </td>
+        </tr>
+
+        <!-- fila para crear un nuevo funnel -->
+        <tr *ngIf="showCreateForm">
+          <th class="p-2">
+            <div class="d-flex flex-column gap-2">
+              <input [(ngModel)]="newFunnel.name" placeholder="Funnel name" />
+              <input [(ngModel)]="newFunnel.description" placeholder="Descripción" />
+              <select class="form-select"
+                      [(ngModel)]="newFunnel.funnel_category_id"
+                      name="newFunnelCategory">
+                <option [ngValue]="null" disabled selected>Selecciona una categoría</option>
+                <option *ngFor="let category of funnelCategories"
+                        [ngValue]="category.id">
+                  {{ category.name }}
+                </option>
+              </select>
+            </div>
+          </th>
+          <td class="align-middle">
+            <mat-icon class="text-success" (click)="createSaleFunnel()">check</mat-icon>
+            <mat-icon class="text-danger" (click)="cancelCreate()">close</mat-icon>
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- botón para mostrar el formulario -->
+    <button type="button"
+            class="btn d-flex align-items-center justify-content-center gap-2 w-100 opacity-50"
+            (click)="showCreateForm = true">
+      <mat-icon>add</mat-icon>
+      Add Funnel
+    </button>
+  </li>
+</ul>
+
+
+
+<!-- Split dropend button -->
+<div class="btn-group dropend">
+  <button type="button" class="btn btn-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="visually-hidden">Toggle Dropend</span>
+  </button>
+  <ul class="dropdown-menu">
+    <!-- Dropdown menu links -->
+  </ul>
+</div>

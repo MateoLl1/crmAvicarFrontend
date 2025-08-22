@@ -16,18 +16,18 @@ export class SaleFunnelService {
 
   // Obtener todos
   getAll(
-    page: number = 1,
-    perPage: number,
-    sortBy: string = 'id',
-    sortOrder: string = 'asc',
-    search: string = '',
     state: string = '1'
   ): Observable<ApiResponse<SaleFunnelModel[]>> {
-    let params = `?page=${page}&per_page=${perPage}&sort_by=${sortBy}&sort_order=${sortOrder}&state=${state}`;
-    if (search) {
-      params += `&search=${search}`;
-    }
-    return this.http.get<ApiResponse<SaleFunnelModel[]>>(`${this.baseUrl}${params}`)
+    let params = `?state=${state}`;
+    return this.http.get<ApiResponse<SaleFunnelModel[]>>(`${this.baseUrl}/sale-funnel-group${params}`)
+      .pipe(catchError(Handle.render));
+  }
+
+  getFunnelGrouped(
+    state: string = '1'
+  ): Observable<ApiResponse<any>> {
+    let params = `?state=${state}`;
+    return this.http.get<ApiResponse<any>>(`${this.baseUrl}${params}`)
       .pipe(catchError(Handle.render));
   }
 
