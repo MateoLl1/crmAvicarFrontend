@@ -2,7 +2,6 @@ import {Component, OnInit} from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
 import {SaleFunnelService} from '../../../services/sale-funnel.service';
 import {FunnelCategoryService} from '../../../services/funnel-category.service';
-
 import {SaleFunnelModel, FunnelCategoryModel} from '../../../models/model.index';
 import {CdkDrag} from '@angular/cdk/drag-drop';
 import {NgForOf, NgIf} from '@angular/common';
@@ -49,7 +48,6 @@ export class SaleFunnelsComponent implements OnInit {
       .subscribe({
         next: response => {
           this.saleFunnels = response.data || [];
-          console.log(response.data)
         },
         error: err => console.log(err)
       });
@@ -94,26 +92,21 @@ export class SaleFunnelsComponent implements OnInit {
   isEditing(funnel: SaleFunnelModel): boolean {
     return funnel.id ? this.editingFunnels.has(funnel.id) : false;
   }
-  assignCategory(funnel: any, category: any): void {
-    // actualizar en el objeto actual
-    funnel.category_id = category.id;
-    funnel.category_name = category.name;
-    this.updateSaleFunnel(funnel)
-  }
 
-  updateSaleFunnel(funnel: SaleFunnelModel): void {
+  updateSaleFunnel(funnel: SaleFunnelModel, closeEdit: boolean = true): void {
     if (!funnel.id) return;
 
     this.saleFunnelService.update(funnel.id, funnel).subscribe({
       next: () => {
-        if (funnel.id != null) {
+        if (closeEdit && funnel.id != null) {
           this.editingFunnels.delete(funnel.id);
-        } // cerramos edición
-        this.getSaleFunnels(); // refrescamos
+        }
+        this.getSaleFunnels();
       },
       error: err => console.error(err)
     });
   }
+
 
   deleteSaleFunnel(funnel: SaleFunnelModel): void {
     if (!funnel.id) return;
@@ -134,4 +127,18 @@ export class SaleFunnelsComponent implements OnInit {
       error: (err) => console.error('Error al cambiar estado del funnel:', err)
     });
   }
+
+  get groupedFunnels() {
+    const groups: { [key: number]: SaleFunnelModel[] } = {};
+
+    for (const funnel of this.saleFunnels) {
+      const categoryId = funnel.funnel_category_id ?? 0; // 0 para "sin categoría"
+      if (!groups[categoryId]) {
+        groups[categoryId] = [];
+      }
+      groups[categoryId].push(funnel);
+    }
+    return groups;
+  }
+
 }
