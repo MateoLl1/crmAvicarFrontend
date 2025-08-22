@@ -19,15 +19,7 @@ export class SaleFunnelService {
     state: string = '1'
   ): Observable<ApiResponse<SaleFunnelModel[]>> {
     let params = `?state=${state}`;
-    return this.http.get<ApiResponse<SaleFunnelModel[]>>(`${this.baseUrl}/sale-funnel-group${params}`)
-      .pipe(catchError(Handle.render));
-  }
-
-  getFunnelGrouped(
-    state: string = '1'
-  ): Observable<ApiResponse<any>> {
-    let params = `?state=${state}`;
-    return this.http.get<ApiResponse<any>>(`${this.baseUrl}${params}`)
+    return this.http.get<ApiResponse<SaleFunnelModel[]>>(`${this.baseUrl}${params}`)
       .pipe(catchError(Handle.render));
   }
 

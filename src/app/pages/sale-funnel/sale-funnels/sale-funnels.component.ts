@@ -24,7 +24,6 @@ import {FormsModule} from '@angular/forms';
 export class SaleFunnelsComponent implements OnInit {
   saleFunnels: SaleFunnelModel[] = [];
   funnelCategories: FunnelCategoryModel[] = [];
-  showCategorySelect: boolean = false;
 
   showForm: boolean = false;
   lastPage = 1;
@@ -40,13 +39,17 @@ export class SaleFunnelsComponent implements OnInit {
 
   constructor(private saleFunnelService: SaleFunnelService,
               private funnelCategoryService: FunnelCategoryService) {}
+  ngOnInit() {
+    this.getSaleFunnels();
+    this.getFunnelCategories();
 
+  }
   getSaleFunnels(): void {
     this.saleFunnelService.getAll(this.state)
       .subscribe({
         next: response => {
           this.saleFunnels = response.data || [];
-          this.lastPage = response.meta?.last_page || 1;
+          console.log(response.data)
         },
         error: err => console.log(err)
       });
@@ -130,21 +133,5 @@ export class SaleFunnelsComponent implements OnInit {
       },
       error: (err) => console.error('Error al cambiar estado del funnel:', err)
     });
-  }
-
-  getCategories(): void {
-    this.funnelCategoryService.getAll().subscribe({
-      next: (response) => {
-        this.funnelCategories = response.data || [];
-        this.showCategorySelect = true; // mostramos el select
-      },
-      error: (err) => console.error('Error al cargar categorías:', err)
-    });
-  }
-
-  ngOnInit() {
-    this.getSaleFunnels();
-    this.getFunnelCategories();
-
   }
 }
