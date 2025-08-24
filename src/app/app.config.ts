@@ -1,13 +1,15 @@
-import { ApplicationConfig, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { authInterceptor } from './core/interceptors/auth.interceptor';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,8 +17,20 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideClientHydration(),
     provideAnimationsAsync(),
-    provideAnimationsAsync(),
     provideHttpClient(withInterceptors([authInterceptor])),
-    importProvidersFrom(BrowserAnimationsModule)
-  ]
+
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({
+        prefix: 'i18n/',
+        suffix: '.json',
+        useHttpBackend: true,
+      }),
+      lang: (() => {
+        const saved =
+          typeof localStorage !== 'undefined' ? localStorage.getItem('lang') : null;
+        return saved && ['es', 'en', 'pt'].includes(saved) ? saved : 'es';
+      })(),
+      fallbackLang: 'es',
+    }),
+  ],
 };

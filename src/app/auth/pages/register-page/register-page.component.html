@@ -11,12 +11,7 @@
   <div class="form-col">
     <div class="form-wrapper">
       <!-- Selector de idioma -->
-      <div class="flex justify-content-end mb-4">
-        <button mat-button class="flex align-items-center gap-2">
-          ES
-          <mat-icon>arrow_drop_down</mat-icon>
-        </button>
-      </div>
+      <app-language-switcher class="mb-4"></app-language-switcher>
 
       <!-- Logo centrado -->
       <div class="flex justify-content-center mb-5">
@@ -27,98 +22,128 @@
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
         <!-- Nombre -->
         <mat-form-field appearance="outline" class="w-full mb-3">
-          <mat-label>Nombre completo</mat-label>
+          <mat-label>{{ "REGISTER.FULLNAME" | translate }}</mat-label>
           <mat-icon matPrefix>person</mat-icon>
           <input
             matInput
-            placeholder="Ej: Mateo Llerena"
+            [placeholder]="'REGISTER.PLACEHOLDER_FULLNAME' | translate"
             formControlName="name"
+            autocomplete="name"
           />
           <mat-error
             *ngIf="
-              registerForm.get('name')?.invalid &&
+              registerForm.get('name')?.hasError('required') &&
               registerForm.get('name')?.touched
             "
           >
-            Ingresa tu nombre
+            {{ "REGISTER.VALIDATIONS.NAME_REQUIRED" | translate }}
           </mat-error>
         </mat-form-field>
 
         <!-- Email -->
         <mat-form-field appearance="outline" class="w-full mb-3">
-          <mat-label>Correo electrónico</mat-label>
+          <mat-label>{{ "COMMON.EMAIL" | translate }}</mat-label>
           <mat-icon matPrefix>email</mat-icon>
           <input
             matInput
-            placeholder="Ej: correo@ejemplo.com"
+            [placeholder]="'REGISTER.PLACEHOLDER_EMAIL' | translate"
             formControlName="email"
+            autocomplete="email"
           />
           <mat-error
             *ngIf="
-              registerForm.get('email')?.invalid &&
+              registerForm.get('email')?.hasError('required') &&
               registerForm.get('email')?.touched
             "
           >
-            Ingresa un correo válido
+            {{ "COMMON.VALIDATIONS.REQUIRED" | translate }}
+          </mat-error>
+          <mat-error
+            *ngIf="
+              registerForm.get('email')?.hasError('email') &&
+              registerForm.get('email')?.touched
+            "
+          >
+            {{ "COMMON.VALIDATIONS.EMAIL_INVALID" | translate }}
           </mat-error>
         </mat-form-field>
 
         <!-- Contraseña -->
         <mat-form-field appearance="outline" class="w-full mb-3 password-field">
-          <mat-label>Contraseña</mat-label>
+          <mat-label>{{ "REGISTER.PASSWORD" | translate }}</mat-label>
           <mat-icon matPrefix>lock</mat-icon>
           <input
             matInput
             [type]="hidePassword ? 'password' : 'text'"
             formControlName="password"
-            placeholder="Mínimo 6 caracteres"
+            [placeholder]="'REGISTER.PLACEHOLDER_PASSWORD' | translate"
+            autocomplete="new-password"
           />
+
           <mat-error
             *ngIf="
-              registerForm.get('password')?.invalid &&
+              registerForm.get('password')?.hasError('required') &&
               registerForm.get('password')?.touched
             "
           >
-            La contraseña debe tener al menos 6 caracteres
+            {{ "COMMON.VALIDATIONS.REQUIRED" | translate }}
+          </mat-error>
+          <mat-error
+            *ngIf="
+              registerForm.get('password')?.hasError('minlength') &&
+              registerForm.get('password')?.touched
+            "
+          >
+            {{ "COMMON.VALIDATIONS.PASSWORD_MIN" | translate }}
           </mat-error>
         </mat-form-field>
 
         <!-- Confirmación de contraseña -->
         <mat-form-field appearance="outline" class="w-full mb-3 password-field">
-          <mat-label>Confirmar contraseña</mat-label>
+          <mat-label>{{ "REGISTER.PASSWORD_CONFIRM" | translate }}</mat-label>
           <mat-icon matPrefix>lock</mat-icon>
           <input
             matInput
             [type]="hidePassword ? 'password' : 'text'"
             formControlName="password_confirmation"
-            placeholder="Repite la contraseña"
+            [placeholder]="'REGISTER.PLACEHOLDER_PASSWORD_CONFIRM' | translate"
+            autocomplete="new-password"
           />
           <mat-error
             *ngIf="
-              registerForm.get('password_confirmation')?.invalid &&
+              registerForm.get('password_confirmation')?.hasError('required') &&
               registerForm.get('password_confirmation')?.touched
             "
           >
-            Las contraseñas deben coincidir
+            {{ "COMMON.VALIDATIONS.REQUIRED" | translate }}
+          </mat-error>
+          <mat-error
+            *ngIf="
+              registerForm.get('password_confirmation')?.hasError('mismatch') &&
+              registerForm.get('password_confirmation')?.touched
+            "
+          >
+            {{ "REGISTER.VALIDATIONS.PASSWORD_MISMATCH" | translate }}
           </mat-error>
         </mat-form-field>
 
         <!-- Empresa -->
         <mat-form-field appearance="outline" class="w-full mb-3">
-          <mat-label>Nombre de la empresa</mat-label>
+          <mat-label>{{ "REGISTER.COMPANY" | translate }}</mat-label>
           <mat-icon matPrefix>business</mat-icon>
           <input
             matInput
-            placeholder="Ej: Real Madrid FC"
+            [placeholder]="'REGISTER.PLACEHOLDER_COMPANY' | translate"
             formControlName="company_name"
+            autocomplete="organization"
           />
           <mat-error
             *ngIf="
-              registerForm.get('company_name')?.invalid &&
+              registerForm.get('company_name')?.hasError('required') &&
               registerForm.get('company_name')?.touched
             "
           >
-            Ingresa el nombre de la empresa
+            {{ "REGISTER.VALIDATIONS.COMPANY_REQUIRED" | translate }}
           </mat-error>
         </mat-form-field>
 
@@ -130,13 +155,15 @@
           type="submit"
           [disabled]="registerForm.invalid"
         >
-          Crear cuenta
+          {{ "REGISTER.BUTTON_SUBMIT" | translate }}
         </button>
 
         <!-- Enlace a login -->
         <div class="text-center">
-          <span>¿Ya tienes cuenta? </span>
-          <a routerLink="/auth/login">Inicia sesión aquí</a>
+          <span>{{ "REGISTER.ALREADY_HAVE_ACCOUNT" | translate }} </span>
+          <a routerLink="/auth/login">{{
+            "REGISTER.LOGIN_LINK" | translate
+          }}</a>
         </div>
       </form>
     </div>

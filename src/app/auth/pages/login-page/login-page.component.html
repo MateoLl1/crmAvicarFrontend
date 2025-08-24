@@ -4,15 +4,10 @@
     class="col-12 md:col-6 flex align-items-center justify-content-center bg-white"
   >
     <div style="width: 100%; max-width: 400px">
-      <!-- Selector de idioma -->
-      <div class="flex justify-content-end mb-4">
-        <button mat-button class="flex align-items-center gap-2">
-          ES
-          <mat-icon>arrow_drop_down</mat-icon>
-        </button>
-      </div>
+      <!-- Selector de idioma (reutilizable) -->
+      <app-language-switcher></app-language-switcher>
 
-      <!-- Logo centrado -->
+      <!-- Logo -->
       <div class="flex justify-content-center mb-5">
         <app-logo-text variant="color" [size]="70"></app-logo-text>
       </div>
@@ -21,43 +16,70 @@
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <!-- Usuario -->
         <mat-form-field appearance="outline" class="w-full mb-3">
-          <mat-label>Usuario</mat-label>
+          <mat-label>{{ "LOGIN.USERNAME" | translate }}</mat-label>
           <mat-icon matPrefix>person</mat-icon>
           <input
             matInput
-            placeholder="Correo electrónico o usuario"
+            [placeholder]="'LOGIN.PLACEHOLDER_USER' | translate"
             formControlName="email"
+            autocomplete="username"
           />
           <mat-error
             *ngIf="
-              loginForm.get('email')?.invalid && loginForm.get('email')?.touched
+              loginForm.get('email')?.hasError('required') &&
+              loginForm.get('email')?.touched
             "
           >
-            Ingresa un correo válido
+            {{ "COMMON.VALIDATIONS.REQUIRED" | translate }}
+          </mat-error>
+          <mat-error
+            *ngIf="
+              loginForm.get('email')?.hasError('email') &&
+              loginForm.get('email')?.touched
+            "
+          >
+            {{ "COMMON.VALIDATIONS.EMAIL_INVALID" | translate }}
           </mat-error>
         </mat-form-field>
 
         <!-- Contraseña -->
         <mat-form-field appearance="outline" class="w-full mb-3 password-field">
-          <mat-label>Contraseña</mat-label>
+          <mat-label>{{ "COMMON.PASSWORD" | translate }}</mat-label>
           <mat-icon matPrefix>lock</mat-icon>
 
           <input
             matInput
             [type]="hide() ? 'password' : 'text'"
-            placeholder="Contraseña"
+            [placeholder]="'LOGIN.PLACEHOLDER_PASSWORD' | translate"
             autocomplete="current-password"
             formControlName="password"
             required
           />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="toggleHide()"
+            [attr.aria-label]="'toggle password visibility'"
+          >
+            <mat-icon>{{ hide() ? "visibility" : "visibility_off" }}</mat-icon>
+          </button>
 
           <mat-error
             *ngIf="
-              loginForm.get('password')?.invalid &&
+              loginForm.get('password')?.hasError('required') &&
               loginForm.get('password')?.touched
             "
           >
-            La contraseña debe tener al menos 6 caracteres
+            {{ "COMMON.VALIDATIONS.REQUIRED" | translate }}
+          </mat-error>
+          <mat-error
+            *ngIf="
+              loginForm.get('password')?.hasError('minlength') &&
+              loginForm.get('password')?.touched
+            "
+          >
+            {{ "COMMON.VALIDATIONS.PASSWORD_MIN" | translate }}
           </mat-error>
         </mat-form-field>
 
@@ -69,24 +91,26 @@
           type="submit"
           [disabled]="loginForm.invalid"
         >
-          Ingresar
+          {{ "LOGIN.BUTTON_SUBMIT" | translate }}
         </button>
 
         <!-- Recordar contraseña -->
         <div class="text-center">
-          <a href="#">¿Recordar contraseña?</a>
+          <a href="#">{{ "LOGIN.REMEMBER_PASSWORD" | translate }}</a>
         </div>
 
         <!-- Enlace a registro -->
         <div class="text-center mt-3">
-          <span>¿No tienes cuenta? </span>
-          <a routerLink="/auth/register">Regístrate aquí</a>
+          <span>{{ "LOGIN.NO_ACCOUNT" | translate }} </span>
+          <a routerLink="/auth/register">
+            {{ "LOGIN.REGISTER_LINK" | translate }}
+          </a>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Columna derecha: bienvenida -->
+  <!-- Columna derecha -->
   <div
     class="col-12 md:col-6 flex justify-content-center align-items-center p-6 text-white login-welcome-col welcome-col"
   >

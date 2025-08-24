@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { LogoTextComponent } from "../../../shared/components/logo-text/logo-text.component";
-
+import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'login-welcome',
   standalone: true,
+  imports: [TranslateModule],
   templateUrl: './login-welcome.component.html',
   styleUrl: './login-welcome.component.css'
 })

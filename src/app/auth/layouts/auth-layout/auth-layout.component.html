@@ -1,3 +1,6 @@
-<div [@routeAnimations]="getRouteAnimationData(outlet)">
-  <router-outlet #outlet="outlet"></router-outlet>
+<div [@routeAnimations]="animationState">
+  <router-outlet
+    #outlet="outlet"
+    (activate)="onActivate(outlet)"
+  ></router-outlet>
 </div>
