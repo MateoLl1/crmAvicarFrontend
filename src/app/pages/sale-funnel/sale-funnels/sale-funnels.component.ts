@@ -112,6 +112,18 @@ export class SaleFunnelsComponent implements OnInit {
 
     const formValue = this.formFunnel().value as Partial<SaleFunnelModel>;
 
+    // 🔹 Comprobar si hubo cambios
+    const hasChanges =
+      funnel.name !== formValue.name ||
+      funnel.description !== formValue.description ||
+      funnel.funnel_category_id !== formValue.funnel_category_id;
+
+    if (!hasChanges) {
+      this.editingFunnels.delete(funnel.id);
+      this.currentEditing = null;
+      return;
+    }
+
     const updated: SaleFunnelModel = {
       ...funnel,
       ...formValue
@@ -119,15 +131,14 @@ export class SaleFunnelsComponent implements OnInit {
 
     this.saleFunnelService.update(funnel.id, updated).subscribe({
       next: () => {
-        if (funnel.id != null) {
-          this.editingFunnels.delete(funnel.id);
-        }
+        this.editingFunnels.delete(funnel?.id!);
         this.currentEditing = null;
         this.getSaleFunnels();
       },
       error: err => console.error(err)
     });
   }
+
 
   deleteSaleFunnel(id: number): void {
     this.saleFunnelService.delete(id).subscribe({
@@ -151,7 +162,7 @@ export class SaleFunnelsComponent implements OnInit {
     return funnel.id ? this.editingFunnels.has(funnel.id) : false;
   }
 
-  toggleState(funnel: SaleFunnelModel): void {
+  toggleStateSaleFunnel(funnel: SaleFunnelModel): void {
     if (!funnel.id) return;
     this.saleFunnelService.changeState(funnel.id).subscribe({
       next: () => {

@@ -87,3 +87,14 @@ mat-icon:hover{
   box-shadow: none;
   border-bottom: 2px solid #888;
 }
+
+.icon-grid mat-icon {
+  font-size: 28px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
