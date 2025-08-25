@@ -1,105 +1,76 @@
-<div>
-  <div class="accordion accordion-auto" id="accordionExample">
-    <div class="accordion-item" *ngFor="let category of funnelCategories; let i = index">
-      <h2 class="accordion-header" id="heading-{{i}}">
-        <button class="accordion-button " type="button" data-bs-toggle="collapse" [attr.data-bs-target]="'#collapse-' + i" aria-expanded="true" [attr.aria-controls]="'collapse-' + i">
-          {{ category.name }}
-        </button>
-      </h2>
-      <div id="collapse-{{i}}" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
-        <div class="table-responsive" *ngIf="groupedFunnels[category.id ?? 0]?.length">
-          <table class="table table-hover mb-2">
-            <tbody>
-            <tr *ngFor="let funnel of groupedFunnels[category.id ?? 0]">
-              <th class="p-2">
+<button class="btn btn-primary mb-3" (click)="toggleAccordion()">
+  {{ showAccordion ? 'Ocultar Accordion' : 'Mostrar Accordion' }}
+</button>
+<div *ngIf="showAccordion" class="container">
+  <div class="accordion-item" *ngFor="let category of funnelCategories; let i = index">
+<!--  CATEGORIA  -->
+    <h2 class="" id="heading-{{i}}">
+      <button class="accordion-button" type="button" data-bs-toggle="collapse" [attr.data-bs-target]="'#collapse-' + i" aria-expanded="true" [attr.aria-controls]="'collapse-' + i">
+        {{ category.name }}
+      </button>
+    </h2>
+    <div id="collapse-{{i}}" class="accordion-collapse collapse show">
+      <div class="table-responsive" *ngIf="groupedFunnels[  category.id ?? 0]?.length">
+        <!--   Lista items     -->
+        <div *ngFor="let funnel of groupedFunnels[category.id ?? 0]" class="d-flex align-items-center justify-content-between mb-2 p-2 border-bottom">
+          <!-- sección de inputs / nombre -->
+          <div class="flex-grow-1">
+            <!-- inputs de edición -->
+            <form *ngIf="isEditing(funnel)" [formGroup]="formFunnel()" class="d-flex flex-column gap-2">
+              <input formControlName="name" class="form-control form-control-sm" />
+              <input formControlName="description" class="form-control form-control-sm" />
 
-                <!-- inputs de edición -->
-                <div *ngIf="isEditing(funnel)" class="d-flex flex-column gap-2">
-                  <input [(ngModel)]="funnel.name"
-                         (blur)="updateSaleFunnel(funnel)" />
+              <select class="form-select form-select-sm" formControlName="funnel_category_id">
+                <option *ngFor="let category of funnelCategories" [ngValue]="category.id">
+                  {{ category.name }}
+                </option>
+              </select>
+            </form>
 
-                  <input [(ngModel)]="funnel.description"
-                         (blur)="updateSaleFunnel(funnel)" />
-                  <select class="form-select"
-                          [(ngModel)]="funnel.funnel_category_id"
-                          (change)="updateSaleFunnel(funnel, false)"
-                          name="category-{{funnel.id}}">
-                    <option *ngFor="let category of funnelCategories" [ngValue]="category.id">
-                      {{ category.name }}
-                    </option>
-                  </select>
-
-                </div>
-
-                <span *ngIf="!isEditing(funnel)">
+            <!-- vista normal -->
+            <span *ngIf="!isEditing(funnel)">
               {{ funnel.name }}
             </span>
-              </th>
+          </div>
 
-              <td class="align-middle">
-                <!-- botón principal editar/guardar -->
-                <mat-icon class="fs-5" (click)="toggleEdit(funnel)">
-                  {{ isEditing(funnel) ? 'check' : 'edit' }}
-                </mat-icon>
+          <!-- botones -->
+          <div class="d-flex gap-2 align-items-center ms-2">
+            <!-- Guardar -->
+            <mat-icon *ngIf="isEditing(funnel)" (click)="updateSaleFunnel(funnel)" class="text-success">
+              check
+            </mat-icon>
 
-                <!-- visibles en edición -->
-                <ng-container *ngIf="isEditing(funnel)">
-                  <mat-icon (click)="toggleState(funnel)" class="text-primary">archive</mat-icon>
-                  <mat-icon (click)="deleteSaleFunnel(funnel)" class="text-danger">delete</mat-icon>
-                  <!--              <div class="btn-group dropend mb-3">-->
-                  <!--                <button type="button" class="selected-button btn dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">-->
-                  <!--                  <mat-icon (click)="getCategories()">category</mat-icon>-->
-                  <!--                </button>-->
-                  <!--                <ul class="dropdown-menu">-->
-                  <!--                  <li *ngFor="let category of funnelCategories">-->
-                  <!--                    <a class="dropdown-item" href="#" (click)="selectCategory(category, $event)">-->
-                  <!--                      {{ category.name }}-->
-                  <!--                    </a>-->
-                  <!--                  </li>-->
-                  <!--                </ul>-->
-                  <!--              </div>-->
-                </ng-container>
-              </td>
-            </tr>
+            <!-- Cancelar -->
+            <mat-icon *ngIf="isEditing(funnel)" (click)="cancelEdit(funnel)" class="text-danger">
+              close
+            </mat-icon>
 
-            <!-- fila para crear un nuevo funnel -->
+            <!-- Editar -->
+            <mat-icon *ngIf="!isEditing(funnel)" (click)="toggleEdit(funnel)">
+              edit
+            </mat-icon>
+          </div>
 
-            </tbody>
-          </table>
         </div>
       </div>
     </div>
 
-    <!-- Formulario de creacion  -->
-    <table class="d-flex align-items-center justify-content-center gap-2 w-100 py-3" *ngIf="showCreateForm">
-      <th class="p-2">
-        <div class="d-flex flex-column gap-2 small-input">
-          <div class="form-floating mb-3">
-            <input [(ngModel)]="newFunnel.name" type="text" class="form-control" id="name" placeholder="Funnel name">
-            <label for="name">Funnel name</label>
-          </div>
-          <div class="form-floating mb-3 small-input">
-            <input [(ngModel)]="newFunnel.description" type="text" class="form-control" id="description" placeholder="description">
-            <label for="description">Description</label>
-          </div>
-
-          <select class="form-select"
-                  [(ngModel)]="newFunnel.funnel_category_id"
-                  name="newFunnelCategory">
-            <option [ngValue]="null" disabled selected>Selecciona una categoría</option>
-            <option *ngFor="let category of funnelCategories"
-                    [ngValue]="category.id">
-              {{ category.name }}
-            </option>
-          </select>
-        </div>
-      </th>
-      <td class="align-middle">
-        <mat-icon class="text-success" (click)="createSaleFunnel()">check</mat-icon>
-        <mat-icon class="text-danger" (click)="cancelCreate()">close</mat-icon>
-      </td>
-    </table>
-    <!-- botón para mostrar el formulario -->
+  </div>
+  <div class="d-flex flex-column gap-2 small-input">
+    <form *ngIf="showCreateForm" [formGroup]="formFunnel()" class="d-flex flex-column gap-2">
+      <input formControlName="name" type="text" class="custom-input" id="name" placeholder="Funnel name">
+      <input formControlName="description" type="text" class="custom-input" id="description" placeholder="description">
+      <select class="form-select" formControlName="funnel_category_id">
+        <option [ngValue]="null" disabled selected>Selecciona una categoría</option>
+        <option *ngFor="let category of funnelCategories" [ngValue]="category.id">
+          {{ category.name }}
+        </option>
+      </select>
+      <div class="align-middle">
+        <mat-icon class="clickable text-success" (click)="createSaleFunnel(formFunnel().value)">check</mat-icon>
+        <mat-icon class="clickable text-danger" (click)="cancelCreate()">close</mat-icon>
+      </div>
+    </form>
     <button type="button"
             class="btn d-flex align-items-center justify-content-center gap-2 w-100 py-3 opacity-50"
             (click)="showCreateForm = true">
@@ -110,7 +81,119 @@
 </div>
 
 
+<!--<div class="accordion-overlay" *ngIf="showAccordion">-->
+<!--  <div class="accordion accordion-auto" id="accordionExample">-->
+<!--    <div class="accordion-item" *ngFor="let category of funnelCategories; let i = index">-->
+<!--      <h2 class="accordion-header" id="heading-{{i}}">-->
+<!--        <button class="accordion-button" type="button" data-bs-toggle="collapse" [attr.data-bs-target]="'#collapse-' + i" aria-expanded="true" [attr.aria-controls]="'collapse-' + i">-->
+<!--          {{ category.name }}-->
+<!--        </button>-->
+<!--      </h2>-->
 
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Formulario de creacion  &ndash;&gt;-->
+<!--    <table class="d-flex align-items-center justify-content-center gap-2 w-100 py-3" *ngIf="showCreateForm">-->
+<!--      <th class="p-2">-->
+<!--        <div class="d-flex flex-column gap-2 small-input">-->
+<!--          <div class="form-floating mb-3">-->
+<!--            <input [(ngModel)]="newFunnel.name" type="text" class="form-control" id="name" placeholder="Funnel name">-->
+<!--            <label for="name">Funnel name</label>-->
+<!--          </div>-->
+<!--          <div class="form-floating mb-3 small-input">-->
+<!--            <input [(ngModel)]="newFunnel.description" type="text" class="form-control" id="description" placeholder="description">-->
+<!--            <label for="description">Description</label>-->
+<!--          </div>-->
+
+<!--          <select class="form-select"-->
+<!--                  [(ngModel)]="newFunnel.funnel_category_id"-->
+<!--                  name="newFunnelCategory">-->
+<!--            <option [ngValue]="null" disabled selected>Selecciona una categoría</option>-->
+<!--            <option *ngFor="let category of funnelCategories"-->
+<!--                    [ngValue]="category.id">-->
+<!--              {{ category.name }}-->
+<!--            </option>-->
+<!--          </select>-->
+<!--        </div>-->
+<!--      </th>-->
+<!--      <td class="align-middle">-->
+<!--        <mat-icon class="text-success" (click)="createSaleFunnel()">check</mat-icon>-->
+<!--        <mat-icon class="text-danger" (click)="cancelCreate()">close</mat-icon>-->
+<!--      </td>-->
+<!--    </table>-->
+<!--    &lt;!&ndash; botón para mostrar el formulario &ndash;&gt;-->
+<!--    <button type="button"-->
+<!--            class="btn d-flex align-items-center justify-content-center gap-2 w-100 py-3 opacity-50"-->
+<!--            (click)="showCreateForm = true">-->
+<!--      <mat-icon>add</mat-icon>-->
+<!--      Add Funnel-->
+<!--    </button>-->
+<!--  </div>-->
+<!--</div>-->
+
+
+
+<!--TABLA-->
+<!--<div class="d-flex gap-3"-->
+<!--     cdkDropList-->
+<!--     [cdkDropListData]="states"-->
+<!--     (cdkDropListDropped)="dropState($event)">-->
+
+<!--  <div *ngFor="let state of states; let i = index"-->
+<!--       class="card flex-fill"-->
+<!--       cdkDrag>-->
+
+<!--    <div class="card-header fw-bold text-white bg-{{state.color}}">-->
+<!--      {{ state.name }}-->
+<!--    </div>-->
+
+<!--    <div class="card-body"-->
+<!--         cdkDropList-->
+<!--         [id]="'list-' + state.id"-->
+<!--         [cdkDropListData]="state.items"-->
+<!--         [cdkDropListConnectedTo]="states.map(s => 'list-' + s.id)"-->
+<!--         (cdkDropListDropped)="dropClient($event)">-->
+
+<!--      <div *ngFor="let cliente of state.items"-->
+<!--           class="p-2 mb-2 bg-light border rounded"-->
+<!--           cdkDrag>-->
+<!--        {{ cliente }}-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</div>-->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Opcion Adicional -->
+
+<!--<ng-container *ngIf="isEditing(funnel)">-->
+<!--  <mat-icon (click)="toggleState(funnel)" class="text-primary">archive</mat-icon>-->
+<!--  <mat-icon (click)="deleteSaleFunnel(funnel)" class="text-danger">delete</mat-icon>-->
+<!--                <div class="btn-group dropend mb-3">-->
+<!--                  <button type="button" class="selected-button btn dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">-->
+<!--                    <mat-icon (click)="getCategories()">category</mat-icon>-->
+<!--                  </button>-->
+<!--                  <ul class="dropdown-menu">-->
+<!--                    <li *ngFor="let category of funnelCategories">-->
+<!--                      <a class="dropdown-item" href="#" (click)="selectCategory(category, $event)">-->
+<!--                        {{ category.name }}-->
+<!--                      </a>-->
+<!--                    </li>-->
+<!--                  </ul>-->
+<!--                </div>-->
+<!--</ng-container>-->
 
 
 
