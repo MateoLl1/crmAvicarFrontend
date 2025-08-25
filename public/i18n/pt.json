@@ -1,0 +1,47 @@
+{
+  "COMMON": {
+    "LANGUAGE": "Idioma",
+    "EMAIL": "E-mail",
+    "PASSWORD": "Senha",
+    "BUTTON_SUBMIT": "Aceitar",
+    "VALIDATIONS": {
+      "EMAIL_INVALID": "Insira um e-mail válido",
+      "PASSWORD_MIN": "A senha deve ter pelo menos 6 caracteres",
+      "REQUIRED": "Campo obrigatório"
+    }
+  },
+  "LOGIN": {
+    "TITLE": "Fazer login",
+    "USERNAME": "Usuário",
+    "PLACEHOLDER_USER": "E-mail ou usuário",
+    "PLACEHOLDER_PASSWORD": "Senha",
+    "BUTTON_SUBMIT": "Entrar",
+    "REMEMBER_PASSWORD": "Esqueceu sua senha?",
+    "NO_ACCOUNT": "Não tem conta?",
+    "REGISTER_LINK": "Cadastre-se aqui",
+    "WELCOME_DESCRIPTION": "Bem-vindo ao SmartView A gestão inteligente de\nprocessos e clientes."
+  },
+  "REGISTER": {
+    "TITLE": "Criar conta",
+    "FULLNAME": "Nome completo",
+    "PLACEHOLDER_FULLNAME": "Ex.: Mateo Llerena",
+    "EMAIL": "E-mail",
+    "PLACEHOLDER_EMAIL": "Ex.: email@exemplo.com",
+    "PASSWORD": "Senha",
+    "PLACEHOLDER_PASSWORD": "Mínimo de 6 caracteres",
+    "PASSWORD_CONFIRM": "Confirmar senha",
+    "PLACEHOLDER_PASSWORD_CONFIRM": "Repita a senha",
+    "COMPANY": "Nome da empresa",
+    "PLACEHOLDER_COMPANY": "Ex.: Real Madrid FC",
+    "BUTTON_SUBMIT": "Criar conta",
+    "VALIDATIONS": {
+      "NAME_REQUIRED": "Insira seu nome",
+      "EMAIL_INVALID": "Insira um e-mail válido",
+      "PASSWORD_MIN": "A senha deve ter pelo menos 6 caracteres",
+      "PASSWORD_MISMATCH": "As senhas devem coincidir",
+      "COMPANY_REQUIRED": "Insira o nome da empresa"
+    },
+    "ALREADY_HAVE_ACCOUNT": "Já tem conta?",
+    "LOGIN_LINK": "Faça login aqui"
+  }
+}

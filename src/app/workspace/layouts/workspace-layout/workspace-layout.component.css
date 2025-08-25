@@ -1,0 +1,25 @@
+.dashboard-container {
+  height: 100vh; /* ocupa todo el alto de la pantalla */
+}
+
+mat-drawer,
+mat-drawer-content {
+  height: 100%;
+}
+
+.sidebar {
+  background-color: var(--color-primary);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El contenedor scrollable dentro del sidebar */
+.sidebar .overflow-y-auto {
+  flex: 1; /* ocupa todo el espacio restante */
+  scrollbar-width: none; /* Firefox */
+}
+
+.sidebar .overflow-y-auto::-webkit-scrollbar {
+  display: none; /* Chrome, Edge, Safari */
+}

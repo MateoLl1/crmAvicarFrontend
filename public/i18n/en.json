@@ -1,0 +1,47 @@
+{
+  "COMMON": {
+    "LANGUAGE": "Language",
+    "EMAIL": "Email",
+    "PASSWORD": "Password",
+    "BUTTON_SUBMIT": "Submit",
+    "VALIDATIONS": {
+      "EMAIL_INVALID": "Enter a valid email",
+      "PASSWORD_MIN": "Password must be at least 6 characters",
+      "REQUIRED": "Required field"
+    }
+  },
+  "LOGIN": {
+    "TITLE": "Sign in",
+    "USERNAME": "Username",
+    "PLACEHOLDER_USER": "Email or username",
+    "PLACEHOLDER_PASSWORD": "Password",
+    "BUTTON_SUBMIT": "Sign in",
+    "REMEMBER_PASSWORD": "Forgot your password?",
+    "NO_ACCOUNT": "Don't have an account?",
+    "REGISTER_LINK": "Sign up here",
+    "WELCOME_DESCRIPTION": "Welcome to SmartView Intelligent management of\nprocesses and customers."
+  },
+  "REGISTER": {
+    "TITLE": "Create account",
+    "FULLNAME": "Full name",
+    "PLACEHOLDER_FULLNAME": "e.g., Mateo Llerena",
+    "EMAIL": "Email",
+    "PLACEHOLDER_EMAIL": "e.g., email@example.com",
+    "PASSWORD": "Password",
+    "PLACEHOLDER_PASSWORD": "At least 6 characters",
+    "PASSWORD_CONFIRM": "Confirm password",
+    "PLACEHOLDER_PASSWORD_CONFIRM": "Repeat the password",
+    "COMPANY": "Company name",
+    "PLACEHOLDER_COMPANY": "e.g., Real Madrid FC",
+    "BUTTON_SUBMIT": "Create account",
+    "VALIDATIONS": {
+      "NAME_REQUIRED": "Enter your name",
+      "EMAIL_INVALID": "Enter a valid email",
+      "PASSWORD_MIN": "Password must be at least 6 characters",
+      "PASSWORD_MISMATCH": "Passwords must match",
+      "COMPANY_REQUIRED": "Enter the company name"
+    },
+    "ALREADY_HAVE_ACCOUNT": "Already have an account?",
+    "LOGIN_LINK": "Sign in here"
+  }
+}

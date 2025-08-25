@@ -1,0 +1,87 @@
+/******************** REGISTER PAGE LAYOUT ********************/
+.register-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100vh;
+}
+
+/* Columna derecha (formulario) */
+.form-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Columna izquierda (bienvenida en azul) */
+.welcome-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background-color: var(--color-primary);
+  color: #fff;
+}
+
+/* En móviles: solo el formulario */
+@media (max-width: 768px) {
+  .register-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-col {
+    display: none;
+  }
+}
+
+/******************** FORM STYLES ********************/
+
+/* Inputs redondeados y con borde en hover/focus */
+mat-form-field.appearance-outline .mat-form-field-flex,
+.password-field .mat-form-field-flex {
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background-color: #f9f9f9;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+mat-form-field.appearance-outline .mat-form-field-flex:hover,
+.password-field .mat-form-field-flex:hover {
+  border-color: #d1d1d1;
+}
+
+mat-form-field.appearance-outline.mat-focused .mat-form-field-flex,
+.password-field.mat-focused .mat-form-field-flex {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(13, 71, 161, 0.2);
+  background-color: #fff;
+}
+
+/* Botón principal (crear cuenta) */
+button[mat-flat-button].w-full {
+  background-color: var(--color-primary);
+  color: #fff;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background-color 0.25s ease;
+}
+
+button[mat-flat-button].w-full:hover {
+  background-color: #08306b; /* versión más oscura */
+}
+
+/* Enlaces */
+.text-center a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.text-center a:hover {
+  text-decoration: underline;
+}

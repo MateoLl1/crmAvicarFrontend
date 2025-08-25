@@ -1,0 +1,166 @@
+<!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+  Process Levels
+</button>
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Process Level</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!--   STAR FILTERS    -->
+        <div class="d-flex mb-3 gap-2">
+          <div class="input-group">
+            <input type="text"
+                   class="form-control"
+                   placeholder="Search by name"
+                   [(ngModel)]="searchTerm"
+                   name="searchTerm">
+            <button class="btn btn-outline-primary" type="button" (click)="onSearch()">
+              Buscar
+            </button>
+          </div>
+          <select class="form-select" aria-label="Default select example"
+                  [(ngModel)]="state"
+                  (change)="onSearch()">
+            name="selectedState">
+            <option value="1" selected>Active</option>
+            <option value="0">Inactive</option>
+          </select>
+        </div>
+        <!--   END FILTERS    -->
+        <!--   STAR BUTTONS    -->
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="newProcessLevel()">
+            <mat-icon>add</mat-icon>
+            <span>New</span>
+          </button>
+          <button type="button" class="btn btn-edit flex-fill d-flex align-items-center justify-content-center gap-2"
+                  (click)="selectProcessLevel(selectedProcessLevel!)"
+                  [disabled]="!selectedProcessLevel">
+            <mat-icon>edit</mat-icon>
+            <span>Edit</span>
+          </button>
+          <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"
+                  (click)="toggleState(selectedProcessLevel?.id!)"
+                  [disabled]="!selectedProcessLevel">
+            <!--            <mat-icon></mat-icon>-->
+            <span>Ative/Inactive</span>
+          </button>
+          <button type="button"
+                  class="btn btn-print flex-fill d-flex align-items-center justify-content-center gap-2"
+                  (click)="downloadPdf()">
+            <mat-icon>print</mat-icon>
+            <span>Print</span>
+          </button>
+          <button type="button"
+                  class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2"
+                  (click)="deleteProcessLevel(selectedProcessLevel?.id!)"
+                  [disabled]="!selectedProcessLevel">
+            <mat-icon class="me-2">delete_outline</mat-icon>
+            <span>Delete</span>
+          </button>
+        </div>
+        <div class="d-flex justify-content-end py-3">
+          <span>Total: {{totalAll}}</span>
+        </div>
+        <!--   END BUTTONS    -->
+        <!--   STAR FORM    -->
+        <div *ngIf="showForm">
+          <div class="d-flex justify-content-center">
+            <h1 class="modal-title fs-5 mt-3" >{{ selectedProcessLevel?.id ? 'Edit' : 'Create' }}</h1>
+          </div>
+          <form [formGroup]="formProcessLevel()" (ngSubmit)="onSubmit(this.formProcessLevel().value)">
+            <div class="form-floating mb-3 py-3 px-2">
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="nameInput" placeholder="Name" formControlName="name">
+                <label for="nameInput">Name</label>
+              </div>
+              <div class="d-flex justify-content-center gap-2">
+                <button type="submit" class="btn btn-save d-flex align-items-center justify-content-center gap-2" [disabled]="formProcessLevel().invalid">
+                  <mat-icon>check_circle_outline</mat-icon><span>Save</span></button>
+                <button type="button" class="btn btn-cancel d-flex align-items-center justify-content-center gap-2" (click)="cancelForm()">
+                  <mat-icon>cancel</mat-icon><span>Cancel</span></button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <!--   END FORM    -->
+        <!-- STAR   LIST    -->
+        <div>
+          <table class="table">
+            <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col" class="d-flex align-items-center"
+                  (click)="changeSort('name')" style="cursor:pointer">
+                <p class="m-0 me-1">Name</p>
+
+                <!-- Si está ordenando por "value" -->
+                <ng-container *ngIf="sortBy === 'value'; else defaultIcon">
+                  <mat-icon *ngIf="sortOrder === 'asc'">arrow_drop_up</mat-icon>
+                  <mat-icon *ngIf="sortOrder === 'desc'">arrow_drop_down</mat-icon>
+                </ng-container>
+
+                <!-- Ícono por defecto -->
+                <ng-template #defaultIcon>
+                  <mat-icon>swap_vert</mat-icon>
+                </ng-template>
+              </th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let processLevel of processLevels">
+              <th scope="row">
+                <input
+                  data-bs-toggle="collapse"
+                  href="#collapseExample"
+                  role="button"
+                  aria-expanded="false"
+                  aria-controls="collapseExample"
+                  type="checkbox"
+                  class="form-check-input"
+                  [checked]="selectedProcessLevel?.id === processLevel.id"
+                  (change)="selectOnly(processLevel)"
+                />
+              </th>
+              <td>{{ processLevel.name }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- END   LIST    -->
+        <!-- STAR PAGINATION    -->
+        <div class="d-flex justify-content-center mt-3">
+          <nav aria-label="Page navigation example">
+            <ul class="pagination">
+              <!-- Botón Anterior -->
+              <li class="page-item" [class.disabled]="currentPage === 1">
+                <button class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">
+                  &laquo;
+                </button>
+              </li>
+
+              <!-- Botones de página dinámicos -->
+              <li class="page-item" *ngFor="let page of [].constructor(lastPage); let i = index"
+                  [class.active]="currentPage === (i + 1)">
+                <button class="page-link" (click)="getProcessLevels(i + 1)">{{ i + 1 }}</button>
+              </li>
+
+              <!-- Botón Siguiente -->
+              <li class="page-item" [class.disabled]="currentPage === lastPage">
+                <button class="page-link" (click)="nextPage()" [disabled]="currentPage === lastPage">
+                  &raquo;
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <!-- END PAGINATION    -->
+      </div>
+    </div>
+  </div>
+</div>
