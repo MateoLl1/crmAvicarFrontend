@@ -200,6 +200,8 @@ export class SaleFunnelsComponent implements OnInit {
 
   selectFunnel(funnel: SaleFunnelModel) {
     this.selectedFunnel = funnel;
+    this.showAccordion = false;
+
   }
   // END temporal
 

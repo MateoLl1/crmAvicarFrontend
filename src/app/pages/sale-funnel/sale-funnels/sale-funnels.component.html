@@ -17,7 +17,7 @@
         <!--   Lista items     -->
         <div cdkDrag *ngFor="let funnel of groupedFunnels[category.id ?? 0]" class="d-flex align-items-center justify-content-between mb-2 p-2 border-bottom">
           <!-- sección de inputs / nombre -->
-          <div      (click)="selectFunnel(funnel)"
+          <div (click)="selectFunnel(funnel)"
                     class="flex-grow-1">
             <!-- inputs de edición -->
             <form *ngIf="isEditing(funnel)" [formGroup]="formFunnel()" class="d-flex flex-column gap-2">
@@ -32,7 +32,7 @@
             </form>
 
             <!-- vista normal -->
-            <span *ngIf="!isEditing(funnel)">
+            <span class="name-item" *ngIf="!isEditing(funnel)">
               {{ funnel.name }}
             </span>
           </div>
