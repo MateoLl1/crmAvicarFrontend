@@ -81,7 +81,7 @@
         <mat-icon class="clickable text-danger" (click)="cancelCreate()">close</mat-icon>
       </div>
     </form>
-    <button type="button"
+    <button *ngIf="!showCreateForm"  type="button"
             class="btn d-flex align-items-center justify-content-center gap-2 w-100 py-3 opacity-50"
             (click)="showCreateForm = true">
       <mat-icon>add</mat-icon>
