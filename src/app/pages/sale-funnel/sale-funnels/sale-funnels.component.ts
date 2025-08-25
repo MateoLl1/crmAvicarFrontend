@@ -1,9 +1,9 @@
-import {Component, OnInit, signal, WritableSignal} from '@angular/core';
+import {Component, OnInit, signal, } from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
 import {SaleFunnelService} from '../../../services/sale-funnel.service';
 import {FunnelCategoryService} from '../../../services/funnel-category.service';
-import {SaleFunnelModel, FunnelCategoryModel, RiskModel} from '../../../models/model.index';
-import {CdkDrag, CdkDragDrop, moveItemInArray} from '@angular/cdk/drag-drop';
+import {SaleFunnelModel, FunnelCategoryModel } from '../../../models/model.index';
+import {CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray, transferArrayItem} from '@angular/cdk/drag-drop';
 import {NgForOf, NgIf} from '@angular/common';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
@@ -18,7 +18,8 @@ import {MatIconButton} from '@angular/material/button';
     FormsModule,
     NgIf,
     ReactiveFormsModule,
-    MatIconButton
+    MatIconButton,
+    CdkDropList
   ],
   templateUrl: './sale-funnels.component.html',
   styleUrl: './sale-funnels.component.css'
@@ -28,7 +29,7 @@ export class SaleFunnelsComponent implements OnInit {
   funnelCategories: FunnelCategoryModel[] = [];
 
   showForm: boolean = false;
-  showAccordion = true;
+  showAccordion = false;
 
   lastPage = 1;
   state: string = '1';
@@ -44,6 +45,7 @@ export class SaleFunnelsComponent implements OnInit {
     })
   );
   currentEditing: SaleFunnelModel | null = null;
+  groupedFunnels: { [key: number]: SaleFunnelModel[] } = {};
 
   constructor(private saleFunnelService: SaleFunnelService,
               private funnelCategoryService: FunnelCategoryService) {}
@@ -52,14 +54,15 @@ export class SaleFunnelsComponent implements OnInit {
     this.getFunnelCategories();
 
   }
+
   getSaleFunnels(): void {
-    this.saleFunnelService.getAll(this.state)
-      .subscribe({
-        next: response => {
-          this.saleFunnels = response.data || [];
-        },
-        error: err => console.log(err)
-      });
+    this.saleFunnelService.getAll(this.state).subscribe({
+      next: response => {
+        this.saleFunnels = response.data || [];
+        this.buildGroups();
+      },
+      error: err => console.log(err)
+    });
   }
 
   getFunnelCategories(): void {
@@ -174,68 +177,63 @@ export class SaleFunnelsComponent implements OnInit {
       error: (err) => console.error('Error al cambiar estado del funnel:', err)
     });
   }
-  get groupedFunnels() {
-    const groups: { [key: number]: SaleFunnelModel[] } = {};
 
+  buildGroups(): void {
+    this.groupedFunnels = {};
     for (const funnel of this.saleFunnels) {
-      const categoryId = funnel.funnel_category_id ?? 0; // 0 para "sin categoría"
-      if (!groups[categoryId]) {
-        groups[categoryId] = [];
+      const categoryId = funnel.funnel_category_id ?? 0;
+      if (!this.groupedFunnels[categoryId]) {
+        this.groupedFunnels[categoryId] = [];
       }
-      groups[categoryId].push(funnel);
+      this.groupedFunnels[categoryId].push(funnel);
     }
-    return groups;
   }
 
-  // getSaleFunnels(): void {
-  //   this.saleFunnelService.getAll(this.state).subscribe({
-  //     next: response => {
-  //       this.saleFunnels = response.data || [];
-  //
-  //       // Agrupar funnels y actualizar signal reactivo
-  //       const groups: { [key: number]: SaleFunnelModel[] } = {};
-  //       this.saleFunnels.forEach(funnel => {
-  //         const categoryId = funnel.funnel_category_id ?? 0;
-  //         if (!groups[categoryId]) groups[categoryId] = [];
-  //         groups[categoryId].push(funnel);
-  //       });
-  //       this.groupedFunnels;
-  //     },
-  //     error: err => console.error(err)
-  //   });
-  // }
+  dropFunnel(event: CdkDragDrop<SaleFunnelModel[]>, categoryId: number): void {
+    if (event.previousContainer === event.container) {
+      moveItemInArray(this.groupedFunnels[categoryId], event.previousIndex, event.currentIndex);
+    }
+  }
+
+  // TODO temporal
+  selectedFunnel: SaleFunnelModel | null = null;
+
+  selectFunnel(funnel: SaleFunnelModel) {
+    this.selectedFunnel = funnel;
+  }
+  // END temporal
 
   toggleAccordion() {
     this.showAccordion = !this.showAccordion;
   }
 
-  // states = [
-  //   { id: '1', name: 'En proceso', color: 'warning', items: ['Cliente A', 'Cliente B'] },
-  //   { id: '2', name: 'Terminado', color: 'success', items: ['Cliente C'] },
-  //   { id: '3', name: 'Fallido', color: 'danger', items: ['Cliente D'] }
-  // ];
-  // // Table
-  //
-  // dropClient(event: CdkDragDrop<string[]>) {
-  //   if (event.previousContainer === event.container) {
-  //     moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
-  //   } else {
-  //     transferArrayItem(
-  //       event.previousContainer.data,
-  //       event.container.data,
-  //       event.previousIndex,
-  //       event.currentIndex
-  //     );
-  //   }
-  // }
-  //
-  // dropState(event: CdkDragDrop<any[]>) {
-  //   moveItemInArray(this.states, event.previousIndex, event.currentIndex);
-  // }
-  //
-  // get dropListIds(): string[] {
-  //   return this.states.map(s => 'list-' + s.id);
-  // }
+  states = [
+    { id: '1', name: 'Inicial', color: 'warning', items: ['Cliente A', 'Cliente B'] },
+    { id: '2', name: 'Negociacion', color: 'success', items: ['Cliente C'] },
+    { id: '3', name: 'Toma de decision', color: 'danger', items: ['Cliente D'] }
+  ];
+  // Table
+
+  dropClient(event: CdkDragDrop<string[]>) {
+    if (event.previousContainer === event.container) {
+      moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+    } else {
+      transferArrayItem(
+        event.previousContainer.data,
+        event.container.data,
+        event.previousIndex,
+        event.currentIndex
+      );
+    }
+  }
+
+  dropState(event: CdkDragDrop<any[]>) {
+    moveItemInArray(this.states, event.previousIndex, event.currentIndex);
+  }
+
+  get dropListIds(): string[] {
+    return this.states.map(s => 'list-' + s.id);
+  }
 
 
 }
