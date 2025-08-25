@@ -112,11 +112,18 @@
 
   <!-- Columna derecha -->
   <div
-    class="col-12 md:col-6 flex justify-content-center align-items-center p-6 text-white login-welcome-col welcome-col"
+    class="col-12 md:col-6 flex align-items-center p-6 text-white login-welcome-col welcome-col"
   >
-    <div class="flex flex-column align-items-start">
-      <app-logo-text variant="dark" [size]="70"></app-logo-text>
-      <login-welcome></login-welcome>
+    <div class="w-full flex flex-column pl-6 pr-6">
+      <!-- Logo centrado -->
+      <div class="w-full flex justify-content-center mb-2">
+        <app-logo-text variant="dark" [size]="70"></app-logo-text>
+      </div>
+
+      <!-- Texto alineado a la izquierda -->
+      <div class="w-full flex justify-content-start pl-5">
+        <login-welcome></login-welcome>
+      </div>
     </div>
   </div>
 </div>
