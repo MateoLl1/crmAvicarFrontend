@@ -69,6 +69,9 @@
   <div class="d-flex flex-column gap-2 small-input">
     <form *ngIf="showCreateForm" [formGroup]="formFunnel()" class="d-flex flex-column gap-2">
       <input formControlName="name" type="text" class="custom-input" id="name" placeholder="Funnel name">
+      <div class="text-danger small" *ngIf="formFunnel().get('name')?.invalid && formFunnel().get('name')?.touched">
+        The name is required
+      </div>
       <input formControlName="description" type="text" class="custom-input" id="description" placeholder="description">
       <select class="form-select" formControlName="funnel_category_id">
         <option [ngValue]="null" disabled selected>Selecciona una categoría</option>
@@ -76,6 +79,9 @@
           {{ category.name }}
         </option>
       </select>
+      <div class="text-danger small" *ngIf="formFunnel().get('funnel_category_id')?.invalid && formFunnel().get('funnel_category_id')?.touched">
+        The category is required
+      </div>
       <div class="align-middle">
         <mat-icon class="clickable text-success" (click)="createSaleFunnel(formFunnel().value)">check</mat-icon>
         <mat-icon class="clickable text-danger" (click)="cancelCreate()">close</mat-icon>

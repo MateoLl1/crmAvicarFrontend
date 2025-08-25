@@ -70,7 +70,10 @@ export class SaleFunnelsComponent implements OnInit {
   }
 
   createSaleFunnel(saleFunnel: SaleFunnelModel): void {
-
+    if (this.formFunnel().invalid) {
+      this.formFunnel().markAllAsTouched();
+      return;
+    }
     this.saleFunnelService.store(saleFunnel).subscribe({
       next: response => {
         this.saleFunnels.unshift(response);
