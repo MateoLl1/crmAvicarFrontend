@@ -36,14 +36,22 @@
           <!-- botones -->
           <div class="d-flex gap-2 align-items-center ms-2">
             <!-- Guardar -->
-            <mat-icon *ngIf="isEditing(funnel)" (click)="updateSaleFunnel(funnel)" class="text-success">
-              check
-            </mat-icon>
+            <div *ngIf="isEditing(funnel)">
+              <mat-icon  (click)="updateSaleFunnel(funnel)" class="text-success">
+                check
+              </mat-icon>
 
-            <!-- Cancelar -->
-            <mat-icon *ngIf="isEditing(funnel)" (click)="cancelEdit(funnel)" class="text-danger">
-              close
-            </mat-icon>
+              <!-- Cancelar -->
+              <mat-icon  (click)="cancelEdit(funnel)" class="text-danger">
+                close
+              </mat-icon>
+              <mat-icon  (click)="deleteSaleFunnel(funnel?.id!)" class="text-danger">
+                delete
+              </mat-icon>
+              <mat-icon  (click)="toggleState(funnel)" class="text-secondary">
+                inventory
+              </mat-icon>
+            </div>
 
             <!-- Editar -->
             <mat-icon *ngIf="!isEditing(funnel)" (click)="toggleEdit(funnel)">

@@ -129,6 +129,17 @@ export class SaleFunnelsComponent implements OnInit {
     });
   }
 
+  deleteSaleFunnel(id: number): void {
+    this.saleFunnelService.delete(id).subscribe({
+      next: () => {
+        this.showForm = false;
+        this.formFunnel().reset();
+        this.getSaleFunnels();
+      },
+      error: err => console.log(err)
+    });
+  }
+
   cancelEdit(funnel: SaleFunnelModel): void {
     if (!funnel.id) return;
     this.editingFunnels.delete(funnel.id);
