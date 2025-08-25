@@ -28,14 +28,15 @@ export class SideMenuService {
         icon: 'filter_alt',
         route: '/home/embudo-ventas',
       },
-      { label: 'Redes Sociales', icon: 'share', route: '/home/redes-sociales' },
-      { label: 'Google y Web', icon: 'public', route: '/home/google-web' },
+      { label: 'Automatizacion', icon: 'share', route: '/home/redes-sociales' }, // by approval
+      { label: 'Tareas', icon: 'public', route: '/home/google-web' }, // by approval
       { label: 'Biblioteca', icon: 'menu_book', route: '/home/biblioteca' },
       {
         label: 'Documentación',
         icon: 'description',
         route: '/home/documentacion',
       },
+      { label: 'Reportes', icon: 'description'},
       {
         label: 'Configuración',
         icon: 'settings',
