@@ -55,15 +55,6 @@
             formControlName="password"
             required
           />
-          <button
-            mat-icon-button
-            matSuffix
-            type="button"
-            (click)="toggleHide()"
-            [attr.aria-label]="'toggle password visibility'"
-          >
-            <mat-icon>{{ hide() ? "visibility" : "visibility_off" }}</mat-icon>
-          </button>
 
           <mat-error
             *ngIf="
