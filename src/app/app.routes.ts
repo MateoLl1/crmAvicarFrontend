@@ -32,8 +32,7 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
 
-  { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
-  { path: '**', redirectTo: 'auth/login' },
+
 
 
     // TODO Rutas temporales
@@ -55,6 +54,10 @@ export const routes: Routes = [
 
   { path: 'process/departures', component: DeparturesComponent },
   { path: 'process/tickets', component: TicketsComponent },
+
+
+  { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
+  { path: '**', redirectTo: 'auth/login' },
 ];
 
 

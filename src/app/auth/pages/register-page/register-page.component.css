@@ -28,14 +28,14 @@
   color: #fff;
 }
 
-/* En móviles: solo el formulario */
-@media (max-width: 768px) {
+/* Menos de 1072px: ocultar columna azul y mostrar solo el formulario */
+@media (max-width: 1072px) {
   .register-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr; /* formulario ocupa todo el ancho */
   }
 
   .welcome-col {
-    display: none;
+    display: none !important; /* ocultar cuadro azul */
   }
 }
 
