@@ -4,6 +4,7 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { SaleFunnelModel } from '../models/sale-funnel.model';
 import { Handle } from '../exceptions/handler';
+import {FunnelStageModel} from '../models/funnel-stage.model';
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +21,16 @@ export class SaleFunnelService {
   ): Observable<ApiResponse<SaleFunnelModel[]>> {
     let params = `?state=${state}`;
     return this.http.get<ApiResponse<SaleFunnelModel[]>>(`${this.baseUrl}${params}`)
+      .pipe(catchError(Handle.render));
+  }
+
+  stageBySaleFunnel(
+    saleFunnelId: number,
+    state: string = '1'
+  ): Observable<ApiResponse<FunnelStageModel[]>> {
+    let params = `?state=${state}`;
+    return this.http
+      .get<ApiResponse<FunnelStageModel[]>>(`${this.baseUrl}/${saleFunnelId}/stages${params}`)
       .pipe(catchError(Handle.render));
   }
 

@@ -2,12 +2,13 @@ import {Component, OnInit, signal, } from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
 import {SaleFunnelService} from '../../../services/sale-funnel.service';
 import {FunnelCategoryService} from '../../../services/funnel-category.service';
-import {SaleFunnelModel, FunnelCategoryModel } from '../../../models/model.index';
+import {SaleFunnelModel, FunnelCategoryModel, FunnelStageModel} from '../../../models/model.index';
 import {CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray, transferArrayItem} from '@angular/cdk/drag-drop';
 import {NgForOf, NgIf} from '@angular/common';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
 import {MenuSaleFunnelsComponent} from '../../../components/menu-sale-funnels/menu-sale-funnels.component';
+import {FunnelStageService} from '../../../services/funnel-stage.service';
 
 @Component({
   selector: 'app-sale-funnels',
@@ -28,36 +29,32 @@ import {MenuSaleFunnelsComponent} from '../../../components/menu-sale-funnels/me
 })
 export class SaleFunnelsComponent implements OnInit {
 
-  funnel: SaleFunnelModel | null = null;
+  stages: FunnelStageModel[] = [];
 
   constructor(private saleFunnelService: SaleFunnelService,
-              private funnelCategoryService: FunnelCategoryService) {}
+              private funnelStageService: FunnelStageService) {}
   ngOnInit() {
-    this.getSaleFunnel()
+    this.getStageByFunnel()
   }
 
-  getSaleFunnel(){
-    this.saleFunnelService.show(1).subscribe({
-      next: response => {
-        this.funnel = response;
-        console.log(response)
+  getStageByFunnel(){
+    this.saleFunnelService.stageBySaleFunnel(1, '1').subscribe({
+      next: (response) => {
+        this.stages = response.data;
+        console.log('Stages:', this.stages);
       },
-      error: err => console.log(err)
+      error: (err) => {
+        console.error('Error al cargar stages', err);
+      }
     });
   }
 
-  states = [
-    { id: '1', name: 'Inicial', color: 'warning', items: ['Cliente A', 'Cliente B'] },
-    { id: '2', name: 'Negociacion', color: 'success', items: ['Cliente C'] },
-    { id: '3', name: 'Toma de decision', color: 'danger', items: ['Cliente D'] }
-  ];
-
   dropState(event: CdkDragDrop<any[]>) {
-    moveItemInArray(this.states, event.previousIndex, event.currentIndex);
+    moveItemInArray(this.stages, event.previousIndex, event.currentIndex);
   }
 
   get dropListIds(): string[] {
-    return this.states.map(s => 'list-' + s.id);
+    return this.stages.map(s => 'list-' + s.id);
   }
 
   dropClient(event: CdkDragDrop<string[]>) {

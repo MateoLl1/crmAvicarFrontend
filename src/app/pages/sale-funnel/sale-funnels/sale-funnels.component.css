@@ -1,0 +1,25 @@
+.card {
+  border: none;               /* Quitar todos los bordes */
+  border-radius: 0;           /* Quitar esquinas redondeadas */
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  background-color: transparent; /* Sin fondo */
+}
+.card {
+  flex: 1 1 0; /* todas las cards ocupan el mismo ancho */
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-name {
+  text-align: center;
+  font-weight: bold;
+  color: chartreuse;
+  padding: 0.5rem 0;
+  border-bottom: 2px solid chartreuse; /* Solo línea inferior */
+  border-radius: 0;           /* Sin bordes redondeados */
+  background-color: transparent; /* Sin fondo */
+}
+
+/* ------------------------------------ */

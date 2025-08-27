@@ -1,30 +1,31 @@
 <app-menu-sale-funnels></app-menu-sale-funnels>
 <div class="d-flex gap-4 mt-4" style="width: 100%;">
-  <div *ngIf="funnel" class="flex-grow-1">
-    <h4>Embudo: {{ funnel.name }}</h4>
+  <div class="flex-grow-1">
+    <h4>Embudo: {{ 'test' }}</h4>
+
     <div class="d-flex gap-3 px-2 w-100"
          cdkDropList
-         [cdkDropListData]="states"
+         [cdkDropListData]="stages"
          (cdkDropListDropped)="dropState($event)">
-      <div *ngFor="let state of states; let i = index"
-           class="card flex-fill"
-           cdkDrag>
-        <div class="card-header fw-bold text-white bg-{{state.color}}">
-          {{ state.name }}
-        </div>
-        <div class="card-body"
-             cdkDropList
-             [id]="'list-' + state.id"
-             [cdkDropListData]="state.items"
-             [cdkDropListConnectedTo]="dropListIds"
-             (cdkDropListDropped)="dropClient($event)">
-          <div *ngFor="let cliente of state.items"
-               class="p-2 mb-2 bg-light border rounded"
-               cdkDrag>
-            {{ cliente }}
+
+      <div *ngFor="let stage of stages; let i = index"
+           class="card d-flex flex-column"
+           cdkDrag
+           style="flex: 1;"> <!-- todas las cards ocupan el mismo espacio -->
+
+        <div class="d-flex align-items-start">
+          <!-- Stage -->
+          <div class="d-flex flex-column gap-2 flex-grow-1">
+            <div class="stage-name fw-bold text-black bg-{{stage.color}}">
+              {{ stage.name }}
+            </div>
           </div>
+
+          <button *ngIf="!last" class="add-btn ms-2">+</button>
         </div>
+
       </div>
     </div>
   </div>
 </div>
+
