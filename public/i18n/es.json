@@ -43,5 +43,19 @@
     },
     "ALREADY_HAVE_ACCOUNT": "¿Ya tienes cuenta?",
     "LOGIN_LINK": "Inicia sesión aquí"
+  },
+  "SIDEMENU": {
+    "HOME": "Inicio",
+    "PROCESSES": "Procesos y Procedimientos",
+    "CRM": "CRM",
+    "SALES_FUNNEL": "Embudo de Ventas",
+    "AUTOMATION": "Automatización",
+    "TASKS": "Tareas",
+    "LIBRARY": "Biblioteca",
+    "DOCUMENTATION": "Documentación",
+    "REPORTS": "Reportes",
+    "SETTINGS": "Configuración",
+    "PROFILE": "Perfil",
+    "LOGOUT": "Cerrar sesión"
   }
 }

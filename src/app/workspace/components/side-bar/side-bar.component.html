@@ -83,14 +83,14 @@
       routerLinkActive="active"
     >
       <mat-icon>{{ item.icon }}</mat-icon>
-      <span>{{ item.label }}</span>
+      <span>{{ item.label | translate }}</span>
     </a>
 
     <!-- Item con acción (ej: logout) -->
     <ng-container *ngIf="!item.children && item.action">
       <button mat-list-item (click)="onItemClick(item)">
         <mat-icon>{{ item.icon }}</mat-icon>
-        <span>{{ item.label }}</span>
+        <span>{{ item.label | translate }}</span>
       </button>
     </ng-container>
 
@@ -98,7 +98,7 @@
     <div *ngIf="item.children" class="submenu">
       <button mat-list-item (click)="toggle(item)">
         <mat-icon>{{ item.icon }}</mat-icon>
-        <span>{{ item.label }}</span>
+        <span>{{ item.label | translate }}</span>
         <mat-icon class="expand-icon">
           {{ expandedItem === item ? "expand_less" : "expand_more" }}
         </mat-icon>
@@ -114,7 +114,7 @@
             routerLinkActive="active"
           >
             <mat-icon>{{ child.icon }}</mat-icon>
-            <span>{{ child.label }}</span>
+            <span>{{ child.label | translate }}</span>
           </a>
 
           <!-- Subitem con acción -->
@@ -124,7 +124,7 @@
             (click)="onItemClick(child)"
           >
             <mat-icon>{{ child.icon }}</mat-icon>
-            <span>{{ child.label }}</span>
+            <span>{{ child.label | translate }}</span>
           </button>
         </ng-container>
       </div>

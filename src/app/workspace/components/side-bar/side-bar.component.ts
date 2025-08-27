@@ -5,12 +5,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { NavItem } from '../../interfaces/nav-item.interfaces';
 import { AuthService } from '../../../core/services/auth/auth.service';
+import { TranslateModule } from '@ngx-translate/core';
 
 
 @Component({
   selector: 'app-side-bar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, MatIconModule, MatListModule],
+  imports: [CommonModule, RouterLink, RouterLinkActive, MatIconModule, MatListModule, TranslateModule],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './side-bar.component.html',
   styleUrl: './side-bar.component.css'

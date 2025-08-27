@@ -9,40 +9,39 @@ export class SideMenuService {
   private menuItems = new BehaviorSubject<NavItem[]>([]);
   items$ = this.menuItems.asObservable();
 
-
   constructor() {
     this.loadDefaultMenu();
   }
 
   private loadDefaultMenu() {
     const items: NavItem[] = [
-      { label: 'Inicio', icon: 'home', route: '/home/dashboard' },
+      { label: 'SIDEMENU.HOME', icon: 'home', route: '/home/dashboard' },
       {
-        label: 'Procesos y Procedimientos',
+        label: 'SIDEMENU.PROCESSES',
         icon: 'device_hub',
         route: '/home/procesos-procedimientos',
       },
-      { label: 'CRM', icon: 'people', route: '/home/crm' },
+      { label: 'SIDEMENU.CRM', icon: 'people', route: '/home/crm' },
       {
-        label: 'Embudo de Ventas',
+        label: 'SIDEMENU.SALES_FUNNEL',
         icon: 'filter_alt',
         route: '/home/embudo-ventas',
       },
-      { label: 'Automatizacion', icon: 'share', route: '/home/redes-sociales' }, // by approval
-      { label: 'Tareas', icon: 'public', route: '/home/google-web' }, // by approval
-      { label: 'Biblioteca', icon: 'menu_book', route: '/home/biblioteca' },
+      { label: 'SIDEMENU.AUTOMATION', icon: 'share', route: '/home/redes-sociales' },
+      { label: 'SIDEMENU.TASKS', icon: 'public', route: '/home/google-web' },
+      { label: 'SIDEMENU.LIBRARY', icon: 'menu_book', route: '/home/biblioteca' },
       {
-        label: 'Documentación',
+        label: 'SIDEMENU.DOCUMENTATION',
         icon: 'description',
         route: '/home/documentacion',
       },
-      { label: 'Reportes', icon: 'description'},
+      { label: 'SIDEMENU.REPORTS', icon: 'description' },
       {
-        label: 'Configuración',
+        label: 'SIDEMENU.SETTINGS',
         icon: 'settings',
         children: [
-          { label: 'Perfil', icon: 'person', route: '/home/settings/profile' },
-          { label: 'Cerrar sesión', icon: 'logout', action: 'logout' },
+          { label: 'SIDEMENU.PROFILE', icon: 'person', route: '/home/settings/profile' },
+          { label: 'SIDEMENU.LOGOUT', icon: 'logout', action: 'logout' },
         ],
       },
     ];
