@@ -17,17 +17,7 @@
       {{ "SHARED.APP_THEME.MODALS.DESCRIPTION" | translate }}
     </p>
 
-    <div class="demo-buttons">
-      <button mat-raised-button color="primary">
-        {{ "SHARED.APP_THEME.MODALS.BTN_MODAL1" | translate }}
-      </button>
-      <button mat-stroked-button color="accent">
-        {{ "SHARED.APP_THEME.MODALS.BTN_MODAL2" | translate }}
-      </button>
-      <button mat-flat-button color="warn">
-        {{ "SHARED.APP_THEME.MODALS.BTN_MODAL3" | translate }}
-      </button>
-    </div>
+    <div class="demo-buttons">..............</div>
 
     <mat-card class="mt-4">
       <mat-card-title>
@@ -46,6 +36,7 @@
   <mat-divider class="my-6"></mat-divider>
 
   <!-- 🔹 TOASTS -->
+  <!-- 🔹 TOASTS -->
   <section>
     <h2>{{ "SHARED.APP_THEME.TOASTS.TITLE" | translate }}</h2>
     <p class="text-muted">
@@ -53,14 +44,50 @@
     </p>
 
     <div class="demo-buttons">
-      <button mat-raised-button color="primary">
-        {{ "SHARED.APP_THEME.TOASTS.BTN_SUCCESS" | translate }}
+      <!-- Ejemplos -->
+      <button
+        mat-raised-button
+        color="primary"
+        style="margin-right: 12px; margin-bottom: 12px"
+        (click)="showSnackBar('Notificación en top-right', 'end', 'top')"
+      >
+        Snackbar Top Right
       </button>
-      <button mat-stroked-button color="accent">
-        {{ "SHARED.APP_THEME.TOASTS.BTN_INFO" | translate }}
+
+      <button
+        mat-raised-button
+        color="accent"
+        style="margin-right: 12px; margin-bottom: 12px"
+        (click)="showSnackBar('Notificación en bottom-left', 'start', 'bottom')"
+      >
+        Snackbar Bottom Left
       </button>
-      <button mat-flat-button color="warn">
-        {{ "SHARED.APP_THEME.TOASTS.BTN_ERROR" | translate }}
+
+      <button
+        mat-stroked-button
+        color="warn"
+        style="margin-right: 12px; margin-bottom: 12px"
+        (click)="
+          showSnackBar('Mensaje centrado arriba (5s)', 'center', 'top', 5000)
+        "
+      >
+        Snackbar Center Top (5s)
+      </button>
+
+      <button
+        mat-stroked-button
+        color="warn"
+        style="margin-right: 12px; margin-bottom: 12px"
+        (click)="
+          showSnackBar(
+            'Notificación derecha abajo (5s)',
+            'right',
+            'bottom',
+            5000
+          )
+        "
+      >
+        Snackbar Right Bottom (5s)
       </button>
     </div>
 
@@ -69,10 +96,38 @@
         {{ "SHARED.APP_THEME.TOASTS.CODE_TITLE" | translate }}
       </mat-card-title>
       <mat-card-content>
+        <p class="text-muted">
+          Para mostrar un <strong>toast dinámico</strong> se utiliza el método
+          <code>showSnackBar</code> de nuestro <code>ToastService</code>. Este
+          método recibe <u>3 parámetros obligatorios</u> y <u>1 opcional</u>:
+        </p>
+
+        <ul>
+          <li><strong>message</strong>: El texto a mostrar en el snackbar.</li>
+          <li>
+            <strong>horizontal</strong>: Posición horizontal (<code>start</code>
+            | <code>center</code> | <code>end</code> | <code>left</code> |
+            <code>right</code>).
+          </li>
+          <li>
+            <strong>vertical</strong>: Posición vertical (<code>top</code> |
+            <code>bottom</code>).
+          </li>
+          <li>
+            <strong>duration</strong> (opcional): Tiempo en milisegundos que
+            permanecerá visible (por defecto 3000).
+          </li>
+        </ul>
+
+        <p class="text-muted">Ejemplos de uso en código:</p>
+
         <pre>
-this.toastService.showSuccess('Operación realizada con éxito');
-this.toastService.showError('Hubo un error en la operación');
-        </pre>
+this.toastService.show('Mensaje en la esquina superior derecha', 'end', 'top');
+this.toastService.show('Mensaje en la esquina inferior izquierda', 'start', 'bottom');
+this.toastService.show('Mensaje centrado arriba por 5s', 'center', 'top', 5000);
+this.toastService.show('Mensaje a la derecha abajo', 'right', 'bottom', 5000);
+      </pre
+        >
       </mat-card-content>
     </mat-card>
   </section>
