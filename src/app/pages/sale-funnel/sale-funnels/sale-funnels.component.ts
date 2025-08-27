@@ -34,6 +34,7 @@ export class SaleFunnelsComponent implements OnInit {
 
   showInputIndex: number | null = null;
   newStageName: string = '';
+  draggedIndex: number | null = null;
   constructor(private saleFunnelService: SaleFunnelService,
               private funnelStageService: FunnelStageService) {}
   ngOnInit() {
@@ -52,31 +53,39 @@ export class SaleFunnelsComponent implements OnInit {
     });
   }
 
-  dropState(event: CdkDragDrop<FunnelStageModel[]>) {
-    // 🚫 si el drop es en los bloqueados, ignorar
-    if (event.currentIndex === 0 || event.currentIndex >= this.stages.length - 2) {
+  trackByStage(index: number, stage: any): number {
+    return stage.id;
+  }
+
+  onDragStart(index: number) {
+    this.draggedIndex = index;
+  }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault(); // necesario para permitir drop
+  }
+
+  onDrop(index: number) {
+    if (this.draggedIndex === null) return;
+
+    // bloquear primero y últimos 2
+    if (index === 0 || index >= this.stages.length - 2 ||
+      this.draggedIndex === 0 || this.draggedIndex >= this.stages.length - 2) {
+      this.draggedIndex = null;
       return;
     }
 
-    const draggedStage = event.item.data as FunnelStageModel;
+    const [moved] = this.stages.splice(this.draggedIndex, 1);
+    this.stages.splice(index, 0, moved);
 
-    // quitamos el item de su posición actual
-    const prevIndex = this.stages.findIndex(s => s.id === draggedStage.id);
-    this.stages.splice(prevIndex, 1);
-
-    // insertamos en la posición calculada
-    this.stages.splice(event.currentIndex, 0, draggedStage);
+    this.draggedIndex = null;
   }
-
 
   showInput(index: number) {
     this.showInputIndex = index;
-    this.newStageName = '';
   }
 
-  trackByStage(index: number, stage: any): number {
-    return stage.id; // o stage.position si no hay id
-  }
+
 
   addStage(index: number) {
     if (!this.newStageName.trim()) {
@@ -106,6 +115,7 @@ export class SaleFunnelsComponent implements OnInit {
       }
     });
   }
+
 
 
 
