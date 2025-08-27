@@ -15,7 +15,7 @@ import { LanguageSwitcherComponent } from "../../../shared/components/language-s
 @Component({
   selector: 'app-workspace-layout',
   standalone: true,
-  imports: [MatSidenavModule, LogoTextComponent, MatIconModule, MatListModule, SideBarComponent, RouterOutlet, LanguageSwitcherComponent],
+  imports: [MatSidenavModule, LogoTextComponent, MatIconModule, MatListModule, SideBarComponent, RouterOutlet],
   templateUrl: './workspace-layout.component.html',
   styleUrl: './workspace-layout.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush

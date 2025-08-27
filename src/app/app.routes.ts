@@ -20,6 +20,11 @@ import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 
 export const routes: Routes = [
+
+  {
+    path: 'shared',
+    loadChildren: () => import('./shared/routes/shared.routes').then(m => m.default),
+  },
   {
     path: 'auth',
     loadChildren: () => import('./auth/routes/auth.routes').then(m => m.default),
@@ -56,8 +61,8 @@ export const routes: Routes = [
   { path: 'process/tickets', component: TicketsComponent },
 
 
-  { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
-  { path: '**', redirectTo: 'auth/login' },
+  { path: '', pathMatch: 'full', redirectTo: 'shared' },
+  { path: '**', redirectTo: 'shared' },
 ];
 
 

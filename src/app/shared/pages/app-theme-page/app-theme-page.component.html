@@ -1,0 +1,79 @@
+<div class="p-6">
+  <!-- 🔹 Selector de idioma -->
+  <app-language-switcher></app-language-switcher>
+
+  <!-- Título principal -->
+  <h1 class="page-title">{{ "SHARED.APP_THEME.TITLE" | translate }}</h1>
+  <p class="text-muted">
+    {{ "SHARED.APP_THEME.DESCRIPTION" | translate }}
+  </p>
+
+  <mat-divider></mat-divider>
+
+  <!-- 🔹 MODALS -->
+  <section class="mt-6">
+    <h2>{{ "SHARED.APP_THEME.MODALS.TITLE" | translate }}</h2>
+    <p class="text-muted">
+      {{ "SHARED.APP_THEME.MODALS.DESCRIPTION" | translate }}
+    </p>
+
+    <div class="demo-buttons">
+      <button mat-raised-button color="primary">
+        {{ "SHARED.APP_THEME.MODALS.BTN_MODAL1" | translate }}
+      </button>
+      <button mat-stroked-button color="accent">
+        {{ "SHARED.APP_THEME.MODALS.BTN_MODAL2" | translate }}
+      </button>
+      <button mat-flat-button color="warn">
+        {{ "SHARED.APP_THEME.MODALS.BTN_MODAL3" | translate }}
+      </button>
+    </div>
+
+    <mat-card class="mt-4">
+      <mat-card-title>
+        {{ "SHARED.APP_THEME.MODALS.CODE_TITLE" | translate }}
+      </mat-card-title>
+      <mat-card-content>
+        <pre>
+&lt;button mat-raised-button (click)="openModal1()"&gt;{{
+            "SHARED.APP_THEME.MODALS.BTN_MODAL1" | translate
+          }}&lt;/button&gt;
+        </pre>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <mat-divider class="my-6"></mat-divider>
+
+  <!-- 🔹 TOASTS -->
+  <section>
+    <h2>{{ "SHARED.APP_THEME.TOASTS.TITLE" | translate }}</h2>
+    <p class="text-muted">
+      {{ "SHARED.APP_THEME.TOASTS.DESCRIPTION" | translate }}
+    </p>
+
+    <div class="demo-buttons">
+      <button mat-raised-button color="primary">
+        {{ "SHARED.APP_THEME.TOASTS.BTN_SUCCESS" | translate }}
+      </button>
+      <button mat-stroked-button color="accent">
+        {{ "SHARED.APP_THEME.TOASTS.BTN_INFO" | translate }}
+      </button>
+      <button mat-flat-button color="warn">
+        {{ "SHARED.APP_THEME.TOASTS.BTN_ERROR" | translate }}
+      </button>
+    </div>
+
+    <mat-card class="mt-4">
+      <mat-card-title>
+        {{ "SHARED.APP_THEME.TOASTS.CODE_TITLE" | translate }}
+      </mat-card-title>
+      <mat-card-content>
+        <pre>
+this.toastService.showSuccess('Operación realizada con éxito');
+this.toastService.showError('Hubo un error en la operación');
+        </pre>
+      </mat-card-content>
+    </mat-card>
+  </section>
+</div>

@@ -57,5 +57,27 @@
     "SETTINGS": "Configuración",
     "PROFILE": "Perfil",
     "LOGOUT": "Cerrar sesión"
+  },
+  "SHARED": {
+    "APP_THEME": {
+      "TITLE": "📘 Guía de Componentes UI Compartidos",
+      "DESCRIPTION": "Esta pantalla sirve como referencia para todos los desarrolladores. Aquí encontrarás ejemplos de cómo usar los componentes de UI disponibles en el proyecto.",
+      "MODALS": {
+        "TITLE": "🪟 Modales",
+        "DESCRIPTION": "Ejemplo de uso de modales compartidos con Angular Material.",
+        "BTN_MODAL1": "Abrir Modal 1",
+        "BTN_MODAL2": "Abrir Modal 2",
+        "BTN_MODAL3": "Abrir Modal 3",
+        "CODE_TITLE": "Uso en código"
+      },
+      "TOASTS": {
+        "TITLE": "🔔 Toasts / Notificaciones",
+        "DESCRIPTION": "Ejemplo de uso de toasts compartidos (snackbars).",
+        "BTN_SUCCESS": "Mostrar Toast Éxito",
+        "BTN_INFO": "Mostrar Toast Info",
+        "BTN_ERROR": "Mostrar Toast Error",
+        "CODE_TITLE": "Uso en código"
+      }
+    }
   }
 }
