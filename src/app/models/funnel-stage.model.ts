@@ -1,5 +1,3 @@
-import { SaleFunnelModel} from './model.index';
-
 export interface FunnelStageModel {
   id?: number;
   name?: string;

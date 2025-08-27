@@ -8,24 +8,38 @@
          [cdkDropListData]="stages"
          (cdkDropListDropped)="dropState($event)">
 
-      <div *ngFor="let stage of stages; let i = index"
-           class="card d-flex flex-column"
-           cdkDrag
-           style="flex: 1;"> <!-- todas las cards ocupan el mismo espacio -->
-
-        <div class="d-flex align-items-start">
-          <!-- Stage -->
-          <div class="d-flex flex-column gap-2 flex-grow-1">
-            <div class="stage-name fw-bold text-black bg-{{stage.color}}">
-              {{ stage.name }}
+      <ng-container *ngFor="let stage of stages; let i = index; trackBy: trackByStage">
+        <!-- Card existente -->
+        <div class="card d-flex flex-column"
+             cdkDrag
+             [cdkDragData]="stage"
+             [cdkDragDisabled]="i === 0 || i >= stages.length - 2"
+             style="flex: 1;">
+          <div class="d-flex align-items-start">
+            <div class="d-flex flex-column gap-2 flex-grow-1">
+              <div class="stage-name fw-bold text-black"
+                   [ngStyle]="{'color': stage.color,'border-bottom': '2px solid ' + stage.color}">
+                {{ stage.name }}
+              </div>
             </div>
+            <button *ngIf="i < stages.length - 2"
+                    class="add-btn ms-2"
+                    [ngStyle]="{'color': stage.color}"
+                    (click)="showInput(i)">+</button>
           </div>
+        </div>
+        <!-- Mostrar input temporal solo si showInputIndex === i -->
+        <div *ngIf="showInputIndex === i" class="card d-flex flex-column" style="flex: 1;">
+          <input type="text"
+                 class="form-control"
+                 placeholder="Nuevo Stage"
+                 [(ngModel)]="newStageName" />
 
-          <button *ngIf="!last" class="add-btn ms-2">+</button>
+          <button class="btn btn-primary mt-2" (click)="addStage(i)">Agregar</button>
         </div>
 
-      </div>
+      </ng-container>
+
     </div>
   </div>
 </div>
-

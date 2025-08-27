@@ -15,11 +15,17 @@
 .stage-name {
   text-align: center;
   font-weight: bold;
-  color: chartreuse;
   padding: 0.5rem 0;
-  border-bottom: 2px solid chartreuse; /* Solo línea inferior */
-  border-radius: 0;           /* Sin bordes redondeados */
-  background-color: transparent; /* Sin fondo */
+  border-radius: 0;
+  background-color: transparent;
 }
 
+.add-btn{
+  border: none;               /* Quitar todos los bordes */
+  text-align: center;
+  font-weight: bold;
+  padding: 0.5rem 0;
+  border-radius: 0;           /* Sin bordes redondeados */
+  background-color: transparent;
+}
 /* ------------------------------------ */
