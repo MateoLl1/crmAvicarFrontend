@@ -78,6 +78,9 @@
         "BTN_ERROR": "Mostrar Toast Error",
         "CODE_TITLE": "Uso en código"
       }
+    },
+    "ALERT": {
+      "CLOSE": "CERRAR"
     }
   }
 }

@@ -17,17 +17,80 @@
       {{ "SHARED.APP_THEME.MODALS.DESCRIPTION" | translate }}
     </p>
 
-    <div class="demo-buttons">..............</div>
+    <div class="demo-buttons">
+      <!-- Ejemplos -->
+      <button
+        mat-raised-button
+        color="primary"
+        style="margin-right: 12px; margin-bottom: 12px"
+        (click)="showAlertDialog()"
+      >
+        Alert Básico
+      </button>
 
+      <button
+        mat-raised-button
+        color="accent"
+        style="margin-right: 12px; margin-bottom: 12px"
+        (click)="showInfoDialog()"
+      >
+        Info Dialog
+      </button>
+    </div>
+
+    <!-- Alert Dialog -->
     <mat-card class="mt-4">
-      <mat-card-title>
-        {{ "SHARED.APP_THEME.MODALS.CODE_TITLE" | translate }}
-      </mat-card-title>
+      <mat-card-title> Alert Dialog </mat-card-title>
       <mat-card-content>
+        <p class="text-muted">
+          El <strong>Alert Dialog</strong> se utiliza para mostrar mensajes
+          simples con un título y un contenido. Se invoca con el servicio
+          <code>AlertDialogService</code>.
+        </p>
+
+        <ul>
+          <li><strong>title</strong>: Título de la alerta.</li>
+          <li><strong>content</strong> (opcional): Texto o descripción.</li>
+        </ul>
+
+        <p class="text-muted">Ejemplo de uso:</p>
+
         <pre>
-&lt;button mat-raised-button (click)="openModal1()"&gt;{{
-            "SHARED.APP_THEME.MODALS.BTN_MODAL1" | translate
-          }}&lt;/button&gt;
+Abrir un alert con título y descripción
+Abrir un alert solo con título
+        </pre>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Info Dialog -->
+    <mat-card class="mt-4">
+      <mat-card-title>Info Dialog</mat-card-title>
+      <mat-card-content>
+        <p class="text-muted">
+          El <strong>Info Dialog</strong> permite mostrar un cuadro de diálogo
+          con información más detallada y botones de acción. Se invoca con el
+          servicio <code>InfoDialogService</code>.
+        </p>
+
+        <ul>
+          <li><strong>title</strong>: Título del diálogo.</li>
+          <li><strong>subtitle</strong>: Subtítulo principal.</li>
+          <li><strong>text</strong>: Contenido o descripción.</li>
+          <li>
+            <strong>cancelText</strong> (opcional): Texto del botón de cancelar.
+          </li>
+          <li>
+            <strong>confirmText</strong> (opcional): Texto del botón de
+            confirmar.
+          </li>
+        </ul>
+
+        <p class="text-muted">Ejemplo de uso:</p>
+
+        <pre>
+Abrir un Info Dialog con título, subtítulo y texto
+Personalizar los textos de los botones Cancelar y Confirmar
+Detectar si el usuario aceptó o canceló al cerrar el diálogo
         </pre>
       </mat-card-content>
     </mat-card>
@@ -35,7 +98,6 @@
 
   <mat-divider class="my-6"></mat-divider>
 
-  <!-- 🔹 TOASTS -->
   <!-- 🔹 TOASTS -->
   <section>
     <h2>{{ "SHARED.APP_THEME.TOASTS.TITLE" | translate }}</h2>
@@ -92,42 +154,34 @@
     </div>
 
     <mat-card class="mt-4">
-      <mat-card-title>
-        {{ "SHARED.APP_THEME.TOASTS.CODE_TITLE" | translate }}
-      </mat-card-title>
+      <mat-card-title> Toasts / Snackbars </mat-card-title>
       <mat-card-content>
         <p class="text-muted">
-          Para mostrar un <strong>toast dinámico</strong> se utiliza el método
-          <code>showSnackBar</code> de nuestro <code>ToastService</code>. Este
-          método recibe <u>3 parámetros obligatorios</u> y <u>1 opcional</u>:
+          Los <strong>toasts</strong> se utilizan para mostrar notificaciones
+          temporales. Se invocan con el servicio <code>ToastService</code>.
         </p>
 
         <ul>
-          <li><strong>message</strong>: El texto a mostrar en el snackbar.</li>
+          <li><strong>message</strong>: Texto a mostrar.</li>
           <li>
-            <strong>horizontal</strong>: Posición horizontal (<code>start</code>
-            | <code>center</code> | <code>end</code> | <code>left</code> |
-            <code>right</code>).
+            <strong>horizontal</strong>: Posición horizontal (start | center |
+            end | left | right).
           </li>
+          <li><strong>vertical</strong>: Posición vertical (top | bottom).</li>
           <li>
-            <strong>vertical</strong>: Posición vertical (<code>top</code> |
-            <code>bottom</code>).
-          </li>
-          <li>
-            <strong>duration</strong> (opcional): Tiempo en milisegundos que
-            permanecerá visible (por defecto 3000).
+            <strong>duration</strong> (opcional): Tiempo en milisegundos (por
+            defecto 3000).
           </li>
         </ul>
 
-        <p class="text-muted">Ejemplos de uso en código:</p>
+        <p class="text-muted">Ejemplos de uso:</p>
 
         <pre>
-this.toastService.show('Mensaje en la esquina superior derecha', 'end', 'top');
-this.toastService.show('Mensaje en la esquina inferior izquierda', 'start', 'bottom');
-this.toastService.show('Mensaje centrado arriba por 5s', 'center', 'top', 5000);
-this.toastService.show('Mensaje a la derecha abajo', 'right', 'bottom', 5000);
-      </pre
-        >
+Mostrar un toast en la esquina superior derecha
+Mostrar un toast en la esquina inferior izquierda
+Mostrar un toast centrado arriba durante 5 segundos
+Mostrar un toast en la esquina inferior derecha durante 5 segundos
+        </pre>
       </mat-card-content>
     </mat-card>
   </section>
