@@ -1,19 +1,17 @@
+<!-- src/app/dashboard/components/side-bar/side-bar.component.html -->
 <mat-nav-list class="hide-scrollbar">
   <style>
-    /* Contenedor de cada ítem */
     .mat-mdc-list-item {
       display: flex !important;
       align-items: center !important;
       justify-content: flex-start !important;
       gap: 20px !important;
-
       margin: 6px 0 !important;
       padding: 0 20px !important;
       min-height: 46px !important;
       border-radius: 6px !important;
     }
 
-    /* Ícono */
     .mat-mdc-list-item mat-icon {
       font-size: 20px !important;
       color: #fff !important;
@@ -23,8 +21,7 @@
       min-width: 28px !important;
     }
 
-    /* Texto */
-    .mat-mdc-list-item span,
+    .mat-mdc-list-item .label,
     .mat-mdc-list-item .mdc-list-item__primary-text {
       color: #fff !important;
       font-size: 15px !important;
@@ -33,18 +30,15 @@
       align-items: center !important;
     }
 
-    /* Hover */
     .mat-mdc-list-item:hover {
       background: rgba(255, 255, 255, 0.08) !important;
     }
 
-    /* Activo */
     a.mat-mdc-list-item.active {
       background: rgba(255, 255, 255, 0.18) !important;
       font-weight: 600;
     }
 
-    /* Submenús */
     .submenu-items a.mat-mdc-list-item {
       padding-left: 44px !important;
       font-size: 14px !important;
@@ -52,7 +46,6 @@
       gap: 18px !important;
     }
 
-    /* Expand/Collapse icon */
     .expand-icon {
       margin-left: auto;
       color: #fff !important;
@@ -61,51 +54,68 @@
       align-items: center !important;
     }
 
-    /* 🔹 Quitar borde/notorio de botones (submenu) */
     .submenu button.mat-mdc-list-item {
       border: none !important;
       box-shadow: none !important;
       outline: none !important;
-      background: transparent !important; /* mismo estilo base */
+      background: transparent !important;
     }
-
     .submenu button.mat-mdc-list-item:hover {
       background: rgba(255, 255, 255, 0.08) !important;
     }
   </style>
 
   <ng-container *ngFor="let item of items">
-    <!-- Item sin submenu y con ruta -->
+    <!-- Item simple -->
     <a
       mat-list-item
       *ngIf="!item.children && !item.action"
       [routerLink]="item.route"
       routerLinkActive="active"
+      [matTooltip]="collapsed ? (item.label | translate) : ''"
+      [matTooltipDisabled]="!collapsed"
+      [attr.aria-label]="item.label | translate"
     >
       <mat-icon>{{ item.icon }}</mat-icon>
-      <span>{{ item.label | translate }}</span>
+      <span class="label" *ngIf="!collapsed">{{ item.label | translate }}</span>
     </a>
 
-    <!-- Item con acción (ej: logout) -->
+    <!-- Item con acción -->
     <ng-container *ngIf="!item.children && item.action">
-      <button mat-list-item (click)="onItemClick(item)">
+      <button
+        mat-list-item
+        (click)="onItemClick(item)"
+        [matTooltip]="collapsed ? (item.label | translate) : ''"
+        [matTooltipDisabled]="!collapsed"
+        [attr.aria-label]="item.label | translate"
+      >
         <mat-icon>{{ item.icon }}</mat-icon>
-        <span>{{ item.label | translate }}</span>
+        <span class="label" *ngIf="!collapsed">{{
+          item.label | translate
+        }}</span>
       </button>
     </ng-container>
 
-    <!-- Item con submenu -->
+    <!-- Item con submenú -->
     <div *ngIf="item.children" class="submenu">
-      <button mat-list-item (click)="toggle(item)">
+      <button
+        mat-list-item
+        (click)="toggle(item)"
+        [matTooltip]="collapsed ? (item.label | translate) : ''"
+        [matTooltipDisabled]="!collapsed"
+        [attr.aria-label]="item.label | translate"
+      >
         <mat-icon>{{ item.icon }}</mat-icon>
-        <span>{{ item.label | translate }}</span>
-        <mat-icon class="expand-icon">
+        <span class="label" *ngIf="!collapsed">{{
+          item.label | translate
+        }}</span>
+        <mat-icon class="expand-icon" *ngIf="!collapsed">
           {{ expandedItem === item ? "expand_less" : "expand_more" }}
         </mat-icon>
       </button>
 
-      <div *ngIf="expandedItem === item" class="submenu-items">
-        <!-- Subitem normal -->
+      <!-- Subitems: solo si NO está colapsado -->
+      <div *ngIf="!collapsed && expandedItem === item" class="submenu-items">
         <ng-container *ngFor="let child of item.children">
           <a
             mat-list-item
@@ -114,17 +124,16 @@
             routerLinkActive="active"
           >
             <mat-icon>{{ child.icon }}</mat-icon>
-            <span>{{ child.label | translate }}</span>
+            <span class="label">{{ child.label | translate }}</span>
           </a>
 
-          <!-- Subitem con acción -->
           <button
             mat-list-item
             *ngIf="child.action"
             (click)="onItemClick(child)"
           >
             <mat-icon>{{ child.icon }}</mat-icon>
-            <span>{{ child.label | translate }}</span>
+            <span class="label">{{ child.label | translate }}</span>
           </button>
         </ng-container>
       </div>

@@ -1,48 +1,49 @@
-<mat-drawer-container class="dashboard-container">
-  <!-- Sidebar -->
-  <mat-drawer
-    #drawer
-    mode="push"
-    [(opened)]="isSidebarOpened"
-    class="sidebar px-4"
+<!-- Layout 100% Bootstrap (sidebar propio) -->
+<div class="workspace-shell" [class.collapsed]="isCollapsed">
+  <!-- SIDEBAR -->
+  <aside
+    class="app-sidebar d-flex flex-column"
+    [style.width.px]="isCollapsed ? 72 : 310"
   >
-    <div class="flex flex-column h-full">
-      <!-- Logo fijo -->
-      <div class="logo py-3">
-        <app-logo-text [variant]="'dark'" [size]="40"></app-logo-text>
-      </div>
-
-      <!-- Menú scrollable -->
-      <div class="flex-1 overflow-y-auto px-4">
-        <app-side-bar [items]="navItems"></app-side-bar>
-      </div>
+    <!-- Logo: oculto cuando está colapsado -->
+    <div
+      class="sidebar-logo d-flex align-items-center justify-content-center"
+      *ngIf="!isCollapsed"
+    >
+      <app-logo-text [variant]="'dark'" [size]="40"></app-logo-text>
     </div>
-  </mat-drawer>
 
-  <!-- Contenido -->
-  <mat-drawer-content class="content">
+    <!-- Menú (scroll interno) -->
+    <div class="sidebar-scroll flex-fill" [class.px-3]="!isCollapsed">
+      <app-side-bar [items]="navItems" [collapsed]="isCollapsed"></app-side-bar>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-area d-flex flex-column">
     <!-- NAVBAR -->
-    <mat-toolbar class="navbar">
-      <button mat-icon-button (click)="drawer.toggle()" class="menu-btn">
+    <mat-toolbar class="navbar pl-1">
+      <button
+        mat-icon-button
+        class="menu-btn"
+        (click)="toggleMenu()"
+        aria-label="Alternar menú"
+      >
         <mat-icon>menu</mat-icon>
       </button>
 
-      <!-- Logo pegado al botón -->
       <app-logo-text
         [variant]="'dark'"
         [size]="40"
         class="logo-toolbar"
       ></app-logo-text>
-
       <span class="spacer"></span>
-
-      <!-- Selector de idioma -->
       <app-language-switcher></app-language-switcher>
     </mat-toolbar>
 
-    <!-- Vistas -->
-    <div class="page-content px-3 pt-3">
+    <!-- CONTENIDO -->
+    <section class="content-inner px-4">
       <router-outlet></router-outlet>
-    </div>
-  </mat-drawer-content>
-</mat-drawer-container>
+    </section>
+  </main>
+</div>

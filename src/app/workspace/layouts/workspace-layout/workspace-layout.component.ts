@@ -1,39 +1,36 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { MatSidenavModule } from '@angular/material/sidenav';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
 import { RouterOutlet } from '@angular/router';
 
 import { NavItem } from '../../interfaces/nav-item.interfaces';
-import { SideBarComponent } from "../../components/side-bar/side-bar.component";
-import { LogoTextComponent } from "../../../shared/components/logo-text/logo-text.component";
-import { LanguageSwitcherComponent } from "../../../shared/components/language-switcher/language-switcher.component";
+import { SideBarComponent } from '../../components/side-bar/side-bar.component';
+import { LogoTextComponent } from '../../../shared/components/logo-text/logo-text.component';
+import { LanguageSwitcherComponent } from '../../../shared/components/language-switcher/language-switcher.component';
 import { SideMenuService } from '../../services/side-menu.service';
 
 @Component({
   selector: 'app-workspace-layout',
   standalone: true,
   imports: [
-    MatSidenavModule,
+    CommonModule,
     MatToolbarModule,
     MatButtonModule,
     MatIconModule,
-    MatListModule,
     LogoTextComponent,
     SideBarComponent,
     LanguageSwitcherComponent,
-    RouterOutlet
+    RouterOutlet,
   ],
   templateUrl: './workspace-layout.component.html',
   styleUrl: './workspace-layout.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceLayoutComponent {
   navItems: NavItem[] = [];
-  isSidebarOpened = true;
-  isCollapsed = false;
+  isCollapsed = false; // expandido por defecto
 
   private menuService = inject(SideMenuService);
 
@@ -41,7 +38,7 @@ export class WorkspaceLayoutComponent {
     this.menuService.items$.subscribe(items => this.navItems = items);
   }
 
-   toggleSidebar() {
+  toggleMenu(): void {
     this.isCollapsed = !this.isCollapsed;
   }
 }

@@ -1,95 +1,130 @@
-/* Contenedor principal */
-.dashboard-container {
-  height: 100vh; /* ocupa todo el alto de la pantalla */
+/* ===== Base anti scroll-x ===== */
+html,
+body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+/* ===== Shell: grid sin huecos NI bordes raros ===== */
+.workspace-shell {
+  --sidebar-w: 310px; /* ← ancho expandido */
+  --rail-w: 72px; /* ← ancho colapsado (solo iconos) */
+
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr; /* sidebar + contenido */
+  grid-template-rows: 100vh;
+  width: 100%;
+  height: 100vh;
   margin: 0;
-  padding: 0;
+  gap: 0; /* sin separación */
+  background: #f5f5f9;
+  overflow: hidden; /* evita scroll-x */
+}
+.workspace-shell.collapsed {
+  grid-template-columns: var(--rail-w) 1fr;
+}
+
+/* ===== Sidebar (hecho a mano) ===== */
+.app-sidebar {
+  background: var(--color-primary);
+  color: #fff;
+  height: 100vh;
+  position: sticky;
+  top: 0;
   overflow: hidden;
-}
-
-/* Drawer y Content: quitar márgenes/bordes que generan línea blanca */
-mat-drawer-container {
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  height: 100%;
-}
-
-/* Drawer lateral */
-mat-drawer {
-  margin: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  height: 100%;
-}
-
-/* Contenido (dejamos que Angular Material maneje el ancho dinámico) */
-mat-drawer-content {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-/* Sidebar cuadrado */
-.sidebar {
-  background-color: var(--color-primary); /* Usa la variable global */
-  color: white;
-  display: flex;
-  flex-direction: column;
-  border-radius: 0 !important; /* 🔑 sin esquinas redondeadas */
-  box-shadow: none !important; /* 🔑 sin sombra molesta */
+  transition: width 160ms cubic-bezier(0.2, 0, 0.2, 1);
+  border: 0;
+  box-shadow: none;
 }
 
 /* Logo dentro del sidebar */
-.sidebar .logo {
+.sidebar-logo {
+  padding: 12px 0;
+}
+
+/* Scroll interno del menú (sin barra visible) */
+.sidebar-scroll {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Main (toolbar + contenido) ===== */
+.main-area {
+  min-width: 0; /* evita ancho fantasma */
   display: flex;
-  justify-content: center; /* centra horizontalmente */
-  align-items: center; /* centra verticalmente */
-  padding: 16px 0;
+  flex-direction: column;
+  background: #f5f5f9;
+  overflow: hidden; /* anti scroll-x */
 }
 
-/* El contenedor scrollable dentro del sidebar */
-.sidebar .overflow-y-auto {
-  flex: 1; /* ocupa todo el espacio restante */
-  scrollbar-width: none; /* Firefox */
-}
-
-.sidebar .overflow-y-auto::-webkit-scrollbar {
-  display: none; /* Chrome, Edge, Safari */
-}
-
-/* Navbar superior */
+/* Toolbar */
 .navbar {
-  background-color: var(--color-primary); /* Usa la variable global */
-  color: white;
+  background: var(--color-primary);
+  color: #fff;
+  height: 64px;
   display: flex;
   align-items: center;
-  height: 64px;
-  margin: 0;
   padding: 0 16px;
-  border-bottom: none;
+  border: 0;
+  flex: 0 0 auto;
 }
-
-/* Botón de menú */
 .menu-btn {
   margin-right: 8px;
-  color: white;
+  color: #fff;
 }
-
-/* Logo en toolbar */
 .logo-toolbar {
   display: flex;
   align-items: center;
 }
-
-/* Spacer para empujar idioma a la derecha */
 .spacer {
   flex: 1 1 auto;
 }
 
-/* Contenido debajo del navbar */
-.page-content {
-  background-color: #f5f5f9;
-  min-height: calc(100vh - 64px);
-  padding: 16px;
+/* Contenido debajo del toolbar (pegado al rail) */
+.content-inner {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 16px 16px 0; /* izquierda = 0 (sin franja) */
   margin: 0;
+  background: #f5f5f9;
+  overflow: auto; /* scroll vertical solo aquí */
+  box-sizing: border-box;
+}
+.content-inner > *:first-child {
+  margin-top: 0 !important;
+}
+
+/* ===== Estado colapsado (rail de íconos) ===== */
+.workspace-shell.collapsed .sidebar-logo {
+  padding: 8px 0;
+}
+
+/* Ítems compactos centrados horizontalmente */
+.workspace-shell.collapsed .mat-mdc-list-item {
+  justify-content: center !important;
+  padding: 0 12px !important;
+  gap: 0 !important;
+}
+.workspace-shell.collapsed .expand-icon {
+  display: none !important;
+}
+
+/* Centrado VERTICAL de los iconos cuando cabe el contenido */
+.workspace-shell.collapsed .sidebar-scroll {
+  display: grid;
+  align-content: center; /* centra verticalmente el bloque si cabe */
+  justify-content: center; /* centra horizontalmente */
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Asegurar que NADA meta separación “blanca” al lado del rail */
+.main-area,
+.content-inner,
+.navbar {
+  border-left: 0;
+  margin-left: 0;
 }
