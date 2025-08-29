@@ -3,7 +3,7 @@
   <button class="btn btn-primary" (click)="toggleEdit()">
     Edit
   </button>
-  <button *ngIf="showEdition" class="btn btn-primary d-flex align-items-center justify-content-center"
+  <button *ngIf="showEdition" (click)="getStageByFunnel()" class="btn btn-primary d-flex align-items-center justify-content-center"
           data-bs-toggle="modal"
           data-bs-target="#modal">
     <mat-icon>add</mat-icon> Add Funnel Stages
@@ -33,10 +33,10 @@
       <div class="d-flex gap-3 px-2 w-100">
         <ng-container *ngFor="let stage of stages; let i = index; trackBy: trackByStage">
           <div class="card d-flex flex-column"
-               draggable="true"
-               (dragstart)="onDragStart(i)"
-               (dragover)="onDragOver($event)"
-               (drop)="onDrop(i)">
+               [draggable]="showEdition"
+               (dragstart)="showEdition && onDragStart(i)"
+               (dragover)="showEdition && onDragOver($event)"
+               (drop)="showEdition && onDrop(i)">
             <div class="d-flex align-items-start">
               <div class="d-flex flex-column gap-2 flex-grow-1">
                 <div class="stage-name d-flex align-items-center justify-content-center gap-3 fw-bold text-black p-3"
@@ -159,10 +159,10 @@
               </thead>
               <tbody>
               <tr *ngFor="let stage of stages; let i = index; trackBy: trackByStage"
-                  draggable="true"
-                  (dragstart)="onDragStart(i)"
-                  (dragover)="onDragOver($event)"
-                  (drop)="onDropModal(i)">
+                  [draggable]="showEdition"
+                  (dragstart)="showEdition && onDragStart(i)"
+                  (dragover)="showEdition && onDragOver($event)"
+                  (drop)="showEdition && onDropModal(i)">
                 <th scope="row">
                   <input type="checkbox"
                          class="form-check-input"

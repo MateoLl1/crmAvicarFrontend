@@ -40,6 +40,7 @@ export class SaleFunnelsComponent implements OnInit {
   showEdition: boolean = false;
   searchTerm: string = '';
   state: string = '1';
+
   constructor(private saleFunnelService: SaleFunnelService,
               private funnelStageService: FunnelStageService) {
   }
@@ -156,7 +157,7 @@ export class SaleFunnelsComponent implements OnInit {
 
 
   trackByStage(index: number, stage: any): number {
-    return stage.id;
+    return stage.id + stage.position;
   }
 
   onDragStart(index: number) {
@@ -179,6 +180,12 @@ export class SaleFunnelsComponent implements OnInit {
 
     const [moved] = this.stages.splice(this.draggedIndex, 1);
     this.stages.splice(index, 0, moved);
+
+    const items = this.stages.map(s => s.id);
+    this.funnelStageService.updateOrder(items).subscribe({
+      next: () => console.log('Update'),
+      error: err => console.error(err)
+    });
 
     this.draggedIndex = null;
   }
