@@ -1,21 +1,48 @@
 <mat-drawer-container class="dashboard-container">
   <!-- Sidebar -->
-  <mat-drawer mode="side" opened class="sidebar px-4">
+  <mat-drawer
+    #drawer
+    mode="push"
+    [(opened)]="isSidebarOpened"
+    class="sidebar px-4"
+  >
     <div class="flex flex-column h-full">
       <!-- Logo fijo -->
       <div class="logo py-3">
-        <app-logo-text [variant]="'dark'"></app-logo-text>
+        <app-logo-text [variant]="'dark'" [size]="40"></app-logo-text>
       </div>
 
       <!-- Menú scrollable -->
-      <div class="flex-1 overflow-y-auto">
+      <div class="flex-1 overflow-y-auto px-4">
         <app-side-bar [items]="navItems"></app-side-bar>
       </div>
     </div>
   </mat-drawer>
 
   <!-- Contenido -->
-  <mat-drawer-content class="content pt-4 px-3">
-    <router-outlet></router-outlet>
+  <mat-drawer-content class="content">
+    <!-- NAVBAR -->
+    <mat-toolbar class="navbar">
+      <button mat-icon-button (click)="drawer.toggle()" class="menu-btn">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <!-- Logo pegado al botón -->
+      <app-logo-text
+        [variant]="'dark'"
+        [size]="40"
+        class="logo-toolbar"
+      ></app-logo-text>
+
+      <span class="spacer"></span>
+
+      <!-- Selector de idioma -->
+      <app-language-switcher></app-language-switcher>
+    </mat-toolbar>
+
+    <!-- Vistas -->
+    <div class="page-content px-3 pt-3">
+      <router-outlet></router-outlet>
+    </div>
   </mat-drawer-content>
 </mat-drawer-container>

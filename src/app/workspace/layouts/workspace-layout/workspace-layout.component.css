@@ -1,17 +1,50 @@
+/* Contenedor principal */
 .dashboard-container {
   height: 100vh; /* ocupa todo el alto de la pantalla */
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
-mat-drawer,
-mat-drawer-content {
+/* Drawer y Content: quitar márgenes/bordes que generan línea blanca */
+mat-drawer-container {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
   height: 100%;
 }
 
+/* Drawer lateral */
+mat-drawer {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  height: 100%;
+}
+
+/* Contenido (dejamos que Angular Material maneje el ancho dinámico) */
+mat-drawer-content {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Sidebar cuadrado */
 .sidebar {
-  background-color: var(--color-primary);
-  color: #fff;
+  background-color: var(--color-primary); /* Usa la variable global */
+  color: white;
   display: flex;
   flex-direction: column;
+  border-radius: 0 !important; /* 🔑 sin esquinas redondeadas */
+  box-shadow: none !important; /* 🔑 sin sombra molesta */
+}
+
+/* Logo dentro del sidebar */
+.sidebar .logo {
+  display: flex;
+  justify-content: center; /* centra horizontalmente */
+  align-items: center; /* centra verticalmente */
+  padding: 16px 0;
 }
 
 /* El contenedor scrollable dentro del sidebar */
@@ -22,4 +55,41 @@ mat-drawer-content {
 
 .sidebar .overflow-y-auto::-webkit-scrollbar {
   display: none; /* Chrome, Edge, Safari */
+}
+
+/* Navbar superior */
+.navbar {
+  background-color: var(--color-primary); /* Usa la variable global */
+  color: white;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  margin: 0;
+  padding: 0 16px;
+  border-bottom: none;
+}
+
+/* Botón de menú */
+.menu-btn {
+  margin-right: 8px;
+  color: white;
+}
+
+/* Logo en toolbar */
+.logo-toolbar {
+  display: flex;
+  align-items: center;
+}
+
+/* Spacer para empujar idioma a la derecha */
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* Contenido debajo del navbar */
+.page-content {
+  background-color: #f5f5f9;
+  min-height: calc(100vh - 64px);
+  padding: 16px;
+  margin: 0;
 }
