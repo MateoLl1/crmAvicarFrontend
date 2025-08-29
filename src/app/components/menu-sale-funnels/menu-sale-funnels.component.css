@@ -75,17 +75,18 @@ mat-icon:hover{
 }
 
 .custom-input {
-  border: none;
-  border-bottom: 2px solid #ccc;
-  border-radius: 0;
-  background-color: transparent;
-  box-shadow: none;
+  border: 1px solid #ccc;        /* contorno gris por defecto */
+  border-radius: 6px;            /* borde más suave */
+  padding: 0.4rem 0.6rem;        /* espacio interno */
+  background-color: #f8f9fa;     /* gris claro de fondo */
+  transition: all 0.2s;          /* transición suave al enfocar */
 }
 
 .custom-input:focus {
-  outline: none;
-  box-shadow: none;
-  border-bottom: 2px solid #888;
+  outline: none;                  /* elimina el borde azul por defecto */
+  border-color: #0d6efd;          /* azul de Bootstrap */
+  box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.25); /* glow azul suave */
+  background-color: #fff;         /* fondo blanco al enfocar */
 }
 
 .icon-grid mat-icon {

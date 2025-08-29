@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
-import { FunnelStageModel } from '../models/model.index';
+import {FunnelStageModel, RiskModel} from '../models/model.index';
 import { Handle } from '../exceptions/handler';
 
 @Injectable({
@@ -33,7 +33,7 @@ export class FunnelStageService {
   }
 
   // Crear nuevo
-  store(stage: FunnelStageModel): Observable<FunnelStageModel> {
+  store(stage: FunnelStageModel): Observable<RiskModel>  {
     return this.http
       .post<ApiResponse<FunnelStageModel>>(this.baseUrl, stage)
       .pipe(
@@ -54,12 +54,7 @@ export class FunnelStageService {
 
   // Eliminar
   delete(id: number): Observable<void> {
-    return this.http
-      .delete<ApiResponse<null>>(`${this.baseUrl}/${id}`)
-      .pipe(
-        map(() => void 0),
-        catchError(Handle.render)
-      );
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 
   // Cambiar estado

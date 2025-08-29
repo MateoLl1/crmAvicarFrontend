@@ -26,9 +26,13 @@ export class SaleFunnelService {
 
   stageBySaleFunnel(
     saleFunnelId: number,
+    search: string = '',
     state: string = '1'
   ): Observable<ApiResponse<FunnelStageModel[]>> {
     let params = `?state=${state}`;
+    if (search) {
+      params += `&search=${search}`;
+    }
     return this.http
       .get<ApiResponse<FunnelStageModel[]>>(`${this.baseUrl}/${saleFunnelId}/stages${params}`)
       .pipe(catchError(Handle.render));

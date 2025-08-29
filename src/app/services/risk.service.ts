@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
-import { RiskModel } from '../models/model.index';
+import { RiskModel } from '../models/risk.model';
 import { Handle } from '../exceptions/handler';
 
 @Injectable({

@@ -7,6 +7,7 @@ import {FunnelCategoryService} from '../../services/funnel-category.service';
 import {CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray, transferArrayItem} from '@angular/cdk/drag-drop';
 import {MatIcon} from '@angular/material/icon';
 import {NgForOf, NgIf} from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-menu-sale-funnels',
@@ -18,8 +19,8 @@ import {NgForOf, NgIf} from '@angular/common';
     MatIcon,
     NgForOf,
     NgIf,
-    ReactiveFormsModule
-  ],
+    ReactiveFormsModule,
+],
   templateUrl: './menu-sale-funnels.component.html',
   styleUrl: './menu-sale-funnels.component.css'
 })
@@ -47,11 +48,17 @@ export class MenuSaleFunnelsComponent implements OnInit{
   groupedFunnels: { [key: number]: SaleFunnelModel[] } = {};
 
   constructor(private saleFunnelService: SaleFunnelService,
-              private funnelCategoryService: FunnelCategoryService) {}
+              private funnelCategoryService: FunnelCategoryService,
+              private router: Router) {}
   ngOnInit() {
     this.getSaleFunnels();
     this.getFunnelCategories();
 
+  }
+
+  goToFunnel(funnel: SaleFunnelModel) {
+    if (!funnel.id) return;
+    this.router.navigate(['/sale-funnel/sale-funnels', funnel.id]);
   }
 
   getSaleFunnels(): void {
@@ -98,7 +105,7 @@ export class MenuSaleFunnelsComponent implements OnInit{
       this.editingFunnels.delete(funnel.id);
       this.currentEditing = null;
     } else {
-      this.editingFunnels.clear(); // opcional: cerrar otros formularios
+      this.editingFunnels.clear();
       this.editingFunnels.add(funnel.id);
       this.currentEditing = funnel;
 
@@ -117,7 +124,7 @@ export class MenuSaleFunnelsComponent implements OnInit{
 
     const formValue = this.formFunnel().value as Partial<SaleFunnelModel>;
 
-    // 🔹 Comprobar si hubo cambios
+    // Comprobar si hubo cambios
     const hasChanges =
       funnel.name !== formValue.name ||
       funnel.description !== formValue.description ||
@@ -194,7 +201,6 @@ export class MenuSaleFunnelsComponent implements OnInit{
     }
   }
 
-  // TODO temporal
   selectedFunnel: SaleFunnelModel | null = null;
 
   selectFunnel(funnel: SaleFunnelModel) {
@@ -202,16 +208,7 @@ export class MenuSaleFunnelsComponent implements OnInit{
     this.showAccordion = false;
 
   }
-  // END temporal
-
   toggleAccordion() {
     this.showAccordion = !this.showAccordion;
   }
-
-  states = [
-    { id: '1', name: 'Inicial', color: 'warning', items: ['Cliente A', 'Cliente B'] },
-    { id: '2', name: 'Negociacion', color: 'success', items: ['Cliente C'] },
-    { id: '3', name: 'Toma de decision', color: 'danger', items: ['Cliente D'] }
-  ];
-
 }

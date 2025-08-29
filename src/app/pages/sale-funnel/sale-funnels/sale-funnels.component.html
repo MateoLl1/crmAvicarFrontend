@@ -1,37 +1,195 @@
-<app-menu-sale-funnels></app-menu-sale-funnels>
-<div class="d-flex gap-4 mt-4" style="width: 100%;">
-  <div class="flex-grow-1">
-    <h4>Embudo: {{ 'test' }}</h4>
+<div class="button-group d-flex gap-2">
+  <app-menu-sale-funnels></app-menu-sale-funnels>
+  <button class="btn btn-primary" (click)="toggleEdit()">
+    Edit
+  </button>
+  <button *ngIf="showEdition" class="btn btn-primary d-flex align-items-center justify-content-center"
+          data-bs-toggle="modal"
+          data-bs-target="#modal">
+    <mat-icon>add</mat-icon> Add Funnel Stages
+  </button>
+</div>
 
-    <div class="d-flex gap-3 px-2 w-100">
-      <div *ngFor="let stage of stages; let i = index; trackBy: trackByStage"
-           class="card d-flex flex-column p-2"
-           draggable="true"
-           (dragstart)="onDragStart(i)"
-           (dragover)="onDragOver($event)"
-           (drop)="onDrop(i)">
-        <div class="d-flex align-items-start">
-          <div class="d-flex flex-column gap-2 flex-grow-1">
-            <div class="stage-name fw-bold text-black"
-                 [ngStyle]="{'color': stage.color,'border-bottom': '2px solid ' + stage.color}">
-              {{ stage.name }}
+
+<div class="d-flex" style="width: 100%; height: 100vh;">
+  <div class="side-panel">
+    <div class="opacity-75 pb-3">
+      <h2>SOURCES OF LEADS</h2>
+      <p>
+        There are no lead generation sources.
+        Add sources to capture new opportunities and send them to the sales funnel.
+      </p>
+    </div>
+    <button class="btn btn-primary d-block m-auto d-flex align-items-center justify-content-center gap-2">
+      <mat-icon>add</mat-icon> Add Sources
+    </button>
+  </div>
+
+  <div class="d-flex gap-4 m-4" style="width: 100%;">
+    <div class="flex-grow-1">
+      <!-- Inicio Nombre del Embudo  -->
+
+      <!-- Fin  Nombre del Embudo  -->
+      <div class="d-flex gap-3 px-2 w-100">
+        <ng-container *ngFor="let stage of stages; let i = index; trackBy: trackByStage">
+          <div class="card d-flex flex-column"
+               draggable="true"
+               (dragstart)="onDragStart(i)"
+               (dragover)="onDragOver($event)"
+               (drop)="onDrop(i)">
+            <div class="d-flex align-items-start">
+              <div class="d-flex flex-column gap-2 flex-grow-1">
+                <div class="stage-name d-flex align-items-center justify-content-center gap-3 fw-bold text-black p-3"
+                     [ngStyle]="{'background-color': stage.color}">
+                  <p class="m-0 d-inline">{{ stage.name }}</p>
+                  <div *ngIf="showEdition"
+                       class="example-palette-button"
+                       ngx-colors-trigger
+                       [(ngModel)]="stage.color"
+                       (ngModelChange)="updateStageColor(i, $event)">
+                    <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="palette"></mat-icon>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          <button *ngIf="i < stages.length - 2"
-                  class="add-btn ms-2"
-                  [ngStyle]="{'color': stage.color}"
-                  (click)="showInput(i)">+</button>
-        </div>
-        <!--         Mostrar input temporal solo si showInputIndex === i-->
+        </ng-container>
+      </div>
+    </div>
+  </div>
+  <!-- form stage -->
 
-        <div *ngIf="showInputIndex === i" class="card d-flex flex-column" style="flex: 1;">
-          <input type="text"
-                 class="form-control"
-                 placeholder="Nuevo Stage"
-                 [(ngModel)]="newStageName" />
-          <button class="btn btn-primary mt-2" (click)="addStage(i)">Agregar</button>
+
+  <!-- Modal -->
+  <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="exampleModalLabel">Funnel Stage</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!--   STAR FILTERS    -->
+          <div class="d-flex mb-3 gap-2">
+            <div class="input-group">
+              <input type="text"
+                     class="form-control"
+                     placeholder="Search by name"
+                     [(ngModel)]="searchTerm"
+                     name="searchTerm">
+              <button class="btn btn-outline-primary" type="button" (click)="onSearch()">
+                Buscar
+              </button>
+            </div>
+            <select class="form-select" aria-label="Default select example"
+                    [(ngModel)]="state"
+                    (change)="onSearch()">
+              name="selectedState">
+              <option value="1" selected>Active</option>
+              <option value="0">Inactive</option>
+            </select>
+          </div>
+          <!--   END FILTERS    -->
+          <!--   STAR BUTTONS    -->
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="newStage()">
+              <mat-icon>add</mat-icon>
+              <span>New</span>
+            </button>
+            <button type="button" class="btn btn-edit flex-fill d-flex align-items-center justify-content-center gap-2"
+                    (click)="selectStage(selectedStage!)"
+                    [disabled]="!selectedStage">
+              <mat-icon>edit</mat-icon>
+              <span>Edit</span>
+            </button>
+            <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"
+                    (click)="toggleState(selectedStage?.id!)"
+                    [disabled]="!selectedStage">
+              <span>Ative/Inactive</span>
+            </button>
+            <button type="button"
+                    class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2"
+                    (click)="deleteStage(selectedStage?.id!)"
+                    [disabled]="!selectedStage">
+              <mat-icon class="me-2">delete_outline</mat-icon>
+              <span>Delete</span>
+            </button>
+          </div>
+          <!--   END BUTTONS    -->
+          <!--   STAR FORM    -->
+          <div *ngIf="showForm">
+            <div class="d-flex justify-content-center">
+              <h1 class="modal-title fs-5 mt-3" >{{ selectedStage?.id ? 'Edit' : 'Create' }}</h1>
+            </div>
+            <form [formGroup]="formStage()" (ngSubmit)="onSubmit(this.formStage().value)">
+              <div class="form-floating mb-3 py-3 px-2">
+                <div class="d-flex gap-2 align-items-center">
+                  <div class="form-floating mb-3" style="flex: 0 0 90%;">
+                    <input type="text" class="form-control" id="nameInput" placeholder="Name" formControlName="name">
+                    <label for="nameInput">Name</label>
+                  </div>
+                  <ngx-colors
+                    class="d-flex mb-3 mx-2"
+                    formControlName="color"
+                    ngx-colors-trigger
+                    [(ngModel)]="color"
+                    acceptLabel="Select"
+                    cancelLabel="Cancel">
+                  </ngx-colors>
+                </div>
+                <div class="d-flex justify-content-center gap-2">
+                  <button type="submit" class="btn btn-save d-flex align-items-center justify-content-center gap-2">
+                    <mat-icon>check_circle_outline</mat-icon><span>Save</span></button>
+                  <button type="button" class="btn btn-cancel d-flex align-items-center justify-content-center gap-2" (click)="cancelForm()">
+                    <mat-icon>cancel</mat-icon><span>Cancel</span></button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <!--   END FORM    -->
+          <!-- STAR   LIST    -->
+          <div>
+            <table class="table">
+              <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">Position</th>
+                <th scope="col">Name</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let stage of stages; let i = index; trackBy: trackByStage"
+                  draggable="true"
+                  (dragstart)="onDragStart(i)"
+                  (dragover)="onDragOver($event)"
+                  (drop)="onDropModal(i)">
+                <th scope="row">
+                  <input type="checkbox"
+                         class="form-check-input"
+                         [checked]="selectedStage?.id === stage.id"
+                         (change)="selectOnly(stage)" />
+                </th>
+                <th>
+                  <span>{{ stage.position }}</span>
+                </th>
+                <th class="d-flex justify-content-between align-items-center">
+                  <span>{{ stage.name }}</span>
+                  <ngx-colors
+                    class="mb-3"
+                    ngx-colors-trigger
+                    [(ngModel)]="stage.color"
+                    (ngModelChange)="updateStageColor(stage?.id!, $event)"
+                    [disabled]="true">
+                  </ngx-colors>
+                </th>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- END   LIST    -->
         </div>
       </div>
     </div>
   </div>
+
 </div>

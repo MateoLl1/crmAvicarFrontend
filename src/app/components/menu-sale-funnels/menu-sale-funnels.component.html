@@ -1,8 +1,8 @@
-<button class="btn btn-primary mb-3" (click)="toggleAccordion()">
+<button class="btn btn-primary" (click)="toggleAccordion()">
   Funnel
 </button>
-<div *ngIf="showAccordion" class="container">
-  <div  class="accordion-item" *ngFor="let category of funnelCategories; let i = index">
+<div *ngIf="showAccordion" class="container mt3">
+  <div  class="accordion-item pt-3" *ngFor="let category of funnelCategories; let i = index">
     <!--  CATEGORIA  -->
     <h2 id="heading-{{i}}">
       <button class="accordion-button" type="button" data-bs-toggle="collapse" [attr.data-bs-target]="'#collapse-' + i" aria-expanded="true" [attr.aria-controls]="'collapse-' + i">
@@ -15,7 +15,7 @@
                 [cdkDropListData]="groupedFunnels[category.id ?? 0]"
                 (cdkDropListDropped)="dropFunnel($event, category?.id!)"             class="list-group table-responsive" *ngIf="groupedFunnels[  category.id ?? 0]?.length">
         <!--   Lista items     -->
-        <div cdkDrag *ngFor="let funnel of groupedFunnels[category.id ?? 0]" class="d-flex align-items-center justify-content-between mb-2 p-2 border-bottom">
+        <div (click)="goToFunnel(funnel)"  cdkDrag *ngFor="let funnel of groupedFunnels[category.id ?? 0]" class="d-flex align-items-center justify-content-between mb-2 p-2 border-bottom">
           <!-- sección de inputs / nombre -->
           <div (click)="selectFunnel(funnel)"
                class="flex-grow-1">

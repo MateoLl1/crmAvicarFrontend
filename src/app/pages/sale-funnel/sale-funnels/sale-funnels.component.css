@@ -1,31 +1,54 @@
 .card {
-  border: none;               /* Quitar todos los bordes */
-  border-radius: 0;           /* Quitar esquinas redondeadas */
-  margin-bottom: 1rem;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
-  background-color: transparent; /* Sin fondo */
-}
-.card {
-  flex: 1 1 0; /* todas las cards ocupan el mismo ancho */
-  display: flex;
-  flex-direction: column;
+  flex: 1 1 0;
+  border: none;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 300px;
 }
 
-.stage-name {
+.add-btn{
+  border: none;
   text-align: center;
   font-weight: bold;
   padding: 0.5rem 0;
   border-radius: 0;
   background-color: transparent;
 }
-
-.add-btn{
-  border: none;               /* Quitar todos los bordes */
-  text-align: center;
-  font-weight: bold;
-  padding: 0.5rem 0;
-  border-radius: 0;           /* Sin bordes redondeados */
-  background-color: transparent;
+tr[draggable="true"] {
+  cursor: move;
 }
-/* ------------------------------------ */
+
+.side-panel {
+  padding: 30px;
+  flex: 0 0 20%;
+  height: 100vh;
+  background: #f8f9fa;
+  border-left: 1px solid #ddd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stage-name {
+  display: flex;
+  align-items: center;  /* centra verticalmente los hijos */
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.example-palette-button {
+  display: flex;
+  align-items: center;  /* centra el icono verticalmente */
+  justify-content: center;
+}
+
