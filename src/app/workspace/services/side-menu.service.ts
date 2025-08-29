@@ -35,7 +35,6 @@ export class SideMenuService {
         icon: 'description',
         route: '/home/documentacion',
       },
-      { label: 'SIDEMENU.REPORTS', icon: 'description' },
       {
         label: 'SIDEMENU.SETTINGS',
         icon: 'settings',

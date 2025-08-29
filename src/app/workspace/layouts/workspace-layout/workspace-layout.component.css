@@ -128,3 +128,12 @@ body {
   border-left: 0;
   margin-left: 0;
 }
+
+/* …todo tu CSS actual… */
+
+/* ← NUEVO: deja que el flyout pueda sobresalir del rail cuando está colapsado */
+.workspace-shell.collapsed .app-sidebar {
+  overflow: visible;
+}
+
+/* (el resto queda igual) */
