@@ -1,0 +1,86 @@
+<div class="user-container">
+  <h2>Usuarios</h2>
+
+  <!-- Contenedor para alinear a la derecha -->
+  <div class="add-btn-container">
+    <button mat-fab color="primary" (click)="openCreateForm()">
+      <mat-icon>add</mat-icon>
+    </button>
+  </div>
+
+  <!-- Formulario con Material -->
+  <div *ngIf="showForm()" class="user-form">
+    <h3>{{ editingUser() ? "Editar Usuario" : "Crear Usuario" }}</h3>
+
+    <form [formGroup]="userForm" (ngSubmit)="saveUser()" class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="name" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Rol</mat-label>
+        <mat-select formControlName="idrol">
+          <mat-option [value]="1">Administrador</mat-option>
+          <mat-option [value]="2">Usuario</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field *ngIf="!editingUser()" appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input matInput type="password" formControlName="password" />
+      </mat-form-field>
+
+      <div class="form-actions">
+        <button mat-flat-button color="primary" type="submit">
+          <mat-icon>save</mat-icon> Guardar
+        </button>
+        <button mat-button type="button" (click)="showForm.set(false)">
+          <mat-icon>close</mat-icon> Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabla -->
+  <div *ngIf="loading()">Cargando usuarios...</div>
+  <table
+    *ngIf="!loading() && users().length > 0"
+    class="user-table mat-elevation-z2"
+  >
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Email</th>
+        <th>Rol</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of users()">
+        <td>{{ user.id }}</td>
+        <td>{{ user.name }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.role?.description || "-" }}</td>
+        <td class="actions">
+          <button mat-icon-button color="accent" (click)="openEditForm(user)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="deleteUser(user.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!loading() && users().length === 0">
+    No hay usuarios registrados.
+  </div>
+</div>

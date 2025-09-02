@@ -8,6 +8,7 @@ import { RedesSocialesPageComponent } from "../pages/redes-sociales-page/redes-s
 import { GoogleWebPageComponent } from "../pages/google-web-page/google-web-page.component";
 import { BibliotecaPageComponent } from "../pages/biblioteca-page/biblioteca-page.component";
 import { DocumentacionPageComponent } from '../pages/documentacion-page/documentacion-page.component';
+import { PerfilPageComponent } from "../pages/perfil-page/perfil-page.component";
 
 export const workspaceRoutes: Routes = [
   {
@@ -24,6 +25,7 @@ export const workspaceRoutes: Routes = [
       { path: 'google-web', component: GoogleWebPageComponent },
       { path: 'biblioteca', component: BibliotecaPageComponent },
       { path: 'documentacion', component: DocumentacionPageComponent },
+      { path: 'profile', component: PerfilPageComponent },
 
       { path: '**', redirectTo: 'dashboard' }
     ]

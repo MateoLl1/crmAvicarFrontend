@@ -39,7 +39,7 @@ export class SideMenuService {
         label: 'SIDEMENU.SETTINGS',
         icon: 'settings',
         children: [
-          { label: 'SIDEMENU.PROFILE', icon: 'person', route: '/home/settings/profile' },
+          { label: 'SIDEMENU.PROFILE', icon: 'person', route: '/home/profile' },
           { label: 'SIDEMENU.LOGOUT', icon: 'logout', action: 'logout' },
         ],
       },
