@@ -10,11 +10,22 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.company-header {
+/* 🔹 Ajustes para título e ícono editar */
+.title-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 15px;
+}
+
+.title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-right {
+  display: flex;
+  align-items: center;
 }
 
 .company-form {
