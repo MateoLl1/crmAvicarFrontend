@@ -12,5 +12,34 @@
 
     <!-- 🔹 Configuración de Usuarios -->
     <workspace-user></workspace-user>
+
+    <hr style="margin: 30px 0; border: none; height: 2px; background: #ddd" />
+
+    <!-- 🔹 Configuración de Seguridad -->
+    <div class="security-settings">
+      <h3>🔐 Verificación en dos pasos</h3>
+      <p class="security-description">
+        Protege tu cuenta añadiendo una capa extra de seguridad. Cuando esta
+        opción esté activa, además de tu contraseña deberás introducir un código
+        de verificación enviado a tu correo electrónico.
+      </p>
+
+      <div class="toggle-container">
+        <label class="toggle-switch">
+          <input
+            #twoFAToggle
+            type="checkbox"
+            [checked]="twoFactorEnabled"
+            (change)="onToggleChange(twoFAToggle.checked)"
+            aria-label="Activar o desactivar verificación en dos pasos"
+          />
+          <span class="slider"></span>
+        </label>
+
+        <span class="toggle-label">
+          {{ twoFactorEnabled ? "Activado" : "Desactivado" }}
+        </span>
+      </div>
+    </div>
   </section>
 </div>
