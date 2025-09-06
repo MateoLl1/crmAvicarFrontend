@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, inject, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -6,7 +6,11 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTooltipModule } from '@angular/material/tooltip'; // 👈 IMPORTANTE
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs/operators';
+import { switchMap } from 'rxjs';
 import { Company } from '../../../core/interfaces/company.interfaces';
 import { CompanyService } from '../../services/company.service';
 
@@ -21,33 +25,23 @@ import { CompanyService } from '../../services/company.service';
     MatButtonModule,
     MatCardModule,
     MatIconModule,
-    MatTooltipModule, // 👈 AÑADIDO
+    MatTooltipModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: './company.component.html',
   styleUrls: ['./company.component.css'],
 })
 export class CompanyComponent implements OnInit {
-  company = signal<Company | null>(null);
-  editableCompany: Company = {
-    id: 0,
-    name: '',
-    identification: '',
-    address: '',
-    phone: '',
-    email: '',
-    website: '',
-    logo: '',
-    urlbase: '',
-    state: '',
-    created_at: '',
-    updated_at: '',
-    delete_at: false,
-  };
+  private readonly companyService = inject(CompanyService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  loading = signal(false);
-  editing = signal(false);
+  company      = signal<Company | null>(null);
+  loading      = signal(true);
+  editing      = signal(false);
+  selectedLogo = signal<File | null>(null);
+  editable     = signal<Partial<Company>>({});
 
-  constructor(private companyService: CompanyService) {}
+  readonly title = computed(() => this.company()?.name ?? 'Empresa');
 
   ngOnInit(): void {
     this.loadCompany();
@@ -55,37 +49,56 @@ export class CompanyComponent implements OnInit {
 
   loadCompany(): void {
     this.loading.set(true);
-    this.companyService.getCompany().subscribe({
-      next: (res) => {
-        this.company.set(res);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('❌ Error cargando compañía', err);
-        this.loading.set(false);
-      },
-    });
+
+    this.companyService.getCompany()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false))
+      )
+      .subscribe({
+        next: (res) => this.company.set(res),
+        error: () => this.company.set(null),
+      });
   }
 
   toggleEdit(): void {
     if (!this.editing()) {
-      // copiamos la empresa actual al editable (clonando)
-      this.editableCompany = { ...(this.company() as Company) };
+      const base = this.company();
+      this.editable.set(base ? { ...base } : {});
+      this.selectedLogo.set(null);
+    } else {
+      this.editable.set({});
+      this.selectedLogo.set(null);
     }
-    this.editing.set(!this.editing());
+    this.editing.update(v => !v);
+  }
+
+  onFileSelected(event: Event): void {
+    const file = (event.target as HTMLInputElement)?.files?.[0] ?? null;
+    this.selectedLogo.set(file);
   }
 
   saveCompany(): void {
-    if (!this.editableCompany.id) return;
+    const id = this.company()?.id;
+    if (!id) return;
 
-    this.companyService
-      .updateCompany(this.editableCompany.id, this.editableCompany)
+    const payload = this.editable();
+    const file = this.selectedLogo() ?? undefined;
+
+    this.loading.set(true);
+
+    this.companyService.updateCompany(id, payload, file)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        switchMap(() => this.companyService.getCompany()),
+        finalize(() => this.loading.set(false))
+      )
       .subscribe({
-        next: () => {
-          this.loadCompany(); // 👈 recarga desde backend
+        next: (res) => {
+          this.company.set(res);
           this.editing.set(false);
         },
-        error: (err) => console.error('❌ Error actualizando compañía', err),
+        error: () => { /* silencioso */ },
       });
   }
 }

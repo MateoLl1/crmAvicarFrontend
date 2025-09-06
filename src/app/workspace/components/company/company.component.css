@@ -1,31 +1,57 @@
-.company-container {
-  margin: 20px;
-  font-family: Arial, sans-serif;
-}
-
 .company-card {
   background: #fff;
-  border-radius: 8px;
+  border-radius: 16px;
   padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
-/* 🔹 Ajustes para título e ícono editar */
-.title-row {
+.loading-wrap {
   display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 4px;
+  color: #5f6368;
+}
+
+.company-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.company-logo {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.company-logo:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+.company-logo.placeholder {
+  display: grid;
+  place-items: center;
+  background: #f3f4f6;
+  color: #9aa0a6;
+}
+
+.company-header-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
   justify-content: space-between;
-  align-items: center;
 }
 
-.title-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.title-right {
-  display: flex;
-  align-items: center;
+.company-header-info h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
 }
 
 .company-form {
@@ -33,11 +59,16 @@
   flex-direction: column;
   gap: 15px;
 }
-
 .full-width {
   width: 100%;
 }
+.company-info {
+  text-align: left;
+}
 
-.company-info p {
-  margin: 6px 0;
+.no-data {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #5f6368;
 }

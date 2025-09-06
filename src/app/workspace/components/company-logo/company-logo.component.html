@@ -1,9 +1,0 @@
-<div>
-  <input type="file" (change)="onFileSelected($event)" accept="image/*" />
-  <button (click)="uploadAndSaveLogo()">Subir y Guardar</button>
-
-  <div *ngIf="company?.logo">
-    <p>Logo actual:</p>
-    <img [src]="company!.logo" alt="Logo empresa" width="150" />
-  </div>
-</div>

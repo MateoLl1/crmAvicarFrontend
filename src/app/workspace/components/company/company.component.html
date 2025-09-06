@@ -1,76 +1,89 @@
-<div class="company-container" *ngIf="!loading() && company()">
-  <mat-card class="company-card">
-    <mat-card-title class="title-row">
-      <div class="title-left">
-        <mat-icon>business</mat-icon>
-        <span>Empresa</span>
-      </div>
-      <div class="title-right">
-        <button
-          mat-icon-button
-          color="primary"
-          (click)="toggleEdit()"
-          [matTooltip]="editing() ? 'Cancelar' : 'Editar'"
-        >
-          <mat-icon>{{ editing() ? "close" : "edit" }}</mat-icon>
-        </button>
-      </div>
-    </mat-card-title>
-
-    <!-- Formulario de edición -->
-    <form *ngIf="editing()" (ngSubmit)="saveCompany()" class="company-form">
-      <mat-form-field class="full-width">
-        <mat-label>Nombre</mat-label>
-        <input
-          matInput
-          [(ngModel)]="editableCompany.name"
-          name="name"
-          required
-        />
-      </mat-form-field>
-
-      <mat-form-field class="full-width">
-        <mat-label>Dirección</mat-label>
-        <input matInput [(ngModel)]="editableCompany.address" name="address" />
-      </mat-form-field>
-
-      <mat-form-field class="full-width">
-        <mat-label>Teléfono</mat-label>
-        <input matInput [(ngModel)]="editableCompany.phone" name="phone" />
-      </mat-form-field>
-
-      <mat-form-field class="full-width">
-        <mat-label>Email</mat-label>
-        <input matInput [(ngModel)]="editableCompany.email" name="email" />
-      </mat-form-field>
-
-      <mat-form-field class="full-width">
-        <mat-label>Website</mat-label>
-        <input matInput [(ngModel)]="editableCompany.website" name="website" />
-      </mat-form-field>
-
-      <button mat-raised-button color="accent" type="submit">💾 Guardar</button>
-    </form>
-
-    <!-- Vista normal -->
-    <div *ngIf="!editing()">
-      <h3>{{ company()?.name }}</h3>
-      <p><strong>ID:</strong> {{ company()?.id }}</p>
-      <p>
-        <strong>Identificación:</strong> {{ company()?.identification || "-" }}
-      </p>
-      <p><strong>Dirección:</strong> {{ company()?.address || "-" }}</p>
-      <p><strong>Teléfono:</strong> {{ company()?.phone || "-" }}</p>
-      <p><strong>Email:</strong> {{ company()?.email || "-" }}</p>
-      <p>
-        <strong>Web:</strong>
-        <a [href]="company()?.website" target="_blank">
-          {{ company()?.website }}
-        </a>
-      </p>
-      <p><strong>Estado:</strong> {{ company()?.state }}</p>
-    </div>
-  </mat-card>
+@if (loading()) {
+<div class="loading-wrap">
+  <mat-spinner diameter="36"></mat-spinner>
+  <span>Cargando empresa…</span>
 </div>
+} @else { @if (company()) {
+<mat-card class="company-card">
+  <div class="company-header">
+    @if (company()!.logo) {
+    <img [src]="company()!.logo!" alt="Logo empresa" class="company-logo" />
+    } @else {
+    <div class="company-logo placeholder">
+      <mat-icon>business</mat-icon>
+    </div>
+    }
 
-<div *ngIf="loading()">Cargando empresa...</div>
+    <div class="company-header-info">
+      <h2>{{ title() }}</h2>
+      <button
+        mat-icon-button
+        color="primary"
+        (click)="toggleEdit()"
+        [matTooltip]="editing() ? 'Cancelar' : 'Editar'"
+      >
+        <mat-icon>{{ editing() ? "close" : "edit" }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (editing()) {
+  <form (ngSubmit)="saveCompany()" class="company-form">
+    <mat-form-field class="full-width">
+      <mat-label>Nombre</mat-label>
+      <input matInput [(ngModel)]="editable().name" name="name" required />
+    </mat-form-field>
+
+    <mat-form-field class="full-width">
+      <mat-label>Dirección</mat-label>
+      <input matInput [(ngModel)]="editable().address" name="address" />
+    </mat-form-field>
+
+    <mat-form-field class="full-width">
+      <mat-label>Teléfono</mat-label>
+      <input matInput [(ngModel)]="editable().phone" name="phone" />
+    </mat-form-field>
+
+    <mat-form-field class="full-width">
+      <mat-label>Email</mat-label>
+      <input matInput [(ngModel)]="editable().email" name="email" />
+    </mat-form-field>
+
+    <mat-form-field class="full-width">
+      <mat-label>Website</mat-label>
+      <input matInput [(ngModel)]="editable().website" name="website" />
+    </mat-form-field>
+
+    <div class="file-input">
+      <label for="logo">Logo:</label>
+      <input id="logo" type="file" (change)="onFileSelected($event)" />
+    </div>
+
+    <button mat-raised-button color="accent" type="submit">💾 Guardar</button>
+  </form>
+  } @else {
+  <div class="company-info">
+    <p><strong>ID:</strong> {{ company()!.id }}</p>
+    <p>
+      <strong>Identificación:</strong> {{ company()!.identification || "-" }}
+    </p>
+    <p><strong>Dirección:</strong> {{ company()!.address || "-" }}</p>
+    <p><strong>Teléfono:</strong> {{ company()!.phone || "-" }}</p>
+    <p><strong>Email:</strong> {{ company()!.email || "-" }}</p>
+    <p>
+      <strong>Web:</strong>
+      <a [href]="company()!.website" target="_blank">{{
+        company()!.website
+      }}</a>
+    </p>
+    <p><strong>Estado:</strong> {{ company()!.state }}</p>
+  </div>
+  }
+</mat-card>
+} @else {
+<mat-card class="company-card no-data">
+  <mat-icon>info</mat-icon>
+  No se encontró la empresa.
+  <button mat-button color="primary" (click)="loadCompany()">Reintentar</button>
+</mat-card>
+} }
