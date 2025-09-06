@@ -64,7 +64,7 @@ export const routes: Routes = [
 
 
   { path: '', pathMatch: 'full', redirectTo: 'auth' },
-  { path: '**', redirectTo: 'shared' },
+  { path: '**', redirectTo: 'auth' },
 ];
 
 
