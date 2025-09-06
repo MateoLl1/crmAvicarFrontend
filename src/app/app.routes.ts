@@ -18,6 +18,9 @@ import {TicketsComponent} from './pages/process/tickets/tickets.component';
 import {RiskComponent} from './pages/operation/risk/risk.component';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { ItemsComponent } from './pages/inventory/items/items.component';
+import { group } from 'console';
+import { GroupsComponent } from './pages/inventory/groups/groups.component';
 
 export const routes: Routes = [
   {
@@ -33,6 +36,9 @@ export const routes: Routes = [
   },
 
 
+  // items 
+   {path:"inventory/items",component:ItemsComponent},
+   {path:"inventory/groups",component:GroupsComponent},
 
 
     // TODO Rutas temporales
@@ -58,6 +64,8 @@ export const routes: Routes = [
 
   { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
   { path: '**', redirectTo: 'auth/login' },
+
+
 ];
 
 

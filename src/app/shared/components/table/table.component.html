@@ -1,0 +1,31 @@
+@if (data) {
+     
+  <div class="table-responsive">
+
+
+
+
+    <table class="table   text-center table-white rounded-3 shadow-sm">
+      <thead class="">
+        <tr>
+          @for (item of columns; track $index) {
+            <th scope="col" class="fw-bold">
+              {{ item | titlecase }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of data;   let i = $index ; track i) {
+          <tr   (click)="clickrow(row, $index)">
+            @for (col of columns; track $index) {
+              <td    style="cursor: pointer;" [ngClass]="{ 'bg-secondary text-white': selectedRow === i }">
+                {{ row[col] }}
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

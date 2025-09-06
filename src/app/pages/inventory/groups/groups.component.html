@@ -1,1 +1,11 @@
-<p>groups works!</p>
+<app-createsubgroup  [subgroup]="selected"  ></app-createsubgroup>
+<h2>Grupos</h2>
+
+<div class="d-flex flex-row-reverse ">
+      <app-action-tool-bar (new)="openModal()"></app-action-tool-bar>
+    
+</div>
+
+<app-table  (rowClicked)="rowclicked($event)" [data]="data"  ></app-table>
+<h1>sub grupos</h1>
+<app-table  [data]="subtada" ></app-table>
