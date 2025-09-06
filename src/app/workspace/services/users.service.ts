@@ -4,18 +4,19 @@ import { Observable } from 'rxjs';
 import { User } from '../../core/interfaces/user.interface';
 import { environments } from '../../environments/environment.development';
 
-
 export interface UserCreatePayload {
   name: string;
   email: string;
   password: string;
   idrol: number;
+  department_id: number | null;
 }
 
 export interface UserUpdatePayload {
   name: string;
   email: string;
   idrol: number;
+  department_id: number | null;
   password?: string;
 }
 
@@ -39,27 +40,22 @@ export class UsersService {
 
   constructor(private http: HttpClient) {}
 
-  // 📌 Listado de usuarios (paginado)
   getUsers(page: number = 1, perPage: number = 10): Observable<PaginatedResponse<User>> {
     return this.http.get<PaginatedResponse<User>>(`${this.apiUrl}?page=${page}&per_page=${perPage}`);
   }
 
-  // 📌 Obtener un usuario por id
   getUser(id: number): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/${id}`);
   }
 
-  // 📌 Crear usuario
   createUser(data: UserCreatePayload): Observable<User> {
     return this.http.post<User>(this.apiUrl, data);
   }
 
-  // 📌 Actualizar usuario
   updateUser(id: number, data: UserUpdatePayload): Observable<User> {
     return this.http.put<User>(`${this.apiUrl}/${id}`, data);
   }
 
-  // 📌 Eliminar usuario
   deleteUser(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`);
   }

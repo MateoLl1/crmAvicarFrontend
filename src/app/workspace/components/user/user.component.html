@@ -1,14 +1,12 @@
 <div class="user-container">
   <h2>Usuarios</h2>
 
-  <!-- Contenedor para alinear a la derecha -->
   <div class="add-btn-container">
     <button mat-fab color="primary" (click)="openCreateForm()">
       <mat-icon>add</mat-icon>
     </button>
   </div>
 
-  <!-- Formulario con Material -->
   <div *ngIf="showForm()" class="user-form">
     <h3>{{ editingUser() ? "Editar Usuario" : "Crear Usuario" }}</h3>
 
@@ -31,6 +29,18 @@
         </mat-select>
       </mat-form-field>
 
+      <mat-form-field appearance="outline">
+        <mat-label>Departamento</mat-label>
+        <mat-select formControlName="department_id">
+          <mat-option [value]="null" disabled
+            >Selecciona un departamento</mat-option
+          >
+          <mat-option *ngFor="let d of departures()" [value]="d.id">{{
+            d.name
+          }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
       <mat-form-field *ngIf="!editingUser()" appearance="outline">
         <mat-label>Contraseña</mat-label>
         <input matInput type="password" formControlName="password" />
@@ -47,7 +57,6 @@
     </form>
   </div>
 
-  <!-- Tabla -->
   <div *ngIf="loading()">Cargando usuarios...</div>
   <table
     *ngIf="!loading() && users().length > 0"
@@ -59,6 +68,7 @@
         <th>Nombre</th>
         <th>Email</th>
         <th>Rol</th>
+        <th>Departamento</th>
         <th>Acciones</th>
       </tr>
     </thead>
@@ -68,6 +78,7 @@
         <td>{{ user.name }}</td>
         <td>{{ user.email }}</td>
         <td>{{ user.role?.description || "-" }}</td>
+        <td>{{ user.department?.name || "-" }}</td>
         <td class="actions">
           <button mat-icon-button color="accent" (click)="openEditForm(user)">
             <mat-icon>edit</mat-icon>

@@ -6,9 +6,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from "@angular/material/icon";
+import { forkJoin } from 'rxjs';
 
 import { UsersService } from '../../services/users.service';
 import { User } from '../../../core/interfaces/user.interface';
+import { DeparturesService } from '../../../core/services/tenants/departure.service';
+import { Departure } from '../../../core/interfaces/departure.interfaces';
 
 @Component({
   selector: 'workspace-user',
@@ -30,16 +33,23 @@ export class UserComponent implements OnInit {
   total = signal(0);
   loading = signal(false);
 
+  departures = signal<Departure[]>([]);
+  departuresLoading = signal(false);
+
   editingUser = signal<User | null>(null);
   showForm = signal(false);
 
   userForm!: FormGroup;
 
-  constructor(private usersService: UsersService, private fb: FormBuilder) {}
+  constructor(
+    private usersService: UsersService,
+    private departuresService: DeparturesService,
+    private fb: FormBuilder
+  ) {}
 
   ngOnInit(): void {
-    this.loadUsers();
     this.buildForm();
+    this.loadUsersWithDepartures();
   }
 
   buildForm(user?: User): void {
@@ -47,24 +57,36 @@ export class UserComponent implements OnInit {
       name: [user?.name || '', Validators.required],
       email: [user?.email || '', [Validators.required, Validators.email]],
       idrol: [user?.idrol || 1, Validators.required],
+      department_id: [user?.department_id ?? user?.department?.id ?? null, Validators.required],
       password: ['']
     });
-
     if (!user) {
-      // 👉 En creación, password requerido
       this.userForm.get('password')?.addValidators([Validators.required, Validators.minLength(6)]);
     }
   }
 
-  loadUsers(): void {
+  loadUsersWithDepartures(): void {
     this.loading.set(true);
-    this.usersService.getUsers(1, 10).subscribe({
-      next: (res) => {
-        this.users.set(res.data ?? []);
-        this.total.set(res.total ?? 0);
+    this.departuresLoading.set(true);
+    forkJoin({
+      usersRes: this.usersService.getUsers(1, 10),
+      deps: this.departuresService.getAll()
+    }).subscribe({
+      next: ({ usersRes, deps }) => {
+        this.departures.set(deps ?? []);
+        const mapped = (usersRes.data ?? []).map(u => {
+          const d = deps.find(x => x.id === (u.department_id ?? u.department?.id ?? 0));
+          return d ? { ...u, department: { id: d.id, name: d.name } } : { ...u, department: null };
+        });
+        this.users.set(mapped);
+        this.total.set(usersRes.total ?? 0);
         this.loading.set(false);
+        this.departuresLoading.set(false);
       },
-      error: () => (this.loading.set(false))
+      error: () => {
+        this.loading.set(false);
+        this.departuresLoading.set(false);
+      }
     });
   }
 
@@ -82,39 +104,33 @@ export class UserComponent implements OnInit {
 
   saveUser(): void {
     if (this.userForm.invalid) return;
-
     const formValues = { ...this.userForm.value };
 
     if (this.editingUser()) {
-      // 👉 no enviar password si está vacío
-      if (!formValues.password) {
-        delete formValues.password;
-      }
-
+      if (!formValues.password) delete formValues.password;
       this.usersService.updateUser(this.editingUser()!.id!, formValues).subscribe({
         next: () => {
           this.showForm.set(false);
-          this.loadUsers();
+          this.loadUsersWithDepartures();
         },
-        error: (err) => console.error('❌ Error actualizando usuario', err)
+        error: (err) => console.error('Error actualizando usuario', err)
       });
     } else {
       this.usersService.createUser(formValues).subscribe({
         next: () => {
           this.showForm.set(false);
-          this.loadUsers();
+          this.loadUsersWithDepartures();
         },
-        error: (err) => console.error('❌ Error creando usuario', err)
+        error: (err) => console.error('Error creando usuario', err)
       });
     }
   }
 
   deleteUser(id: number | undefined): void {
     if (!id) return;
-
     this.usersService.deleteUser(id).subscribe({
-      next: () => this.loadUsers(),
-      error: (err) => console.error('❌ Error eliminando usuario', err)
+      next: () => this.loadUsersWithDepartures(),
+      error: (err) => console.error('Error eliminando usuario', err)
     });
   }
 }
