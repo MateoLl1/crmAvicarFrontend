@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { environments } from '../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
@@ -7,10 +8,13 @@ import { Injectable } from '@angular/core';
 export class ItemsService {
 
   constructor(private http:HttpClient) { }
-  getAll(){
-    return this.http.get<any[]>('api/inventory/items');
+  getAll({all = false, page = 1, search = ''} : {all?:boolean, page?:number, search?:string} = {}){
+    return this.http.get<any[]>(environments.apiBaseUrl+'/api/inventory/items',{params:{all: all.toString(), page: page.toString(), search }});
   }
   create(data:any){
-    return this.http.post('api/inventory/items',data);
+    return this.http.post(environments.apiBaseUrl+'/api/inventory/items',data);
+  }
+  delete(id:number){
+    return this.http.delete(environments.apiBaseUrl+'/api/inventory/items/'+id);
   }
 }

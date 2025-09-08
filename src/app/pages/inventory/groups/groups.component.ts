@@ -1,60 +1,133 @@
 import { Component, inject } from '@angular/core';
-import { SubGroupService } from '../../../services/sub-group.service';
-import { SubGroupModel } from '../../../models/sub_group.model';
+
 import { TableComponent } from '../../../shared/components/table/table.component';
-import { SideBarComponent } from '../../../workspace/components/side-bar/side-bar.component';
+
 import { ActionToolBarComponent } from '../../../shared/components/action-tool-bar/action-tool-bar.component';
 import { GroupService } from '../../../services/group.service';
-import { FormGroup, FormBuilder } from '@angular/forms';
-import { DynamicField } from '../../../models/dinamicforms.model';
-import { CreatesubgroupComponent } from "./createsubgroup/createsubgroup.component";
+
 import * as bootstrap from 'bootstrap';
+import { CreategroupComponent } from './creategroup/creategroup.component';
+import { GroupModel } from '../../../models/group.model';
+import { FormsModule } from "@angular/forms";
 @Component({
   selector: 'app-groups',
   standalone: true,
-  imports: [TableComponent, ActionToolBarComponent, CreatesubgroupComponent],
+  imports: [TableComponent, ActionToolBarComponent, CreategroupComponent, FormsModule],
   templateUrl: './groups.component.html',
   styleUrl: './groups.component.css',
 })
 export class GroupsComponent {
- rowclicked(event: any) {
-    this.selected = event
-  }
-  selected:any = null
-  private SubGrousS = inject(SubGroupService);
+
+
+
+  selectedGroup:any = {description: "", id: "", state: "" , clasificacion: ""}
   private GruposS = inject(GroupService);
-  subtada: {
-    descripcion: string;
+  
+ 
+  groupdata: {
     id: string;
+    descripcion: string;
+
     estado: string;
-    grupo: string;
+    clasificacion: string;
   }[] = [];
-  data:any = []
+  data:GroupModel[] = []
   ngOnInit(): void {
-this.GruposS.getAll().subscribe((e)=>{
- this.data = e
+this.Getgroups()
+
+   
+  }
+ lastpage:number = 1;
+Getgroups(search?:string,all?:boolean,page?:number) {
+  this.groupdata = []
+  this.GruposS.getAll({search,all,page}).subscribe((e:any)=>{
+    if(all == true){
+      
+      this.data = e
+    }else{
+      this.data = e.data
+    }
+ this.lastpage = e.last_page
+ this.data.map((d:any)=>{
+  this.groupdata.push({descripcion: d.description ?? '', id: String(d.id ?? 0), estado: String(d.state ?? 0), clasificacion: d.clasification?.description ?? ''})
+ })
 
 })
+}
+  // buscador 
+  searchTerm: string = '';
+  all: boolean = false;
+  page: number = 1;
+  buscar($event:any){
+console.log()
+    this.Getgroups($event)
+  }
+  siguente(event:number){
+    this.Getgroups(this.searchTerm,this.all,event)
+  }
+  anterior(event:number){
+      this.Getgroups(this.searchTerm,this.all,event)
 
-    this.SubGrousS.getAll().subscribe((data: SubGroupModel[]) => {
-      this.subtada = data.map((d) => ({
-        descripcion: d.description ?? '',
-        id: String(d.id ?? 0),
-        estado: String(d.state ?? 0),
-        grupo: d.group?.description ?? '',
-      }));
+   
+  }
+  toggleAll() {
+    this.page = 1
 
-      console.log(data);
-    });
+    this.all = !this.all;
+    this.Getgroups(this.searchTerm,this.all,this.page)
+
+  }
+ 
+
+
+
+  submitformgroup(event:any){
+    console.log(event)
+    this.GruposS.create(event).subscribe((e)=>{
+console.log(e)
+    })}
+
+
+
+  newgroup(){
+    this.selectedGroup = {description: "", id: "", state: "" , clasificacion: ""}
+    this.opengroupModal()
+  }
+  editgroup(){
+    if(this.selectedGroup.id != "" && this.selectedGroup != null){
+      this.opengroupModal()
+    }else{
+       window.alert("Seleccione un grupo");
+    }
+
+  }
+  
+
+  rowclickedgroup(event: any) {
+    if(event == null){ 
+
+      this.selectedGroup = {description: "", id: "", state: "" , clasificacion: ""}
+      } else{
+        
+         this.data.map((e:any)=>{
+
+         if(e.id == event.id){
+          this.selectedGroup = {description: e.description, id: e.id, state: e.state , clasification: e.clasification.id}
+          console.log(this.selectedGroup)
+        }
+      })
+      }
+     
   }
 
-   openModal() {
-    const modalElement = document.getElementById('exampleModal');
+
+  opengroupModal() {
+    const modalElement = document.getElementById('groupmodal');
     if (modalElement) {
       const modal = new bootstrap.Modal(modalElement);
       modal.show();
-    }
-  }
+    }}
+   
 }
 
 

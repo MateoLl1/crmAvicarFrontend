@@ -21,6 +21,9 @@ import { guestGuard } from './core/guards/guest.guard';
 import { ItemsComponent } from './pages/inventory/items/items.component';
 import { group } from 'console';
 import { GroupsComponent } from './pages/inventory/groups/groups.component';
+import { SubgroupsComponent } from './pages/inventory/subgroups/subgroups.component';
+import { ClasificationComponent } from './pages/inventory/clasification/clasification.component';
+import { TaxesComponent } from './pages/inventory/taxes/taxes.component';
 
 export const routes: Routes = [
   {
@@ -39,6 +42,10 @@ export const routes: Routes = [
   // items 
    {path:"inventory/items",component:ItemsComponent},
    {path:"inventory/groups",component:GroupsComponent},
+   {path:"inventory/subgroups",component:SubgroupsComponent},
+   {path:"inventory/clasification",component:ClasificationComponent},
+   {path:'inventory/taxes',component:TaxesComponent},
+
 
 
     // TODO Rutas temporales

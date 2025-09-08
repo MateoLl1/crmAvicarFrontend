@@ -1,11 +1,11 @@
-<app-createsubgroup  [subgroup]="selected"  ></app-createsubgroup>
-<h2>Grupos</h2>
+<app-creategroup (formSubmit)="submitformgroup($event)" [group]="selectedGroup" ></app-creategroup>
 
 <div class="d-flex flex-row-reverse ">
-      <app-action-tool-bar (new)="openModal()"></app-action-tool-bar>
+    
+      <app-action-tool-bar (new)="newgroup()" (edit)="editgroup()"></app-action-tool-bar>
     
 </div>
+<app-table (rowClicked)="rowclickedgroup($event)" [pagination]="true"   (Siguiente)="siguente($event)" (Anterior)="anterior($event)" (All)="toggleAll()" (buscarchange)="buscar($event)" [data]="groupdata" [lastpage]="lastpage" ></app-table>
 
-<app-table  (rowClicked)="rowclicked($event)" [data]="data"  ></app-table>
-<h1>sub grupos</h1>
-<app-table  [data]="subtada" ></app-table>
+
+

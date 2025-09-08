@@ -1,37 +1,85 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, input, Output, ViewChild } from '@angular/core';
-import {MatPaginator, MatPaginatorModule, PageEvent} from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import {MatTableDataSource, MatTableModule} from '@angular/material/table';
-
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatTableModule } from '@angular/material/table';
 
 @Component({
   selector: 'app-table',
   standalone: true,
-  imports: [CommonModule,MatTableModule,MatPaginatorModule ],
+  imports: [CommonModule, MatTableModule, MatPaginatorModule, FormsModule],
   templateUrl: './table.component.html',
   styleUrl: './table.component.css'
 })
 export class TableComponent {
-  @Input()  data:any[] = [];
+  @Input() pagination: boolean = false;
+  @Input() lastpage: number = 0;
+  @Input() data: any[] = [];
 
+  @Output() buscarchange = new EventEmitter<any>();
+  @Output() Siguiente = new EventEmitter<any>();
+  @Output() Anterior = new EventEmitter<any>();
+  @Output() All = new EventEmitter<any>();
+  @Output() rowClicked = new EventEmitter<any>();
 
-  
-  @Output()  rowClicked = new EventEmitter<any>();
-    get columns(): string[] {
+  searchTerm = '';
+  page: number = 1;
+  selectedRow: number | null = null;
+
+  sortColumn: string = '';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  get columns(): string[] {
     return this.data.length > 0 ? Object.keys(this.data[0]) : [];
   }
-selectedRow: number | null = null;
-  clickrow(item:any , index:number){
-     if(this.selectedRow === index){
-      this.selectedRow = null
-     }else{
-     this.selectedRow = index;
-    this.rowClicked.emit(item);
 
-
-     }
+  buscar() {
+    this.buscarchange.emit(this.searchTerm);
   }
- 
 
+  anterior() {
+    this.page = this.page - 1;
+    this.Anterior.emit(this.page);
+  }
+
+  siguiente() {
+    this.page = this.page + 1;
+    this.Siguiente.emit(this.page);
+  }
+
+  toggleAll() {
+    this.All.emit();
+  }
+
+  clickrow(item: any, index: number) {
+    if (this.selectedRow === index) {
+      this.selectedRow = null;
+      this.rowClicked.emit(null);
+    } else {
+      this.selectedRow = index;
+      this.rowClicked.emit(item);
+    }
+  }
+
+  sortData(column: string) {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+    }
+
+    this.data.sort((a: any, b: any) => {
+      const valueA = a[column] ?? '';
+      const valueB = b[column] ?? '';
+
+      if (typeof valueA === 'number' && typeof valueB === 'number') {
+        return this.sortDirection === 'asc' ? valueA - valueB : valueB - valueA;
+      } else {
+        return this.sortDirection === 'asc'
+          ? valueA.toString().localeCompare(valueB.toString())
+          : valueB.toString().localeCompare(valueA.toString());
+      }
+    });
+  }
 }
