@@ -1,0 +1,9 @@
+.full-width {
+  width: 100%;
+}
+
+.error-message {
+  color: red;
+  margin-top: 8px;
+  font-size: 13px;
+}

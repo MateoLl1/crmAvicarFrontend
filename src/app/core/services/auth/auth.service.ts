@@ -47,6 +47,20 @@ export class AuthService {
       );
   }
 
+  verify2FA(user_id: number, code: string): Observable<UserAuthResponse> {
+    return this.http
+      .post<UserAuthResponse>(`${this.apiUrl}/auth/verify-2fa`, { user_id, code })
+      .pipe(
+        tap((res) => {
+          if (res.token) localStorage.setItem(this.tokenKey, res.token);
+          if (res.user) {
+            this.currentUserSubject.next(res.user);
+            localStorage.setItem(this.userKey, JSON.stringify(res.user));
+          }
+        })
+      );
+  }
+
   registerUser(user: UserRegisterPayload): Observable<UserRegisterResponse> {
     return this.http
       .post<UserRegisterResponse>(`${this.apiUrl}/auth/register-company`, user)

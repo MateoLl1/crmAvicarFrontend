@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>Verificación de correo</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Código de verificación</mat-label>
+      <input matInput formControlName="code" maxlength="6" />
+
+      <!-- Error cuando no se llena -->
+      <mat-error *ngIf="form.controls.code.hasError('required')">
+        El código es obligatorio.
+      </mat-error>
+
+      <!-- Error de longitud -->
+      <mat-error
+        *ngIf="
+          form.controls.code.hasError('minlength') ||
+          form.controls.code.hasError('maxlength')
+        "
+      >
+        El código debe tener 6 dígitos.
+      </mat-error>
+
+      <!-- Error personalizado cuando el backend dice que es inválido -->
+      <mat-error *ngIf="form.controls.code.hasError('invalid')">
+        El código ingresado no es válido.
+      </mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancelar</button>
+  <button mat-flat-button color="primary" (click)="submit()">Verificar</button>
+</mat-dialog-actions>
