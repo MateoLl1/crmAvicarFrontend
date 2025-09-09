@@ -24,8 +24,10 @@
       <mat-form-field appearance="outline">
         <mat-label>Rol</mat-label>
         <mat-select formControlName="idrol">
-          <mat-option [value]="1">Administrador</mat-option>
-          <mat-option [value]="2">Usuario</mat-option>
+          <mat-option [value]="null" disabled>Selecciona un rol</mat-option>
+          <mat-option *ngFor="let r of roles()" [value]="r.id">
+            {{ r.description }}
+          </mat-option>
         </mat-select>
       </mat-form-field>
 
@@ -35,9 +37,9 @@
           <mat-option [value]="null" disabled
             >Selecciona un departamento</mat-option
           >
-          <mat-option *ngFor="let d of departures()" [value]="d.id">{{
-            d.name
-          }}</mat-option>
+          <mat-option *ngFor="let d of departures()" [value]="d.id">
+            {{ d.name }}
+          </mat-option>
         </mat-select>
       </mat-form-field>
 
