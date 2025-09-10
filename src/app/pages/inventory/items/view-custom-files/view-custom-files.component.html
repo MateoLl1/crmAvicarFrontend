@@ -1,16 +1,66 @@
-<div class="modal fade" id="customfieldsmodal" tabindex="-1" aria-labelledby="customfieldsmodalLabel" aria-hidden="true">
+<div class="modal modal-lg fade" id="customfieldsmodal" tabindex="-1" aria-labelledby="customfieldsmodalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
 
-      <div class="modal-header">
-        <h5 class="modal-title" id="customfieldsmodalLabel">
-          Campos Adicionales
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-      </div>
+      <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+        
+        <div class="modal-header">
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
 
-<app-table [data]="list"></app-table>
-      
+        <div class="modal-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Campos Personalizados</h5>
+            <div>
+              <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="addCustomField()">
+                <mat-icon>add</mat-icon>
+                <span>New</span>
+              </button>
+            </div>
+          </div>
+
+          <div formArrayName="customFields" class="row g-3 align-items-end">
+            @for (field of customFields.controls; track field; let i = $index) {
+              <div [formGroupName]="i" class="col-12">
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-4">
+                    <input type="text" class="form-control" placeholder="Nombre del campo" formControlName="label" />
+                  </div>
+                  <div class="col-md-2">
+                    <select class="form-select" formControlName="type">
+                      <option value="text">Texto</option>
+                      <option value="number">Numérico</option>
+                      <option value="boolean">Booleano</option>
+                    </select>
+                  </div>
+                  <div class="col-md-1 text-center">
+                    <label>Requerido</label>
+                    <input type="checkbox" class="form-check-input" formControlName="required" />
+                  </div>
+                
+                  <div class="col-md-2 px-4 text-center">
+                    <button type="button" class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2" (click)="removeCustomField(i)">
+                      <mat-icon>delete_outline</mat-icon>
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- 🔹 Footer con botones -->
+        <div class="modal-footer">
+          <!-- Botón cerrar -->
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+
+          <!-- Botón enviar (dispara onSubmit) -->
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+
+      </form>
+
     </div>
   </div>
 </div>

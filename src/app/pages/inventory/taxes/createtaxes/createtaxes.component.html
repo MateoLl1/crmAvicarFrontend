@@ -1,1 +1,72 @@
-<p>createtaxes works!</p>
+<div class="modal modal-lg fade" id="taxesmodal" tabindex="-1" aria-labelledby="taxesmodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="taxesmodalLabel">
+          {{ group ? 'Editar Grupo' : 'Crear Grupo' }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <form [formGroup]="groupForm" (ngSubmit)="onSubmit()">
+        <div class="modal-body row g-3">
+
+          <div class="mb-3 col-8">
+            <label for="descripcion" class="form-label">Descripción</label>
+            <input type="text" class="form-control" id="descripcion" formControlName="description">
+          </div>
+             <div class="mb-3 col-4">
+            <label for="descripcion" class="form-label">Default</label>
+            <input type="text" class="form-control" id="descripcion" formControlName="default">
+          </div>
+             <div class="mb-3 col-4">
+            <label for="descripcion" class="form-label">Percent</label>
+            <input type="text" class="form-control" id="descripcion" formControlName="percent">
+          </div>
+             <div class="mb-3 col-4">
+            <label for="descripcion" class="form-label">Value</label>
+            <input type="text" class="form-control" id="descripcion" formControlName="value">
+          </div>
+             <div class="mb-3 col-4">
+            <label for="descripcion" class="form-label">Codigoelectronico</label>
+            <input type="text" class="form-control" id="descripcion" formControlName="codigoelectronico">
+          </div>
+
+          
+          
+
+           <div class="mb-3 col-4">
+            <label for="estado" class="form-label">date</label>
+            <input class="form-select" type="date" formControlName="date"  name="" id="">
+           
+          </div>
+          <div class="mb-3 col-4">
+            <label for="estado" class="form-label">Estado</label>
+            <select class="form-select" id="estado" formControlName="state">
+              <option value="1">Activo</option>
+              <option value="0">Inactivo</option>
+            </select>
+          </div>
+          <div class="mb-3 col-4">
+            <label for="grupo" class="form-label">type taxes</label>
+            <select class="form-select" id="grupo" formControlName="idtypetaxes">
+              <option value="" disabled>Seleccione tipo de tasa</option>
+                @for (item of grupos; track $index) {
+                <option value="{{item.id}}">{{item.description}}</option>
+              }
+            </select>
+          </div>
+
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="groupForm.invalid">
+            {{ group ? 'Actualizar' : 'Crear' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

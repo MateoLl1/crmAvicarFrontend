@@ -12,5 +12,9 @@ export class TaxService {
  return this.http.get(environments.apiBaseUrl + '/api/inventory/taxes', {
    params: { all, page, search },
  });}
+
+ create(data:any){
+  return this.http.post(environments.apiBaseUrl + '/api/inventory/taxes', data);
+ }
   
 }

@@ -24,6 +24,7 @@ import { GroupsComponent } from './pages/inventory/groups/groups.component';
 import { SubgroupsComponent } from './pages/inventory/subgroups/subgroups.component';
 import { ClasificationComponent } from './pages/inventory/clasification/clasification.component';
 import { TaxesComponent } from './pages/inventory/taxes/taxes.component';
+import { TypetaxesComponent } from './pages/inventory/typetaxes/typetaxes.component';
 
 export const routes: Routes = [
   {
@@ -45,6 +46,7 @@ export const routes: Routes = [
    {path:"inventory/subgroups",component:SubgroupsComponent},
    {path:"inventory/clasification",component:ClasificationComponent},
    {path:'inventory/taxes',component:TaxesComponent},
+   {path:'inventory/typetaxes',component:TypetaxesComponent},
 
 
 

@@ -21,6 +21,10 @@
               <label class="form-label fw-bold">Precio</label>
               <input type="number" class="form-control" formControlName="price" />
             </div>
+             <div class="col-md-3">
+              <label class="form-label fw-bold">Costo</label>
+              <input type="number" class="form-control" formControlName="costo" />
+            </div>
 
             <div class="col-md-3">
               <label class="form-label fw-bold">Cantidad</label>
@@ -39,6 +43,15 @@
                 <select name="subgroup" id="" formControlName="idsubgroup" class="form-select">
                   <option value="">Seleccione un subgrupo</option>
                   @for (item of subGroups; track $index) {
+                    <option [ngValue]="item.id">{{ item.description }}</option>
+                  }
+                </select>
+              </div>
+               <div class="col-md-6">
+                <label class="form-label fw-bold" for="subgroup">Categoria </label>
+                <select name="subgroup" id="" formControlName="idcategory" class="form-select">
+                  <option value="">Seleccione un Categoria</option>
+                  @for (item of itemCategory; track $index) {
                     <option [ngValue]="item.id">{{ item.description }}</option>
                   }
                 </select>
@@ -63,12 +76,7 @@
 
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h5 class="mb-0">Campos Personalizados</h5>
-            <div>
-              <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2 " (click)="addCustomField()">
-                <mat-icon>add</mat-icon>
-                <span>New</span>
-              </button>
-            </div>
+          
 
           </div>
 
@@ -80,7 +88,7 @@
                     <input type="text" class="form-control" placeholder="Nombre del campo" formControlName="label" />
                   </div>
                   <div class="col-md-2">
-                    <select class="form-select" formControlName="type">
+                    <select class="form-select"   formControlName="type">
                       <option value="text">Texto</option>
                       <option value="number">Numérico</option>
                       <option value="boolean">Booleano</option>
@@ -88,7 +96,7 @@
                   </div>
                   <div class="col-md-1 text-center">
                     <label for="">requerido</label>
-                    <input type="checkbox" class="form-check-input" formControlName="required" />
+                    <input type="checkbox"  class="form-check-input" formControlName="required" />
                   </div>
                   <div class="col-md-3">
                     @if (field.get('type')?.value === 'text') {
@@ -104,14 +112,7 @@
                       </select>
                     }
                   </div>
-                  <div class="col-md-1 text-center">
-                    <div>
-                      <button type="button" class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2" (click)="removeCustomField(i)">
-                        <mat-icon>delete_outline</mat-icon>
-                        <span>Delete</span>
-                      </button>
-                    </div>
-                  </div>
+                
                 </div>
               </div>
             }

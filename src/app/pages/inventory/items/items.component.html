@@ -1,8 +1,15 @@
-<app-createitem [itemData]="itemSelected"></app-createitem>
-@if(itemSelected){
 
-  <app-view-custom-files  [list]="itemSelected.customfields"  ></app-view-custom-files>
-}
+<div>
+
+  <input type="file"   style="display: none;" accept=".xlsx, .xls, .csv" #fileInput class="form-control" (change)="handleFileInput($event)" />
+</div>
+
+
+
+<app-createitem    [itemData]="itemSelected"></app-createitem>
+  <app-view-custom-files  ></app-view-custom-files>
+
+
 <div class="d-flex flex-row-reverse ">
   
 <div class="">
@@ -12,12 +19,23 @@
     <div class="flex-align-items-center gap-2 mt-2 ">
        <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="viewcustomfiles()">
     <mat-icon>visibility</mat-icon>
-    <span>Ver campos adicionales</span>
+    <span>Configurar campos adicionales</span>
   </button>
+  
+ 
+     
+</div>
+ <div class="flex-align-items-center gap-2 mt-2 mx-2 ">
+      
+       <button   type="button" class="btn btn-success flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="fileInput.click()" >
+    <mat-icon>description</mat-icon>
+    <span>importar exel</span>
+  </button>
+  
     </div>
 </div>
 
     <div class="p-5 ">
 
-      <app-table (buscarchange)="buscar($event)"  (Anterior)="anterior($event)" (All)="allbuton($event)" (Siguiente)="siguiente($event)"  [lastpage]="endpage" [data]="datatable" [pagination]="true"  (rowClicked)="rowselected($event)" ></app-table>
+      <app-table id="itemtable" (buscarchange)="buscar($event)"  (Anterior)="anterior($event)" (All)="allbuton($event)" (Siguiente)="siguiente($event)"  [lastpage]="endpage" [data]="datatable" [pagination]="true"  (rowClicked)="rowselected($event)" ></app-table>
     </div>

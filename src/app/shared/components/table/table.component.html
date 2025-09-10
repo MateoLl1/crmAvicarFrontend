@@ -1,44 +1,89 @@
 @if (data) {
-     
-  <div class="table-responsive">
-@if(pagination){
-  <div class="d-flex align-items-center gap-2 ml-4">
-  <p class="mb-0 me-2 fw-bold">Buscar</p>
 
-  <input (keydown.enter)="buscar()" [(ngModel)]="searchTerm" type="text" 
-         placeholder="Buscar..." 
-         class="form-control form-control-sm w-auto" />
-
-  <button class="btn btn-outline-primary btn-sm"  [disabled]="page>0 " (click)="anterior()">Anterior</button>
-  <span class="mx-2">{{page}}/{{lastpage}}</span>
-  <button class="btn btn-outline-primary btn-sm" [disabled]="lastpage<page +1" (click)="siguiente()">Siguiente</button>
-  <button class="btn btn-outline-secondary btn-sm" (click)="toggleAll()">All</button>
+@if(id !== ''){
+<div class="modal fade" id="configureModal" tabindex="-1" aria-labelledby="configureModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="configureModalLabel">Configuracion</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+            <div class="my-2 flex flex-column">
+      @for (col of columns; track $index) {
+        <label class="me-2">
+          <input type="checkbox" [checked]="isVisible(col)" (change)="toggleColumn(col)" />
+          {{ col | titlecase }}
+        </label>
+      }
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
 </div>
 }
 
 
 
-    <table class="table   text-center table-white rounded-3 shadow-sm">
-      <thead class="">
+
+  <div class="table-responsive">
+
+    <!-- Controles -->
+    @if(pagination){
+      <div class="d-flex align-items-center gap-2 ml-4">
+        <p class="mb-0 me-2 fw-bold">Buscar</p>
+        <input (keydown.enter)="buscar()" [(ngModel)]="searchTerm" type="text" 
+              placeholder="Buscar..." class="form-control form-control-sm w-auto" />
+        <button class="btn btn-outline-primary btn-sm" [disabled]="page>0" (click)="anterior()">Anterior</button>
+        <span class="mx-2">{{page}}/{{lastpage}}</span>
+        <button class="btn btn-outline-primary btn-sm" [disabled]="lastpage<page +1" (click)="siguiente()">Siguiente</button>
+        <button class="btn btn-outline-secondary btn-sm" (click)="toggleAll()">All</button>
+   @if(id !== ''){
+<button type="button" class=" btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#configureModal" >configure
+        </button>
+   }
+        
+      </div>
+    }
+
+    <!-- Checkboxes para mostrar/ocultar columnas -->
+
+
+    <!-- Tabla -->
+    <table class="table text-center table-white rounded-3 shadow-sm">
+      <thead>
         <tr>
           @for (item of columns; track $index) {
-            <th (click)="sortData(item)"  scope="col" style="cursor: pointer;" class="fw-bold ">
-              {{ item | titlecase }}
-
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-down-up" viewBox="0 0 16 16">
-  <path fill-rule="evenodd" d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L11 2.707V14.5a.5.5 0 0 0 .5.5m-7-14a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L4 13.293V1.5a.5.5 0 0 1 .5-.5"/>
-</svg>
-            </th>
+            @if (isVisible(item)) {
+              <th (click)="sortData(item)" scope="col" style="cursor: pointer;" class="fw-bold ">
+                {{ item | titlecase }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-arrow-down-up" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd"
+                    d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L11 
+                    2.707V14.5a.5.5 0 0 0 .5.5m-7-14a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 
+                    0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 
+                    0 0 1 .708-.708L4 13.293V1.5a.5.5 
+                    0 0 1 .5-.5"/>
+                </svg>
+              </th>
+            }
           }
         </tr>
       </thead>
       <tbody>
-        @for (row of data;   let i = $index ; track i) {
-          <tr   (click)="clickrow(row, $index)">
+        @for (row of data; let i = $index; track i) {
+          <tr (click)="clickrow(row, $index)">
             @for (col of columns; track $index) {
-              <td    style="cursor: pointer;" [ngClass]="{ 'bg-secondary text-white': selectedRow === i }">
-                {{ row[col] }}
-              </td>
+              @if (isVisible(col)) {
+                <td style="cursor: pointer;" [ngClass]="{ 'bg-secondary text-white': selectedRow === i }">
+                 
+                  {{ row[col]   }}
+                </td>
+              }
             }
           </tr>
         }
@@ -46,4 +91,3 @@
     </table>
   </div>
 }
-

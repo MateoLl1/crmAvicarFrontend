@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
@@ -9,9 +9,10 @@ import { MatTableModule } from '@angular/material/table';
   standalone: true,
   imports: [CommonModule, MatTableModule, MatPaginatorModule, FormsModule],
   templateUrl: './table.component.html',
-  styleUrl: './table.component.css'
+  styleUrl: './table.component.css',
 })
-export class TableComponent {
+export class TableComponent implements OnInit {
+  @Input() id = '';
   @Input() pagination: boolean = false;
   @Input() lastpage: number = 0;
   @Input() data: any[] = [];
@@ -29,8 +30,30 @@ export class TableComponent {
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
 
+  hiddenColumns: Set<string> = new Set();
+
+  ngOnInit() {
+    const saved = localStorage.getItem(`hiddenColumns_${this.id}`);
+    if (saved) {
+      this.hiddenColumns = new Set(JSON.parse(saved));
+    }
+  }
+
   get columns(): string[] {
     return this.data.length > 0 ? Object.keys(this.data[0]) : [];
+  }
+
+  isVisible(column: string): boolean {
+    return !this.hiddenColumns.has(column);
+  }
+
+  toggleColumn(column: string) {
+    if (this.hiddenColumns.has(column)) {
+      this.hiddenColumns.delete(column);
+    } else {
+      this.hiddenColumns.add(column);
+    }
+    localStorage.setItem(`hiddenColumns_${this.id}`, JSON.stringify([...this.hiddenColumns]));
   }
 
   buscar() {
