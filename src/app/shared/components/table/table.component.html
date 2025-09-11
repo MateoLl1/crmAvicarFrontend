@@ -31,7 +31,6 @@
 
   <div class="table-responsive">
 
-    <!-- Controles -->
     @if(pagination){
       <div class="d-flex align-items-center gap-2 ml-4">
         <p class="mb-0 me-2 fw-bold">Buscar</p>
@@ -46,7 +45,7 @@
     <div>
       <label class="fw-bold small d-block">{{ filter.label }}</label>
       <select [(ngModel)]="filter.value" class="form-select form-select-sm">
-        <option value="">-- Seleccione {{ filter.label }} --</option>
+        <option value="">- Seleccione {{ filter.label }} -</option>
         @for (opt of filter.options; track opt.id) {
           <option [value]="opt.id">{{ opt.description }}</option>
         }

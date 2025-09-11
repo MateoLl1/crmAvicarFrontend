@@ -13,6 +13,7 @@ import Swal from 'sweetalert2';
 import { ClasificationService } from '../../../services/clasification.service';
 import { GroupService } from '../../../services/group.service';
 import { SubGroupService } from '../../../services/sub-group.service';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-items',
@@ -60,16 +61,27 @@ export class ItemsComponent implements OnInit {
       }
     });
 
-    this.GetItems({ all: this.all });
     this.getFilters();
+    this.GetItems({ all: this.all ,filtro:{state:1} });
   }
 
   getFilters() {
+    
     this.filters = [];
+    this.filters.push({
+      field: 'state',
+      label: 'stado',
+      value: '1',
+      options: [
+        { id: 1, description: 'Activo',  },
+        { id: 2, description: 'Inactivo' },
+      ],
+    });
     this.clasificaS.getAll().subscribe((e: any) => {
+      console.log(e);
       this.filters.push({
-        field: 'category',
-        label: 'Categoría',
+        field: 'clasification',
+        label: 'clasificacion',
         value: '',
         options: e,
       });
@@ -168,12 +180,13 @@ export class ItemsComponent implements OnInit {
           });
 
           return {
-            category: item.category?.description ?? null,
+           
             clasification:
               item.subgroup?.group?.clasification?.description ?? null,
             group: item.subgroup?.group?.description ?? null,
             subgroup: item.subgroup?.description ?? null,
             id: item.id ?? null,
+             category: item.category?.description ?? null,
             name: item.name ?? null,
             price: item.price ?? null,
             amount: item.amount ?? null,
