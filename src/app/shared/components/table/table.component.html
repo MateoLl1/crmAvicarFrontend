@@ -32,46 +32,45 @@
   <div class="table-responsive">
 
     @if(pagination){
-      <div class="d-flex align-items-center gap-2 ml-4">
-        <p class="mb-0 me-2 fw-bold">Buscar</p>
-        <input (keydown.enter)="buscar()" [(ngModel)]="searchTerm" type="text" 
-              placeholder="Buscar..." class="form-control form-control-sm w-auto" />
-        <button class="btn btn-outline-primary btn-sm" [disabled]="page<=1" (click)="anterior()">Anterior</button>
-        <span class="mx-2">{{page}}/{{lastpage}}</span>
-        <button class="btn btn-outline-primary btn-sm" [disabled]="lastpage<page +1" (click)="siguiente()">Siguiente</button>
-        <button class="btn btn-outline-secondary btn-sm" (click)="toggleAll()">All</button>
-        <div class="d-flex flex-wrap gap-3 mb-3">
+ <div class="d-flex align-items-end gap-2 flex-nowrap overflow-auto py-2">
+  <p class="mb-0 me-2 fw-bold text-nowrap">Buscar</p>
+  <input (keydown.enter)="buscar()" [(ngModel)]="searchTerm" type="text" 
+        placeholder="Buscar..." class="form-control form-control-sm h-fit-content" />
+  
+  <div class="d-flex align-items-center gap-1 flex-shrink-0">
+    <button class="btn btn-outline-primary btn-sm text-nowrap" [disabled]="page<=1" (click)="anterior()">Anterior</button>
+    <span class="mx-2 text-nowrap">{{page}}/{{lastpage}}</span>
+    <button class="btn btn-outline-primary btn-sm text-nowrap" [disabled]="lastpage<page +1" (click)="siguiente()">Siguiente</button>
+    <button class="btn btn-outline-secondary btn-sm text-nowrap" (click)="toggleAll()">All</button>
+  </div>
+  
   @for (filter of filters; track $index) {
-    <div>
-      <label class="fw-bold small d-block">{{ filter.label }}</label>
+    <div class="flex-shrink-0 d-flex flex-column" style="min-width: 150px;">
+      <label class="fw-bold small text-nowrap">{{ filter.label }}</label>
       <select [(ngModel)]="filter.value" class="form-select form-select-sm">
-        <option value="">- Seleccione {{ filter.label }} -</option>
+        <option value="">- Seleccione -</option>
         @for (opt of filter.options; track opt.id) {
           <option [value]="opt.id">{{ opt.description }}</option>
         }
       </select>
     </div>
   }
+  
   @if(filters.length > 0){
- <div class="align-self-end">
-    <button class="btn btn-primary btn-sm" (click)="applyFilters()">Buscar</button>
-  </div>
+    <div class="flex-shrink-0">
+      <button class="btn btn-primary btn-sm text-nowrap" (click)="applyFilters()">Buscar</button>
+    </div>
   }
  
+  @if(id !== ''){
+    <div class="ms-auto flex-shrink-0">
+      <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#configureModal">Configure</button>
+    </div>
+  }
 </div>
 
-   @if(id !== ''){
-    <div class="ms-auto">
-
-      <button type="button" class=" btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#configureModal" >configure
-              </button>
-    </div>
-   }
-        
-      </div>
     }
 
-    <!-- Checkboxes para mostrar/ocultar columnas -->
 
 
     <!-- Tabla -->
