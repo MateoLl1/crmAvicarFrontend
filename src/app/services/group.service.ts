@@ -30,4 +30,9 @@ export class GroupService {
   create(data:any){
     return this.http.post(environments.apiBaseUrl+'/api/inventory/groups',data);
   }
+  delete(id:string){
+    return this.http.delete(
+      environments.apiBaseUrl + '/api/inventory/groups/' + id
+    );
+  }
 }

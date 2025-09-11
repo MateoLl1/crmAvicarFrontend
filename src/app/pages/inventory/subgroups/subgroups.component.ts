@@ -5,6 +5,7 @@ import { ActionToolBarComponent } from "../../../shared/components/action-tool-b
 import { SubGroupService } from '../../../services/sub-group.service';
 import { SubGroupModel } from '../../../models/sub_group.model';
 import * as bootstrap from 'bootstrap';
+import Swal from 'sweetalert2';
 @Component({
   selector: 'app-subgroups',
   standalone: true,
@@ -75,6 +76,20 @@ console.log()
         this.opensubModal()
       
   }
+  delete(){
+    if(this.selectedsub.id){
+      this.SubGrousS.delete(this.selectedsub.id).subscribe((e)=>{
+        Swal.fire({
+          icon: 'success',
+          title: 'Subgrupo eliminado',
+          text: 'El subgrupo ha sido eliminado correctamente',
+          showConfirmButton: false,
+          timer: 1500,
+      })})
+      this.ngOnInit()
+    }else{
+      window.alert("Seleccione un subgrupo")}
+  }
   editsub(){
     if(this.selectedsub.id != "" && this.selectedsub != null){
       this.opensubModal()
@@ -106,10 +121,27 @@ console.log()
    
   
   }
+    closemodal() {
+            const modalElement = document.getElementById('subgroupmodal');
+            if (modalElement) {
+              const modal = bootstrap.Modal.getInstance(modalElement);
+              if (modal) {
+                modal.hide();
+              }
+            }
+          }
 
   submitform(event:any){
     this.SubGrousS.create(event).subscribe((e)=>{
-console.log(e)
+
+       Swal.fire({
+                  icon: 'success',
+                  title: 'subgrupo guardado exitosamente',
+                  showConfirmButton: false,
+                  timer: 2000
+                })
+                this.ngOnInit()
+                 this.closemodal()
     })
   }
 }

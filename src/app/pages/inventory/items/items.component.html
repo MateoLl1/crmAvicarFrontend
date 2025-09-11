@@ -6,20 +6,20 @@
 
 
 
-<app-createitem    [itemData]="itemSelected"></app-createitem>
+<app-createitem   (formSubmit)="formS()"  [itemData]="itemSelected"></app-createitem>
   <app-view-custom-files  ></app-view-custom-files>
 
 
 <div class="d-flex flex-row-reverse ">
   
 <div class="">
-      <app-action-tool-bar (new)="new()" (edit)="edit() " (delete)="delete()"></app-action-tool-bar>
+      <app-action-tool-bar (new)="new()" (edit)="edit() " (print)="print()" (delete)="delete()"></app-action-tool-bar>
       
     </div>
     <div class="flex-align-items-center gap-2 mt-2 ">
        <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="viewcustomfiles()">
-    <mat-icon>visibility</mat-icon>
-    <span>Configurar campos adicionales</span>
+    <mat-icon>input</mat-icon>
+    <span>Configurar campos </span>
   </button>
   
  
@@ -31,11 +31,19 @@
     <mat-icon>description</mat-icon>
     <span>importar exel</span>
   </button>
+    
   
     </div>
+    <div class="flex-align-items-center gap-2 mt-2 mx-2 ">
+  <button type="button" class="btn btn-print flex-fill d-flex align-items-center justify-content-center gap-2" (click)="print()">
+    <mat-icon>description</mat-icon>
+    <span>Exportar exel</span>
+  </button>
+    </div>
+  
 </div>
 
     <div class="p-5 ">
 
-      <app-table id="itemtable" (buscarchange)="buscar($event)"  (Anterior)="anterior($event)" (All)="allbuton($event)" (Siguiente)="siguiente($event)"  [lastpage]="endpage" [data]="datatable" [pagination]="true"  (rowClicked)="rowselected($event)" ></app-table>
+      <app-table (filtersselected)="filtersselected($event)" [filters]="filters" id="itemtable" (buscarchange)="buscar($event)"  (Anterior)="anterior($event)" (All)="allbuton($event)" (Siguiente)="siguiente($event)"  [lastpage]="endpage" [data]="datatable" [pagination]="true"  (rowClicked)="rowselected($event)" ></app-table>
     </div>

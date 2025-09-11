@@ -22,7 +22,14 @@ export class TableComponent implements OnInit {
   @Output() Anterior = new EventEmitter<any>();
   @Output() All = new EventEmitter<any>();
   @Output() rowClicked = new EventEmitter<any>();
+  @Output() filtersselected = new EventEmitter<any>();
 
+  @Input() filters: {
+    field: string;
+    label: string;
+    value: string;
+    options: any[];
+  }[] = [];
   searchTerm = '';
   page: number = 1;
   selectedRow: number | null = null;
@@ -53,7 +60,10 @@ export class TableComponent implements OnInit {
     } else {
       this.hiddenColumns.add(column);
     }
-    localStorage.setItem(`hiddenColumns_${this.id}`, JSON.stringify([...this.hiddenColumns]));
+    localStorage.setItem(
+      `hiddenColumns_${this.id}`,
+      JSON.stringify([...this.hiddenColumns])
+    );
   }
 
   buscar() {
@@ -104,5 +114,16 @@ export class TableComponent implements OnInit {
           : valueB.toString().localeCompare(valueA.toString());
       }
     });
+  }
+
+  applyFilters() {
+    const filtersToSend: any = {};
+
+    this.filters.forEach((f: any) => {
+      if (f.value && f.value !== '') {
+        filtersToSend[f.field] = f.value;
+      }
+    });
+    this.filtersselected.emit(filtersToSend)
   }
 }

@@ -9,6 +9,10 @@ import { ViewCustomFilesComponent } from "./view-custom-files/view-custom-files.
 import { json } from 'stream/consumers';
 import { ExelService } from '../../../services/exel.service';
 import { TemplateitemsService } from '../../../services/templateitems.service';
+import Swal from 'sweetalert2';
+import { ClasificationService } from '../../../services/clasification.service';
+import { GroupService } from '../../../services/group.service';
+import { SubGroupService } from '../../../services/sub-group.service';
 
 @Component({
   selector: 'app-items',
@@ -24,10 +28,13 @@ import { TemplateitemsService } from '../../../services/templateitems.service';
   styleUrl: './items.component.css',
 })
 export class ItemsComponent implements OnInit {
- private itemS = inject(ItemsService);
+  private itemS = inject(ItemsService);
   private excelService = inject(ExelService);
-    private templateS = inject(TemplateitemsService);
-  
+  private templateS = inject(TemplateitemsService);
+  private clasificaS = inject(ClasificationService);
+  private groupS = inject(GroupService);
+  private subgroupS = inject(SubGroupService);
+  filters: any;
   archivoSeleccionado: File | undefined;
   listadoCreaciones: any[] = [];
   listadoRechazados: any[] = [];
@@ -38,118 +45,161 @@ export class ItemsComponent implements OnInit {
   page = 1;
   endpage = 1;
   scherch = '';
-  datap = [
-  
-]
+  datap = [];
 
   data: any = [];
   isProcessing = false;
   errorMessage = '';
   successMessage = '';
 
-
   ngOnInit(): void {
     this.templateS.getall().subscribe((e: any) => {
-      this.datap = JSON.parse(e[0].customfields);
-      console.log(this.datap);
-    })
-  
+      if(e[0]){
+
+        this.datap = JSON.parse(e[0].customfields);
+      }
+    });
+
     this.GetItems({ all: this.all });
+    this.getFilters();
+  }
+
+  getFilters() {
+    this.filters = [];
+    this.clasificaS.getAll().subscribe((e: any) => {
+      this.filters.push({
+        field: 'category',
+        label: 'Categoría',
+        value: '',
+        options: e,
+      });
+    });
+    this.groupS.getAll({ all: true }).subscribe((e: any) => {
+      this.filters.push({
+        field: 'group',
+        label: 'Grupo',
+        value: '',
+        options: e,
+      });
+    });
+    this.subgroupS.getAll({ all: true }).subscribe((e: any) => {
+      this.filters.push({
+        field: 'subgroup',
+        label: 'Sub grupo',
+        value: '',
+        options: e,
+      });
+    });
   }
 
   GetItems({
     all = false,
     page = 1,
     search = '',
+    filtro = null,
   }: {
     all?: boolean;
     page?: number;
     search?: string;
+    filtro?: any;
   }) {
-    this.itemS.getAll({ all, page, search }).subscribe((e: any) => {
-      if (!all) {
-        this.data = e.data;
-      } else {
-        this.data = e;
-      }
+    this.itemS
+      .getAll({ all, page, search, filtros: filtro })
+      .subscribe((e: any) => {
+        if (!all) {
+          this.data = e.data;
+        } else {
+          this.data = e;
+        }
 
-      // aqui estan los campos personalizados por si algun dia toca cambiar la logica 
-this.datatable = this.data.map((item: any) => {
-  const datapObj = (this.datap || []).reduce((acc: any, d: any) => {
-    acc[d.label] = null;
-    return acc;
-  }, {} as Record<string, any>);
+        // aqui estan los campos personalizados por si algun dia toca cambiar la logica
+        this.datatable = this.data.map((item: any) => {
+          const datapObj = (this.datap || []).reduce((acc: any, d: any) => {
+            acc[d.label] = null;
+            return acc;
+          }, {} as Record<string, any>);
 
-  const raw = item.customfields ?? item.files ?? item.customFields ?? [];
-  let customArray: any[] = [];
+          const raw =
+            item.customfields ?? item.files ?? item.customFields ?? [];
+          let customArray: any[] = [];
 
-  if (!raw) {
-    customArray = [];
-  } else if (Array.isArray(raw)) {
-    customArray = raw;
-  } else if (typeof raw === "string") {
-    try {
-      customArray = JSON.parse(raw);
-      if (!Array.isArray(customArray)) {
-        customArray = Object.keys(customArray).map(k => {
-          const v = (customArray as any)[k];
-          return (typeof v === "object" && ("label" in v || "value" in v))
-            ? { label: v.label ?? k, value: v.value ?? null }
-            : { label: k, value: v };
+          if (!raw) {
+            customArray = [];
+          } else if (Array.isArray(raw)) {
+            customArray = raw;
+          } else if (typeof raw === 'string') {
+            try {
+              customArray = JSON.parse(raw);
+              if (!Array.isArray(customArray)) {
+                customArray = Object.keys(customArray).map((k) => {
+                  const v = (customArray as any)[k];
+                  return typeof v === 'object' && ('label' in v || 'value' in v)
+                    ? { label: v.label ?? k, value: v.value ?? null }
+                    : { label: k, value: v };
+                });
+              }
+            } catch (e) {
+              console.warn('customfields JSON parse failed:', e);
+              customArray = [];
+            }
+          } else if (typeof raw === 'object') {
+            customArray = Object.keys(raw).map((k) => {
+              const v = (raw as any)[k];
+              if (v && typeof v === 'object') {
+                if ('label' in v && 'value' in v) return v;
+                if ('value' in v) return { label: k, value: v.value };
+                return { label: k, value: v };
+              }
+              return { label: k, value: v };
+            });
+          } else {
+            customArray = [];
+          }
+
+          customArray.forEach((cf: any) => {
+            if (!cf) return;
+            const label = cf.label ?? cf.name;
+            const value = cf.value ?? cf.description ?? '';
+
+            if (!label) return;
+            if (Object.prototype.hasOwnProperty.call(datapObj, label)) {
+              datapObj[label] = value;
+            }
+          });
+
+          return {
+            category: item.category?.description ?? null,
+            clasification:
+              item.subgroup?.group?.clasification?.description ?? null,
+            group: item.subgroup?.group?.description ?? null,
+            subgroup: item.subgroup?.description ?? null,
+            id: item.id ?? null,
+            name: item.name ?? null,
+            price: item.price ?? null,
+            amount: item.amount ?? null,
+            description: item.description ?? null,
+            state: item.state === 1 ? 'Activo' : 'Inactivo',
+            tipo: item.typeitem	 === 1 ? 'servicio' : 'producto',
+            tasa: item.taxes?.description ?? null,
+            costo: item.costo ?? null,
+            ...datapObj,
+          };
         });
-      }
-    } catch (e) {
-      console.warn("customfields JSON parse failed:", e);
-      customArray = [];
-    }
-  } else if (typeof raw === "object") {
-    customArray = Object.keys(raw).map(k => {
-      const v = (raw as any)[k];
-      if (v && typeof v === "object") {
-        if ("label" in v && "value" in v) return v;
-        if ("value" in v) return { label: k, value: v.value };
-        return { label: k, value: v };
-      }
-      return { label: k, value: v };
-    });
-  } else {
-    customArray = [];
+
+        this.page = e.current_page;
+        this.endpage = e.last_page;
+      });
   }
-
-  customArray.forEach((cf: any) => {
-    if (!cf) return;
-    const label = cf.label ?? cf.name;
-    const value = (cf.value ?? cf.description) ?? '';
-
-    if (!label) return;
-    if (Object.prototype.hasOwnProperty.call(datapObj, label)) {
-      datapObj[label] = value;
-    }
-  });
-
-  return {
-    category: item.category?.description ?? null,
-    clasification: item.subgroup?.group?.clasification?.description ?? null,
-    group: item.subgroup?.group?.description ?? null,
-    subgroup: item.subgroup?.description ?? null,
-    id: item.id ?? null,
-    name: item.name ?? null,
-    price: item.price ?? null,
-    amount: item.amount ?? null,
-    description: item.description ?? null,
-    state: item.state === 1 ? "Activo" : "Inactivo",
-    tasa: item.taxes?.description ?? null,
-    costo: item.costo ?? null,
-    ...datapObj
-  };
-});
-
-      this.page = e.current_page;
-      this.endpage = e.last_page;
-    });
+  formS() {
+    this.ngOnInit()
+    this.closemodal();
   }
   buscar(event: any) {
     this.GetItems({ search: event });
+  }
+  filtersselected(e: any) {
+    console.log(e);
+    this.GetItems({ all: this.all, filtro:e });
   }
   allbuton(event: any) {
     this.all = !this.all;
@@ -163,9 +213,8 @@ this.datatable = this.data.map((item: any) => {
   }
   viewcustomfiles() {
     const modalElement = document.getElementById('customfieldsmodal');
-    
-    if(modalElement){
 
+    if (modalElement) {
       const modal = new bootstrap.Modal(modalElement);
       modal.show();
     }
@@ -185,7 +234,7 @@ this.datatable = this.data.map((item: any) => {
       this.itemSelected = null;
     }
   }
- 
+
   edit() {
     if (this.itemSelected) {
       this.openmodal();
@@ -204,11 +253,36 @@ this.datatable = this.data.map((item: any) => {
       modal.show();
     }
   }
+  closemodal() {
+    const modalElement = document.getElementById('itemmodal');
+    if (modalElement) {
+      const modal = bootstrap.Modal.getInstance(modalElement);
+      if (modal) {
+        modal.hide();
+      }
+    }
+  }
 
   delete() {
     if (this.itemSelected) {
-      this.itemS.delete(this.itemSelected.id).subscribe((e: any) => {
-        this.GetItems({ all: this.all, page: this.page, search: this.scherch });
+      Swal.fire({
+        title: 'Desea eliminar este item?',
+        text: 'se eliminara y no lo podra recuperarlo',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'si procesar',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          this.itemS.delete(this.itemSelected.id).subscribe((e: any) => {
+            this.GetItems({
+              all: this.all,
+              page: this.page,
+              search: this.scherch,
+            });
+          });
+        }
       });
     } else {
       alert('Seleccione un item');
@@ -216,7 +290,23 @@ this.datatable = this.data.map((item: any) => {
   }
   handleFileInput(event: any): void {
     this.archivoSeleccionado = event.target.files[0];
-    this.procesarArchivo();
+    Swal.fire({
+      title: 'Desea procesar el archivo?',
+      text: 'se crearan los items con la informacion del archivo ',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'si procesar',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.procesarArchivo();
+      }
+    });
+  }
+
+  print() {
+    this.excelService.exportToExcel(this.datatable, 'items');
   }
 
   procesarArchivo(): void {
@@ -224,23 +314,65 @@ this.datatable = this.data.map((item: any) => {
       const reader: FileReader = new FileReader();
       reader.onload = (e: any) => {
         const data = e.target.result;
-        const datosprocesados = this.excelService.processExcel(data);
-        console.log(datosprocesados);
-        datosprocesados.map((item: any) => {
+        const datosprocesados = this.excelService.processExcel(data, [
+          'category',
+          'clasification',
+          'group',
+          'subgroup',
+          'name',
+          'price',
+          'amount',
+          'cost',
+          'description',
+          'servicio',
+          'iva'
+        ]);
+        const invalidRows = datosprocesados.invalidRows;
+        const validRows = datosprocesados.validRows;
+        this.itemS.importExel({ items: validRows }).subscribe({
+          next: (value) => {
+            this.GetItems({
+              all: this.all,
+              page: this.page,
+              search: this.scherch,
+            });
+            console.log(value);
+            if (invalidRows.length > 0) {
+              const htmlContent = invalidRows
+                .map((row: any) => {
+                  return (
+                    '<p>' +
+                    Object.entries(row)
+                      .map(([key, value]) => `${key}: ${value ?? ''}`)
+                      .join(' | ') +
+                    '</p>'
+                  );
+                })
+                .join('');
 
+              Swal.fire({
+                title: 'Estos items no seran procesados',
+                text: 'estos items no seran procesados',
 
-
-
-
-          
-        })
-        alert(datosprocesados?.datos[0].grupo);
+                html: htmlContent,
+                icon: 'warning',
+                width: '600px',
+                confirmButtonText: 'Cerrar',
+              });
+            } else {
+              Swal.fire({
+                title: 'Todos los registros son válidos',
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false,
+              });
+            }
+          },
+        });
       };
 
       reader.readAsBinaryString(this.archivoSeleccionado);
     } else {
     }
   }
-
-  
 }

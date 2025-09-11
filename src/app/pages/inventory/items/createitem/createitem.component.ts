@@ -1,12 +1,11 @@
-import { Component, Input, inject, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, inject, OnChanges, OnInit, SimpleChanges, EventEmitter, Output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatIcon } from "@angular/material/icon";
 import { SubGroupService } from '../../../../services/sub-group.service';
 import { ItemsService } from '../../../../services/items.service';
 import { TaxService } from '../../../../services/tax.service';
 import { ItemcategoryService } from '../../../../services/itemcategory.service';
 import { TemplateitemsService } from '../../../../services/templateitems.service';
-
+import Swal from 'sweetalert2';
 @Component({
   selector: 'app-createitem',
   standalone: true,
@@ -17,12 +16,13 @@ import { TemplateitemsService } from '../../../../services/templateitems.service
 export class CreateitemComponent implements OnInit, OnChanges {
 
   @Input() itemData: any | null = null; 
+  @Output() formSubmit = new EventEmitter<any>();
 
   productForm: FormGroup;
   subGroups: any[] = [];
   taxes: any[] = [];
   itemCategory: any;
-  templates: any[] = []; // Guardamos templates parseados
+  templates: any[] = []; 
 
   private subGS = inject(SubGroupService);
   private itemsS = inject(ItemsService);
@@ -38,34 +38,29 @@ export class CreateitemComponent implements OnInit, OnChanges {
       amount: [1, [Validators.required, Validators.min(1)]],
       description: [''],
       state: [1],
+      typeitem: [1, Validators.required],
       costo: [0, [Validators.min(0)]],
       idsubgroup: ['', Validators.required],
       customFields: this.fb.array([]),
       idtaxes: ['', Validators.required],
-      idcategory: ['']
+      idcategory: [''],
     });
   }
 
   ngOnInit(): void {
-    // Cargar subgrupos
     this.subGS.getAll({ all: true }).subscribe(res => this.subGroups = res);
 
-    // Cargar impuestos
     this.taxesS.getAll({ all: true }).subscribe((res:any) => this.taxes = res);
 
-    // Cargar categorías
     this.categoryS.getall().subscribe(res => this.itemCategory = res);
 
-    // Cargar templates solo una vez
     this.templateS.getall().subscribe((res: any) => {
       this.templates = [];
 
       res.forEach((t: { customfields: string; }) => {
         if (t.customfields) {
-          // Parsear el string JSON
           const fields = JSON.parse(t.customfields);
           fields.forEach((f: any) => {
-            // Solo tomamos label, type y required
             this.templates.push({
               label: f.label,
               type: f.type,
@@ -75,7 +70,6 @@ export class CreateitemComponent implements OnInit, OnChanges {
         }
       });
 
-      // Si estamos creando (no hay itemData o no tiene id), inicializamos customFields
       if (!this.itemData || !this.itemData.id) {
         this.initCustomFields();
       }
@@ -85,6 +79,7 @@ export class CreateitemComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['itemData'] && this.itemData) {
       this.setFormData(this.itemData);
+      console.log(this.itemData);
     }
   }
 
@@ -102,15 +97,11 @@ export class CreateitemComponent implements OnInit, OnChanges {
     this.customFields.push(field);
   }
 
-  removeCustomField(index: number) {
-    this.customFields.removeAt(index);
-  }
 
-  // Inicializa customFields desde templates (para creación)
   initCustomFields() {
     this.customFields.clear();
     this.templates.forEach(template => {
-      this.addCustomField({ ...template, value: '' }); // value vacío en creación
+      this.addCustomField({ ...template, value: '' });
     });
   }
 
@@ -131,12 +122,12 @@ export class CreateitemComponent implements OnInit, OnChanges {
 
     this.customFields.clear();
 
-    if (!this.templates || this.templates.length === 0) return;
+   
 
-    // Patch de los datos básicos del item
     this.productForm.patchValue({
       id: data.id || null,
       name: data.name || '',
+      
       price: data.price || 0,
       amount: data.amount || 1,
       description: data.description || '',
@@ -144,17 +135,17 @@ export class CreateitemComponent implements OnInit, OnChanges {
       costo: data.costo || 0,
       idsubgroup: data.subgroup?.id || '',
       idtaxes: data.taxes?.id || '',
-      idcategory: data.category?.id || ''
+      idcategory: data.category?.id || '',
+      typeitem: data.typeitem ,
     });
 
-    const itemFields = data.customfields || []; // aquí viene con value
+    const itemFields = data.customfields || []; 
 
-    // Mapear templates y agregar value solo si existe en el item
     this.templates.forEach(template => {
       const match = itemFields.find((cf: any) => cf.label === template.label);
       this.addCustomField({
         ...template,
-        value: match ? match.value : '' // si no existe, vacío
+        value: match ? match.value : '' 
       });
     });
   }
@@ -164,8 +155,27 @@ export class CreateitemComponent implements OnInit, OnChanges {
       const payload = this.productForm.value;
 
       this.itemsS.create(payload).subscribe({
-        next: () => alert("Item guardado correctamente"),
-        error: () => alert("Error al guardar el item")
+        next: () => {
+         Swal.fire({
+  position: 'center',
+  icon: 'success',
+  title: 'Guardado correctamente',
+  showConfirmButton: false,
+  timer: 1500,
+}).then(() => {
+  this.formSubmit.emit();
+});
+
+        },
+        error: () => {
+          Swal.fire({
+            position: 'center',
+            icon: 'error',
+            title: 'Error al guardar',
+            showConfirmButton: false,
+            timer: 1500,
+          });
+        }
       });
     }
   }

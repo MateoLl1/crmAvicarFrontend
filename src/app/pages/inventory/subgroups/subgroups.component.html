@@ -1,7 +1,7 @@
 <app-createsubgroup  (formSubmit)="submitform($event)" [subgroup]="selectedsub"  ></app-createsubgroup>
 
 <div class="d-flex flex-row-reverse ">
-      <app-action-tool-bar (new)="newsub()" (edit)="editsub()"></app-action-tool-bar>
+      <app-action-tool-bar (delete)="delete()" (new)="newsub()" (edit)="editsub()"></app-action-tool-bar>
     
 </div>
 

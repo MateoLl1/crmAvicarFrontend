@@ -28,4 +28,9 @@ export class SubGroupService {
   create(data:SubGroupModel){
     return this.http.post(environments.apiBaseUrl+'/api/inventory/subgroups',data);
   }
+  delete(id:string){
+    return this.http.delete(
+      environments.apiBaseUrl + '/api/inventory/subgroups/' + id
+    );
+  }
 }

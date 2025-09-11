@@ -4,7 +4,7 @@
 
       <div class="modal-header">
         <h5 class="modal-title" id="clasificationmodalLabel">
-          {{ group ? 'Editar Grupo' : 'Crear Grupo' }}
+          {{ group.id ? 'Editar Grupo' : 'Crear Grupo' }}
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
@@ -32,7 +32,7 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
           <button type="submit" class="btn btn-primary" [disabled]="groupForm.invalid">
-            {{ group ? 'Actualizar' : 'Crear' }}
+            {{ group.id ? 'Actualizar' : 'Crear' }}
           </button>
         </div>
       </form>

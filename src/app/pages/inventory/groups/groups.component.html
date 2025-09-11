@@ -2,10 +2,10 @@
 
 <div class="d-flex flex-row-reverse ">
     
-      <app-action-tool-bar (new)="newgroup()" (edit)="editgroup()"></app-action-tool-bar>
+      <app-action-tool-bar  (delete)="delete()" (new)="newgroup()" (edit)="editgroup()"></app-action-tool-bar>
     
 </div>
-<app-table (rowClicked)="rowclickedgroup($event)" [pagination]="true"   (Siguiente)="siguente($event)" (Anterior)="anterior($event)" (All)="toggleAll()" (buscarchange)="buscar($event)" [data]="groupdata" [lastpage]="lastpage" ></app-table>
+<app-table id="grupo" (rowClicked)="rowclickedgroup($event)" [pagination]="true"   (Siguiente)="siguente($event)" (Anterior)="anterior($event)" (All)="toggleAll()" (buscarchange)="buscar($event)" [data]="groupdata" [lastpage]="lastpage" ></app-table>
 
 
 

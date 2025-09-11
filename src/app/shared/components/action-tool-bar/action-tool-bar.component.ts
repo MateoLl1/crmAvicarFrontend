@@ -17,7 +17,9 @@ export class ActionToolBarComponent {
 
   onNew() { this.new.emit(); }
   onEdit() { this.edit.emit(); }
-  onPrint() { this.print.emit(); }
+  onPrint() { this.print.emit(
+    
+  ); }
   onDelete() { this.delete.emit(); }
 
 }

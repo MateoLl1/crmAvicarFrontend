@@ -37,13 +37,36 @@
         <p class="mb-0 me-2 fw-bold">Buscar</p>
         <input (keydown.enter)="buscar()" [(ngModel)]="searchTerm" type="text" 
               placeholder="Buscar..." class="form-control form-control-sm w-auto" />
-        <button class="btn btn-outline-primary btn-sm" [disabled]="page>0" (click)="anterior()">Anterior</button>
+        <button class="btn btn-outline-primary btn-sm" [disabled]="page<=1" (click)="anterior()">Anterior</button>
         <span class="mx-2">{{page}}/{{lastpage}}</span>
         <button class="btn btn-outline-primary btn-sm" [disabled]="lastpage<page +1" (click)="siguiente()">Siguiente</button>
         <button class="btn btn-outline-secondary btn-sm" (click)="toggleAll()">All</button>
+        <div class="d-flex flex-wrap gap-3 mb-3">
+  @for (filter of filters; track $index) {
+    <div>
+      <label class="fw-bold small d-block">{{ filter.label }}</label>
+      <select [(ngModel)]="filter.value" class="form-select form-select-sm">
+        <option value="">-- Seleccione {{ filter.label }} --</option>
+        @for (opt of filter.options; track opt.id) {
+          <option [value]="opt.id">{{ opt.description }}</option>
+        }
+      </select>
+    </div>
+  }
+  @if(filters.length > 0){
+ <div class="align-self-end">
+    <button class="btn btn-primary btn-sm" (click)="applyFilters()">Buscar</button>
+  </div>
+  }
+ 
+</div>
+
    @if(id !== ''){
-<button type="button" class=" btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#configureModal" >configure
-        </button>
+    <div class="ms-auto">
+
+      <button type="button" class=" btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#configureModal" >configure
+              </button>
+    </div>
    }
         
       </div>

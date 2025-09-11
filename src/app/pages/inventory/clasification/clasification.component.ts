@@ -4,6 +4,7 @@ import { ActionToolBarComponent } from "../../../shared/components/action-tool-b
 import { ClasificationService } from '../../../services/clasification.service';
 import { CreateclasificationComponent } from "./createclasification/createclasification.component";
 import * as bootstrap from 'bootstrap';
+import Swal from 'sweetalert2';
 @Component({
   selector: 'app-clasification',
   standalone: true,
@@ -26,14 +27,36 @@ export class ClasificationComponent  implements OnInit{
     this.selected = event
   }
   formsubmit(event:any){
-    console.log(event)
+
+
+
   this.clasificaS.create(event).subscribe((e)=>{
-     console.log(e)
+    Swal.fire({
+      icon: 'success',
+      title: 'Clasificación guardado exitosamente',
+      showConfirmButton: false,
+      timer: 2000
+    })
+    this.ngOnInit()
+     this.closemodal()
   })}
     edit(){
 if(this.selected.id){
   this.openmodal()
 }
+    }
+    delete(){
+      if(this.selected.id){
+      this.clasificaS.delete(this.selected.id).subscribe((e)=>{
+        Swal.fire({
+           icon: 'success',
+              title: 'Clasificación eliminado exitosamente',
+              showConfirmButton: false,
+              timer: 2000
+        })
+      })}else{
+        console.log('select a clasification');
+      }
     }
   new(){
   this.selected = {description: "", id: "", state: "" }
@@ -46,6 +69,16 @@ const modalElement = document.getElementById('clasificationmodal');
       const modal = new bootstrap.Modal(modalElement);
       modal.show();
     }
+    }
+
+      closemodal() {
+      const modalElement = document.getElementById('clasificationmodal');
+      if (modalElement) {
+        const modal = bootstrap.Modal.getInstance(modalElement);
+        if (modal) {
+          modal.hide();
+        }
+      }
     }
     
   

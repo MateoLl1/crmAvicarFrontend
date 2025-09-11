@@ -9,6 +9,7 @@ import * as bootstrap from 'bootstrap';
 import { CreategroupComponent } from './creategroup/creategroup.component';
 import { GroupModel } from '../../../models/group.model';
 import { FormsModule } from "@angular/forms";
+import Swal from 'sweetalert2';
 @Component({
   selector: 'app-groups',
   standalone: true,
@@ -82,9 +83,17 @@ console.log()
 
 
   submitformgroup(event:any){
-    console.log(event)
+
+    
     this.GruposS.create(event).subscribe((e)=>{
-console.log(e)
+       Swal.fire({
+            icon: 'success',
+            title: 'grupo guardado exitosamente',
+            showConfirmButton: false,
+            timer: 2000
+          })
+          this.ngOnInit()
+           this.closemodal()
     })}
 
 
@@ -92,6 +101,21 @@ console.log(e)
   newgroup(){
     this.selectedGroup = {description: "", id: "", state: "" , clasificacion: ""}
     this.opengroupModal()
+  }
+  delete(){
+    if(!this.selectedGroup.id){
+      alert('Seleccione un grupo');
+      
+    }else{
+this.GruposS.delete(this.selectedGroup.id).subscribe((e)=>{
+      Swal.fire({
+            icon: 'success',
+            title: 'grupo eliminado exitosamente',
+            showConfirmButton: false,
+            timer: 2000 
+    })})
+    }
+    
   }
   editgroup(){
     if(this.selectedGroup.id != "" && this.selectedGroup != null){
@@ -127,6 +151,16 @@ console.log(e)
       const modal = new bootstrap.Modal(modalElement);
       modal.show();
     }}
+
+      closemodal() {
+          const modalElement = document.getElementById('groupmodal');
+          if (modalElement) {
+            const modal = bootstrap.Modal.getInstance(modalElement);
+            if (modal) {
+              modal.hide();
+            }
+          }
+        }
    
 }
 

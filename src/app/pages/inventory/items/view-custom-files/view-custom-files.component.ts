@@ -1,8 +1,10 @@
 import { Component, inject, Input, OnInit } from '@angular/core';
-import { TableComponent } from "../../../../shared/components/table/table.component";
 import { MatIcon } from "@angular/material/icon";
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TemplateitemsService } from '../../../../services/templateitems.service';
+import Swal from 'sweetalert2';
+import * as bootstrap from 'bootstrap';
+
 
 @Component({
   selector: 'app-view-custom-files',
@@ -15,24 +17,21 @@ export class ViewCustomFilesComponent implements OnInit {
 
  ngOnInit(): void {
   this.templateiS.getall().subscribe((res:any) => {
-    const data = res[0]; // suponiendo que solo quieres el primero
+    const data = res[0]; 
 
-    // Cargar id y description
     this.productForm.patchValue({
-      id: data.id,
-      description: data.description
+      id: data.id ,
+      description: data.description,
     });
 
-    // Resetear el FormArray para evitar duplicados
     this.customFields.clear();
+if (data?.customfields){
+  const fields = JSON.parse(data.customfields);
+  fields.forEach((f: any) => this.addCustomField(f));
+} 
+  
 
-    // customfields viene como string → parseamos
-    const fields = JSON.parse(data.customfields);
 
-    // agregamos uno por uno al FormArray
-    fields.forEach((f: any) => this.addCustomField(f));
-
-    console.log('Formulario cargado:', this.productForm.value);
   });
 }
 
@@ -65,11 +64,24 @@ export class ViewCustomFilesComponent implements OnInit {
   if (this.productForm.valid) {
  this.templateiS.create(this.productForm.value).subscribe({
   next(value) {
-    alert('Datos creados correctamente');
+    Swal.fire({
+      icon: 'success',
+      title: 'Datos creados correctamente',
+       text: 'Datos creados ',
+      showConfirmButton: false,
+      timer: 1500,
+
+    } ).then(() => {
+      window.location.reload();
+    })
   },
   error(err) {
-    alert('Error al crear los datos');
+    Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text: 'Error al crear los datos',
+    });
   },
  });
-    console.log(' Datos a enviar:', this.productForm.value);}}
+  }}
 }

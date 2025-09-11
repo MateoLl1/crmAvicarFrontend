@@ -4,6 +4,7 @@ import { TableComponent } from "../../../shared/components/table/table.component
 import { ActionToolBarComponent } from "../../../shared/components/action-tool-bar/action-tool-bar.component";
 import { CreatetaxesComponent } from "./createtaxes/createtaxes.component";
 import * as bootstrap from 'bootstrap';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-taxes',
@@ -57,14 +58,18 @@ let modale =  document.getElementById('taxesmodal')
     
   }
   formssubmit(event:any){
-    console.log(event)
     this.taxesS.create(event).subscribe((e:any)=>{
-      console.log(e)
+      Swal.fire({
+        position: 'center',
+        icon: 'success',
+        title: 'Guardado correctamente',
+        showConfirmButton: false,
+        timer: 1500,})
     })
   
 
 let modale = document.getElementById('taxesmodal');
   const modal = bootstrap.Modal.getInstance(modale!); 
-  //modal?.hide();
+  modal?.hide();
   }
 }

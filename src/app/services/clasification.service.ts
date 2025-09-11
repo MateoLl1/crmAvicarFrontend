@@ -14,4 +14,8 @@ export class ClasificationService {
   create(data:any){
     return this.http.post(environments.apiBaseUrl+'/api/inventory/clasifications',data);
   }
+  delete(id:string){
+    return this.http.delete<any[]>(environments.apiBaseUrl+'/api/inventory/clasifications/'+id);
+
+  }
 }
