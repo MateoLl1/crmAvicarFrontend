@@ -88,7 +88,7 @@ export class RecoveryPasswordPageComponent {
       .resetPassword(this.email(), this.code(), password!, password_confirmation!)
       .subscribe({
         next: () => {
-          this.step.set(4); // ✅ Proceso finalizado
+          this.step.set(4);
         },
         error: (err) => console.error('Error reseteando contraseña', err),
       });

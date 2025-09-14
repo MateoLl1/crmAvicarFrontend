@@ -45,18 +45,92 @@
     "LOGIN_LINK": "Sign in here"
   },
   "SIDEMENU": {
-    "HOME": "Home",
-    "PROCESSES": "Processes & Procedures",
-    "CRM": "CRM",
-    "SALES_FUNNEL": "Sales Funnel",
-    "AUTOMATION": "Automation",
-    "TASKS": "Tasks",
-    "LIBRARY": "Library",
-    "DOCUMENTATION": "Documentation",
-    "REPORTS": "Reports",
-    "SETTINGS": "Settings",
-    "PROFILE": "Profile",
-    "LOGOUT": "Logout"
+    "HOME": {
+      "LABEL": "Home",
+      "USER_SESSION": "User sign-in",
+      "CREATE_COMPANY": "Create company",
+      "TWO_FACTOR_SECURITY": "Two-step security",
+      "PERMISSIONS": "Permissions",
+      "TABLES": "Tables",
+      "EMPLOYEES": "Employees",
+      "SCHEDULES": "Schedules",
+      "SECURITY_AUDIT": "Security & audit",
+      "LANGUAGE": "Language",
+      "INCIDENT_MANAGER": "Incident manager",
+      "NOTIFICATIONS_LOG": "Notifications log",
+      "FILE_DELETION": "File deletion",
+      "BACKUP": "Backup",
+      "BILLING": "Billing"
+    },
+    "SALES_FUNNEL": {
+      "LABEL": "Sales funnel",
+      "LEADS": "Leads",
+      "SALES_CHAT": "Sales chat",
+      "LEADS_REGISTRATION": "Lead registration",
+      "FUNNELS_REGISTRATION": "Funnels registration"
+    },
+    "CUSTOMER_MANAGEMENT": {
+      "LABEL": "Customer management",
+      "CLIENTS": "Customers",
+      "CLIENTS_REGISTRATION": "Customer registration"
+    },
+    "COMMERCIAL_SALES": {
+      "LABEL": "Commercial / Sales",
+      "PRODUCTS_SERVICES_REGISTRATION": "Products & services registration",
+      "QUOTER_PROFORMA": "Quotation / Proforma",
+      "INVOICE_PAYMENT": "Invoice payment",
+      "CREDIT_NOTE": "Credit note",
+      "COMMISSIONS_LEVEL": "Commission levels",
+      "INTERNAL_CHAT": "Internal chat",
+      "GROUPS_CREATION": "Group creation"
+    },
+    "PROCESSES": {
+      "LABEL": "Processes",
+      "PROCESS_CREATION": "Process creation",
+      "PROCEDURE_CREATION": "Procedure creation",
+      "INPUTS": "Inputs",
+      "OUTPUTS": "Outputs",
+      "PROCESS_REGISTRATION": "Process registry",
+      "PROCESS_MAPPING": "Process mapping"
+    },
+    "TASKS": {
+      "LABEL": "Tasks",
+      "TASK": "Task",
+      "SALES_CALENDAR": "Sales calendar",
+      "CUSTOMER_SERVICE_CALENDAR": "Customer service calendar",
+      "TASKS_CALENDAR": "Tasks calendar",
+      "FOLLOW_UP_AGENDA": "Follow-up agenda",
+      "CALENDARS_REGISTRATION": "Calendars registry",
+      "TASKS_REGISTRATION": "Tasks registry"
+    },
+    "REPORTS_DASHBOARD": {
+      "LABEL": "Reports & dashboard",
+      "FUNNEL": "Funnel",
+      "PROCESSES": "Processes",
+      "TASKS": "Tasks",
+      "SALES": "Sales",
+      "KPI": "KPI"
+    },
+    "AUTOMATION": {
+      "LABEL": "Automation",
+      "AUTOMATION_PANEL": "Automation",
+      "INTEGRATIONS": "Integrations",
+      "GENERAL_TEMPLATES": "General templates",
+      "MESSAGE_TEMPLATES": "Message templates",
+      "AI_AGENT": "AI agent",
+      "AI": "AI",
+      "INTEGRATED_CONFIGURATION": "Integrated configuration",
+      "WHATSAPP_API": "WhatsApp API"
+    },
+    "DOCUMENTS": {
+      "LABEL": "Documents",
+      "DOCUMENTS_CREATION": "Document creation"
+    },
+    "LIBRARY": {
+      "LABEL": "Library",
+      "DOCUMENTS_REGISTRATION": "Document registry"
+    },
+    "LOGOUT": "Log out"
   },
   "SHARED": {
     "APP_THEME": {

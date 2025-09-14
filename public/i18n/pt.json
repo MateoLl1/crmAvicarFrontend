@@ -45,18 +45,92 @@
     "LOGIN_LINK": "Faça login aqui"
   },
   "SIDEMENU": {
-    "HOME": "Início",
-    "PROCESSES": "Processos e Procedimentos",
-    "CRM": "CRM",
-    "SALES_FUNNEL": "Funil de Vendas",
-    "AUTOMATION": "Automatização",
-    "TASKS": "Tarefas",
-    "LIBRARY": "Biblioteca",
-    "DOCUMENTATION": "Documentação",
-    "REPORTS": "Relatórios",
-    "SETTINGS": "Configurações",
-    "PROFILE": "Perfil",
-    "LOGOUT": "Sair"
+    "HOME": {
+      "LABEL": "Início",
+      "USER_SESSION": "Início de sessão do usuário",
+      "CREATE_COMPANY": "Criar empresa",
+      "TWO_FACTOR_SECURITY": "Segurança em 2 passos",
+      "PERMISSIONS": "Permissões",
+      "TABLES": "Tabelas",
+      "EMPLOYEES": "Funcionários",
+      "SCHEDULES": "Horários",
+      "SECURITY_AUDIT": "Segurança e auditoria",
+      "LANGUAGE": "Idioma",
+      "INCIDENT_MANAGER": "Gerenciador de incidentes",
+      "NOTIFICATIONS_LOG": "Registro de notificações",
+      "FILE_DELETION": "Exclusão de arquivos",
+      "BACKUP": "Backup",
+      "BILLING": "Faturamento"
+    },
+    "SALES_FUNNEL": {
+      "LABEL": "Funil de vendas",
+      "LEADS": "Leads",
+      "SALES_CHAT": "Chat de vendas",
+      "LEADS_REGISTRATION": "Registro de leads",
+      "FUNNELS_REGISTRATION": "Registro de funis"
+    },
+    "CUSTOMER_MANAGEMENT": {
+      "LABEL": "Gestão de clientes",
+      "CLIENTS": "Clientes",
+      "CLIENTS_REGISTRATION": "Registro de clientes"
+    },
+    "COMMERCIAL_SALES": {
+      "LABEL": "Comercial / Vendas",
+      "PRODUCTS_SERVICES_REGISTRATION": "Cadastro de produtos e serviços",
+      "QUOTER_PROFORMA": "Orçamento / Proforma",
+      "INVOICE_PAYMENT": "Cobrança de fatura",
+      "CREDIT_NOTE": "Nota de crédito",
+      "COMMISSIONS_LEVEL": "Nível de comissões",
+      "INTERNAL_CHAT": "Chat interno",
+      "GROUPS_CREATION": "Criação de grupos"
+    },
+    "PROCESSES": {
+      "LABEL": "Processos",
+      "PROCESS_CREATION": "Criação de processos",
+      "PROCEDURE_CREATION": "Criação de procedimentos",
+      "INPUTS": "Entradas",
+      "OUTPUTS": "Saídas",
+      "PROCESS_REGISTRATION": "Registro de processos",
+      "PROCESS_MAPPING": "Mapeamento de processos"
+    },
+    "TASKS": {
+      "LABEL": "Tarefas",
+      "TASK": "Tarefa",
+      "SALES_CALENDAR": "Calendário de vendas",
+      "CUSTOMER_SERVICE_CALENDAR": "Calendário de atendimento ao cliente",
+      "TASKS_CALENDAR": "Calendário de tarefas",
+      "FOLLOW_UP_AGENDA": "Agenda de acompanhamento",
+      "CALENDARS_REGISTRATION": "Registro de calendários",
+      "TASKS_REGISTRATION": "Registro de tarefas"
+    },
+    "REPORTS_DASHBOARD": {
+      "LABEL": "Relatórios e painel",
+      "FUNNEL": "Funil",
+      "PROCESSES": "Processos",
+      "TASKS": "Tarefas",
+      "SALES": "Vendas",
+      "KPI": "KPI"
+    },
+    "AUTOMATION": {
+      "LABEL": "Automação",
+      "AUTOMATION_PANEL": "Automação",
+      "INTEGRATIONS": "Integrações",
+      "GENERAL_TEMPLATES": "Modelos gerais",
+      "MESSAGE_TEMPLATES": "Modelos de mensagens",
+      "AI_AGENT": "Agente IA",
+      "AI": "IA",
+      "INTEGRATED_CONFIGURATION": "Configuração integrada",
+      "WHATSAPP_API": "WhatsApp API"
+    },
+    "DOCUMENTS": {
+      "LABEL": "Documentos",
+      "DOCUMENTS_CREATION": "Criação de documentos"
+    },
+    "LIBRARY": {
+      "LABEL": "Biblioteca",
+      "DOCUMENTS_REGISTRATION": "Registro de documentos"
+    },
+    "LOGOUT": "Encerrar sessão"
   },
   "SHARED": {
     "APP_THEME": {
