@@ -1,0 +1,100 @@
+<button type="button" class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#scheduleDetailModal">
+  + Assign schedule
+</button>
+
+<!-- Modal para crear schedules -->
+<div #scheduleDetailModal class="modal fade" id="scheduleDetailModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+     aria-labelledby="staticBackdropLabel" aria-hidden="true">
+
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form [formGroup]="scheduleForm()" (ngSubmit)="onSubmit()">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="staticBackdropLabel">Assign Schedule</h1>
+          <button (click)="onCloseModal()" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Hour input + classification -->
+          <div class="d-flex gap-3 mb-3">
+            <div class="d-flex flex-column input-group">
+              <div class="input-group">
+                <span class="input-group-text">Hour</span>
+                <input
+                  type="time"
+                  formControlName="time"
+                  class="form-control"
+                  step="300">
+              </div>
+              <small *ngIf="isInvalid('time')" class="text-danger">
+                Hour is required
+              </small>
+            </div>
+            <div class="d-flex flex-column input-group">
+              <div>
+                <select formControlName="schedule_classification_id" class="form-select">
+                  <option [ngValue]="null" disabled>Select option</option>
+                  <option *ngFor="let classification of scheduleClassifications" [ngValue]="classification.id">
+                    {{ classification.description }}
+                  </option>
+                </select>
+              </div>
+              <small *ngIf="isInvalid('schedule_classification_id')" class="text-danger">
+                Classification is required
+              </small>
+            </div>
+          </div>
+
+          <!-- Days -->
+          <div *ngIf="!scheduleForm().get('id')?.value">
+            <p class="fw-bold mb-2">Select the days</p>
+            <div class="days-container">
+              <button
+                *ngFor="let day of weekday"
+                type="button"
+                (click)="toggleDay(day.id)"
+                [class.selected]="isSelected(day.id)"
+                class="day-btn">
+                {{ day.name }}
+              </button>
+              <small *ngIf="isInvalid('day')" class="text-danger">
+                At least one day is required
+              </small>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button (click)="onCloseModal()" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="trello-board d-flex gap-3">
+  <div *ngFor="let day of weekday"  class="trello-column">
+    <div class="trello-column-header">
+      {{ day.name }}
+    </div>
+    <div class="trello-column-body">
+      <ng-container *ngIf="schedulesByDay[day.id]?.length; else noSchedule">
+        <div *ngFor="let detail of schedulesByDay[day.id]" class="d-flex trello-card justify-content-between">
+          <div class="text-area">
+            <p class="mb-1"><strong>{{ detail.time }}</strong></p>
+            <small>{{ detail.schedule_classification.description ?? 'No date' }}</small>
+          </div>
+          <div class="d-flex flex-column icon-container">
+            <mat-icon class="icon-btn" (click)="deleteDeparture(detail.id)">delete_outline</mat-icon>
+            <mat-icon class="icon-btn" (click)="getScheduleDetail(detail.id)">open_in_new</mat-icon>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #noSchedule>
+        <p class="text-muted text-center">No schedules</p>
+      </ng-template>
+    </div>
+  </div>
+</div>

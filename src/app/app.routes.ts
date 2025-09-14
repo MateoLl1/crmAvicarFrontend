@@ -18,6 +18,8 @@ import {TicketsComponent} from './pages/process/tickets/tickets.component';
 import {RiskComponent} from './pages/operation/risk/risk.component';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import {ScheduleListComponent} from './pages/process/schedules/schedule-list/schedule-list.component';
+import {ScheduleDetailComponent} from './pages/process/schedules/schedule-detail/schedule-detail.component';
 
 export const routes: Routes = [
   {
@@ -41,7 +43,6 @@ export const routes: Routes = [
   { path: 'administration/process-managers', component: ProcessManagersComponent },
   { path: 'administration/type-processes', component: TypeProcessesComponent },
   { path: 'administration/jobs', component: JobsComponent },
-
   { path: 'operation/amounts', component: AmountsComponent },
   { path: 'operation/frequencies', component: FrequenciesComponent },
   { path: 'operation/id-types', component: IdTypesComponent },
@@ -54,6 +55,9 @@ export const routes: Routes = [
 
   { path: 'process/departures', component: DeparturesComponent },
   { path: 'process/tickets', component: TicketsComponent },
+
+  { path: 'process/schedules', component: ScheduleListComponent },
+  { path: 'process/schedules/:id', component: ScheduleDetailComponent },
 
 
   { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
