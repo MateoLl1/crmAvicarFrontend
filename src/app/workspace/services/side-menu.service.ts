@@ -19,7 +19,7 @@ export class SideMenuService {
         label: 'SIDEMENU.HOME.LABEL',
         icon: 'home',
         children: [
-          { label: 'SIDEMENU.HOME.USER_SESSION', icon: 'login', route: '/home/inicio/inicio-sesion-usuario' },
+          { label: 'SIDEMENU.HOME.USER_SESSION', icon: 'login', route: '/home/profile' },
           { label: 'SIDEMENU.HOME.CREATE_COMPANY', icon: 'business', route: '/home/inicio/crear-empresa' },
           { label: 'SIDEMENU.HOME.TWO_FACTOR_SECURITY', icon: 'security', route: '/home/inicio/seguridad-2-pasos' },
           { label: 'SIDEMENU.HOME.PERMISSIONS', icon: 'admin_panel_settings', route: '/home/inicio/permisos' },
