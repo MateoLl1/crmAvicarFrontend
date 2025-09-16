@@ -86,12 +86,18 @@ export class ScheduleDetailComponent implements OnInit {
   }
 
   onCloseModal() {
-
     if (this.modalInstance) {
       this.modalInstance.hide();
     }
-    // Limpiar el formulario
-    this.scheduleForm().reset();
+
+    this.scheduleForm().reset({
+      id: null,
+      schedule_id: this.id,
+      schedule_classification_id: '',
+      time: '',
+      day: []
+    });
+
     this.selectedDays = [];
   }
 
@@ -148,6 +154,17 @@ export class ScheduleDetailComponent implements OnInit {
   isInvalid(controlName: string): boolean {
     const control = this.scheduleForm().get(controlName);
     return !!(control && control.invalid && (control.dirty || control.touched));
+  }
+
+  private initForm() {
+    this.scheduleForm().reset({
+      id: null,
+      schedule_id: this.id,
+      schedule_classification_id: '',
+      time: '',
+      day: []
+    });
+    this.selectedDays = [];
   }
 
   onSubmit() {
