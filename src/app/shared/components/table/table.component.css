@@ -2,11 +2,6 @@
 .table {
   overflow: hidden;
 }
-.mat-table {
-  background: #fff;
-  border-radius: 15px;
-  overflow: hidden;
-}
 
 .mat-header-cell, .mat-cell {
   text-align: center;

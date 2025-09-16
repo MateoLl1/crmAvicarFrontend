@@ -1,0 +1,14 @@
+<app-creatediscount (formSubmit)="formsubmit($event)"></app-creatediscount>
+<div class=" flex flex-row-reverse ">
+   
+    <app-action-tool-bar (new)="openmodal()"></app-action-tool-bar>
+     <div class="flex-align-items-center gap-2 mt-2">
+
+        <button type="button" class="btn btn-edit flex-fill d-flex align-items-center justify-content-center gap-2" (click)="aplicar()">
+          
+           <span>Aplicar Descuento</span>
+         </button>
+    </div>
+</div>
+<app-table (rowClicked)="aplicardescuento($event)" [data]="data"></app-table>
+

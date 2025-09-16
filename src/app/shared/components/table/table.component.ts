@@ -16,11 +16,13 @@ export class TableComponent implements OnInit {
   @Input() pagination: boolean = false;
   @Input() lastpage: number = 0;
   @Input() data: any[] = [];
+  @Input() multiSelect: boolean = false;
 
   @Output() buscarchange = new EventEmitter<any>();
   @Output() Siguiente = new EventEmitter<any>();
   @Output() Anterior = new EventEmitter<any>();
   @Output() All = new EventEmitter<any>();
+
   @Output() rowClicked = new EventEmitter<any>();
   @Output() filtersselected = new EventEmitter<any>();
 
@@ -33,6 +35,7 @@ export class TableComponent implements OnInit {
   searchTerm = '';
   page: number = 1;
   selectedRow: number | null = null;
+  selectedRows: number[] = []; 
 
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'asc';
@@ -84,7 +87,18 @@ export class TableComponent implements OnInit {
     this.All.emit();
   }
 
+ 
+
   clickrow(item: any, index: number) {
+  if (this.multiSelect) {
+    const idx = this.selectedRows.indexOf(index);
+    if (idx > -1) {
+      this.selectedRows.splice(idx, 1);
+    } else {
+      this.selectedRows.push(index);
+    }
+    this.rowClicked.emit(this.selectedRows.map(i => this.data[i]));
+  } else {
     if (this.selectedRow === index) {
       this.selectedRow = null;
       this.rowClicked.emit(null);
@@ -93,6 +107,16 @@ export class TableComponent implements OnInit {
       this.rowClicked.emit(item);
     }
   }
+}
+selectAllRows() {
+  this.selectedRows = this.data.map((_, i) => i);
+  this.rowClicked.emit(this.selectedRows.map(i => this.data[i]));
+}
+
+clearSelection() {
+  this.selectedRows = [];
+  this.rowClicked.emit([]);
+}
 
   sortData(column: string) {
     if (this.sortColumn === column) {

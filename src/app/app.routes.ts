@@ -25,6 +25,7 @@ import { SubgroupsComponent } from './pages/inventory/subgroups/subgroups.compon
 import { ClasificationComponent } from './pages/inventory/clasification/clasification.component';
 import { TaxesComponent } from './pages/inventory/taxes/taxes.component';
 import { TypetaxesComponent } from './pages/inventory/typetaxes/typetaxes.component';
+import { PricingComponent } from './pages/inventory/pricing/pricing.component';
 
 export const routes: Routes = [
   {
@@ -47,6 +48,8 @@ export const routes: Routes = [
    {path:"inventory/clasification",component:ClasificationComponent},
    {path:'inventory/taxes',component:TaxesComponent},
    {path:'inventory/typetaxes',component:TypetaxesComponent},
+   // price level y discount
+   {path:'inventory/pricing',component:PricingComponent},
 
 
 

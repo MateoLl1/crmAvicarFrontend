@@ -1,0 +1,14 @@
+<app-createpricelevel (formSubmit)="formSubmit($event)"></app-createpricelevel>
+<div class=" flex flex-row-reverse ">
+    <app-action-tool-bar (new)="openmodal()"></app-action-tool-bar>
+     <div class="flex-align-items-center gap-2 mt-2">
+
+        <button type="button" class="btn btn-edit flex-fill d-flex align-items-center justify-content-center gap-2" (click)="openmodal()">
+          
+           <span>Aplicar nivel de precio</span>
+         </button>
+    </div>
+</div>
+<div>
+</div>
+<app-table [data]="data"></app-table>

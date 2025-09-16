@@ -1,0 +1,37 @@
+<div class="modal modal-xl fade" id="showpricingmodal" tabindex="-1" aria-labelledby="showpricingmodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="showpricingmodalLabel">
+
+             <ul class="nav nav-pills p-2" id="customTabs">
+    <li class="nav-item">
+      <a class="nav-link active" data-bs-toggle="tab" href="#tab1">
+        Ver niveles de precio
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#tab2">
+        Ver descuentos
+      </a>
+    </li>
+  </ul>
+
+          <!-- {{ group ? 'Editar descuento' : 'Crear descuento' }} -->
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+  <div class="tab-content p-3 border border-top-0 rounded-bottom">
+    <div id="tab1" class="tab-pane fade show active">
+      <app-pricelevel></app-pricelevel>
+    </div>
+    <div id="tab2" class="tab-pane fade">
+      <app-discount (Aplicardescuento)="aplicardescuento($event)"></app-discount>
+    </div>
+
+  </div>
+    </div>
+  </div>
+</div>
