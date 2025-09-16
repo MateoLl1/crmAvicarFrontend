@@ -66,7 +66,7 @@ export class ScheduleDetailComponent implements OnInit {
         schedule_id: this.id
       });
     }
-    this.getScheduleDetails();
+    this.getScheduleDetails(this.scheduleForm().value.schedule_id);
     this.getScheduleClassifications();
   }
 
@@ -99,11 +99,11 @@ export class ScheduleDetailComponent implements OnInit {
     return this.selectedDays.includes(id);
   }
 
-  getScheduleDetails() {
-    this.scheduleDetailService.getAll().subscribe({
+  getScheduleDetails(scheduleId: number) {
+    this.scheduleDetailService.getBySchedule(scheduleId).subscribe({
       next: response => {
-        this.scheduleDetails = response.data;
-        // agrupar por day
+        this.scheduleDetails = response.data || [];
+
         this.schedulesByDay = this.scheduleDetails.reduce((acc, detail) => {
           if (!acc[detail.day]) {
             acc[detail.day] = [];
@@ -155,9 +155,10 @@ export class ScheduleDetailComponent implements OnInit {
       this.scheduleForm().markAllAsTouched();
       return;
     }
-    if (this.scheduleForm().value.id != null){
+
+    if (this.scheduleForm().value.id == null) {
       this.createScheduleDetail(this.scheduleForm().value);
-    }else {
+    } else {
       this.updateScheduleDetail(this.scheduleForm().value);
     }
   }
@@ -166,7 +167,7 @@ export class ScheduleDetailComponent implements OnInit {
     this.scheduleDetailService.store(scheduleDetail).subscribe({
       next: (response) => {
         this.scheduleClassifications.unshift(response);
-        this.getScheduleDetails();
+        this.getScheduleDetails(this.scheduleForm().value.schedule_id);
         this.onCloseModal();
       },
       error: err => console.error(err)
@@ -177,7 +178,7 @@ export class ScheduleDetailComponent implements OnInit {
     this.scheduleDetailService.update(scheduleDetail.id, scheduleDetail).subscribe({
       next: (response) => {
         this.scheduleClassifications.unshift(response);
-        this.getScheduleDetails();
+        this.getScheduleDetails(this.scheduleForm().value.schedule_id);
         this.onCloseModal();
       },
       error: err => console.error(err)
@@ -187,7 +188,7 @@ export class ScheduleDetailComponent implements OnInit {
   deleteDeparture(id: number): void {
     this.scheduleDetailService.delete(id).subscribe({
       next: () => {
-        this.getScheduleDetails();
+        this.getScheduleDetails(this.scheduleForm().value.schedule_id);
       },
       error: err => console.log(err)
     });

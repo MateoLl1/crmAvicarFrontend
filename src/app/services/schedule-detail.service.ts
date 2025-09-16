@@ -36,6 +36,15 @@ export class ScheduleDetailService {
       );
   }
 
+  getBySchedule(scheduleId: number): Observable<ApiResponse<ScheduleDetailModel[]>> {
+    return this.http
+      .get<ApiResponse<ScheduleDetailModel[]>>(`${this.baseUrl}/${scheduleId}/details`)
+
+      .pipe(
+        catchError(Handle.render)
+      );
+  }
+
   // Crear nuevo
   store(scheduleDetail: ScheduleDetailModel): Observable<ScheduleDetailModel> {
     return this.http
