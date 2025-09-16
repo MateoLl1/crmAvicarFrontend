@@ -1,7 +1,6 @@
 <div class="modal-content p-3">
   <div class="modal-header">
-    <h1 class="modal-title fs-5" id="exampleModalLabel">Frequency</h1>
-    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <h1 class="modal-title fs-5 mb-3" id="exampleModalLabel">Schedules</h1>
   </div>
   <div class="modal-body">
     <!--   STAR FILTERS    -->
@@ -43,12 +42,12 @@
         <!--            <mat-icon></mat-icon>-->
         <span>Ative/Inactive</span>
       </button>
-      <button type="button"
-              class="btn btn-print flex-fill d-flex align-items-center justify-content-center gap-2"
-              (click)="downloadPdf()">
-        <mat-icon>print</mat-icon>
-        <span>Print</span>
-      </button>
+<!--      <button type="button"-->
+<!--              class="btn btn-print flex-fill d-flex align-items-center justify-content-center gap-2"-->
+<!--              (click)="downloadPdf()">-->
+<!--        <mat-icon>print</mat-icon>-->
+<!--        <span>Print</span>-->
+<!--      </button>-->
       <button type="button"
               class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2"
               (click)="deleteSchedule(selectedSchedule?.id!)"
