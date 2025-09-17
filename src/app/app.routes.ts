@@ -40,5 +40,5 @@ export const routes: Routes = [
   { path: 'process/departures', component: DeparturesComponent },
   { path: 'process/tickets', component: TicketsComponent },
 
-  { path: 'sale-funnel/sale-funnels', component: SaleFunnelsComponent },
+  { path: 'sale-funnel/sale-funnels/:id', component: SaleFunnelsComponent },
 ];

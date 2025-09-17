@@ -9,6 +9,7 @@ import {MenuSaleFunnelsComponent} from '../../../components/menu-sale-funnels/me
 import {FunnelStageService} from '../../../services/funnel-stage.service';
 import {NgxColorsModule} from 'ngx-colors';
 import {CdkDrag, CdkDropList} from '@angular/cdk/drag-drop';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-sale-funnels',
@@ -40,7 +41,7 @@ export class SaleFunnelsComponent implements OnInit {
   showEdition: boolean = false;
   searchTerm: string = '';
   state: string = '1';
-
+  id: string | null = null;
   constructor(private saleFunnelService: SaleFunnelService,
               private funnelStageService: FunnelStageService) {
   }
@@ -50,7 +51,7 @@ export class SaleFunnelsComponent implements OnInit {
     new FormGroup({
       name: new FormControl('', [Validators.required]),
       color: new FormControl('#81D4FA', [Validators.required]),
-      sale_funnel_id: new FormControl(null, [Validators.required])
+      sale_funnel_id: new FormControl(this.id, [Validators.required])
     })
   );
   ngOnInit() {
@@ -70,7 +71,6 @@ export class SaleFunnelsComponent implements OnInit {
   }
 
   onSubmit(funnelStage: FunnelStageModel) {
-    funnelStage['sale_funnel_id'] = 1;
     if (this.selectedStage?.id) {
       console.log()
       this.updateStage(this.selectedStage.id, funnelStage);
