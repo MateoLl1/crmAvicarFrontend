@@ -21,12 +21,12 @@ export class CreatepricelevelComponent {
       id:[""],
       description: ['', Validators.required],
       state: ['', Validators.required],
-      type: ['', Validators.required],
+      type: [1, Validators.required],
       asc_desc: ['', Validators.required],
-      cuantity: ['', Validators.required  ],
-      percent: ['', Validators.required],
-      dateinit: ['', Validators.required],
-      dateend: ['', Validators.required], 
+      cuantity: ['',  ],
+      percent: ['', ],
+      dateinit: ['', ],
+      dateend: ['', ], 
     });
   }
    ngOnChanges(changes: SimpleChanges): void {
@@ -34,6 +34,7 @@ export class CreatepricelevelComponent {
       this.groupForm.patchValue({
         id: this.group.id,
         description: this.group.description,
+        percent: this.group.percent,
         state: this.group.state,
         type: this.group.type,
         asc_desc: this.group.asc_desc,

@@ -38,7 +38,20 @@ export class PricingService {
   getpricelevelitems() {
     return this.http.get(environments.apiBaseUrl+'/api/inventory/itempricelevel');
   }
-  getdiscountitems() {
-    return this.http.get(environments.apiBaseUrl+'/api/inventory/discountitems');
+  getdiscountitems( {all = false, page = 1, search = '', filtros =[]} : {all?:boolean, page?:number, search?:string ,filtros?:any[]} = {}) {
+    return this.http.get(environments.apiBaseUrl+'/api/inventory/discountitems', {params:{all: all.toString(), page: page.toString(), search , filters: JSON.stringify(filtros)  }});
+  }
+  getpriceitem(id:any) {
+    return this.http.get(environments.apiBaseUrl+'/api/inventory/itempricelevel/'+id);
+  }
+  getdiscountitem(id:any) {
+    return this.http.get(environments.apiBaseUrl+'/api/inventory/discountitems/'+id);
+  }
+  deleteitempricelevel(id:any) {
+    
+    return this.http.delete(environments.apiBaseUrl+'/api/inventory/itempricelevel/'+id);
+  }
+  deletediscountitem(id:any) {
+    return this.http.delete(environments.apiBaseUrl+'/api/inventory/discountitems/'+id);
   }
 }

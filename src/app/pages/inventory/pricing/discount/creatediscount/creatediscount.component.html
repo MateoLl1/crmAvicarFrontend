@@ -4,7 +4,7 @@
 
       <div class="modal-header">
         <h5 class="modal-title" id="discountmodalLabel">
-          {{ group ? 'Editar descuento' : 'Crear descuento' }}
+          {{ group?.id ? 'Editar descuento' : 'Crear descuento' }}
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
@@ -40,16 +40,22 @@
             <label for="percent" class="form-label">Porcentaje %</label>
             <input type="number" class="form-control" id="percent" formControlName="percent">
         </div>
-        
-        <div class="mb-3 col-6">
-            <label for="dateinit" class="form-label">Fecha Inicio</label>
-            <input type="date" class="form-control" id="dateinit" formControlName="dateinit">
-        </div>
-        <div class="mb-3 col-6">
-            <label for="dateend" class="form-label">Fecha Fin</label>
-            <input type="date" class="form-control" id="dateend" formControlName="dateend">
-        </div>
-        
+        @if(groupForm.get('type')?.value == 2){
+          <div class="mb-3 col-6">
+    <label for="dateinit" class="form-label">Fecha Inicio</label>
+    <input type="date" class="form-control" id="dateinit" formControlName="dateinit">
+  </div>
+
+          
+<div class="mb-3 col-6" >
+  <label for="dateend" class="form-label">Fecha Fin</label>
+  <input type="date" class="form-control" id="dateend" formControlName="dateend">
+</div>
+
+        }
+
+
+     
 
 
 
@@ -58,7 +64,7 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
           <button type="submit" class="btn btn-primary" [disabled]="groupForm.invalid">
-            {{ group ? 'Actualizar' : 'Crear' }}
+            {{ group?.id ? 'Actualizar' : 'Crear' }}
           </button>
         </div>
       </form>

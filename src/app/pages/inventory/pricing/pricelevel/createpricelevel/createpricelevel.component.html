@@ -4,7 +4,7 @@
 
       <div class="modal-header">
         <h5 class="modal-title" id="pricelevelmodalLabel">
-          {{ group ? 'Editar nivel de precio' : 'Crear nivel de precio' }}
+          {{ group?.id ? 'Editar nivel de precio' : 'Crear nivel de precio' }}
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
@@ -41,22 +41,32 @@
             <option [ngValue]="false">Descendente</option>
             </select>
         </div>
-        <div class="mb-3 col-4">
-            <label for="percent" class="form-label">Porcentaje %</label>
-            <input type="number" class="form-control" id="percent" formControlName="percent">
-        </div>
-        <div class="mb-3 col-4">
-            <label for="cuantity" class="form-label">Cantidad</label>
-            <input type="number" class="form-control" id="cuantity" formControlName="cuantity">
-        </div>
-        <div class="mb-3 col-6">
-            <label for="dateinit" class="form-label">Fecha Inicio</label>
-            <input type="date" class="form-control" id="dateinit" formControlName="dateinit">
-        </div>
-        <div class="mb-3 col-6">
-            <label for="dateend" class="form-label">Fecha Fin</label>
-            <input type="date" class="form-control" id="dateend" formControlName="dateend">
-        </div>
+         @if(groupForm.get('type')?.value != 3){
+
+           <div class="mb-3 col-4">
+               <label for="percent" class="form-label">Porcentaje %</label>
+               <input type="number" class="form-control" id="percent" formControlName="percent">
+           </div>
+         }
+          @if(groupForm.get('type')?.value == 4){
+            
+            <div class="mb-3 col-4">
+                <label for="cuantity" class="form-label">Cantidad</label>
+                <input type="number" class="form-control" id="cuantity" formControlName="cuantity">
+            </div>
+          }
+         @if(groupForm.get('type')?.value == 2){
+
+           <div class="mb-3 col-6">
+               <label for="dateinit" class="form-label">Fecha Inicio</label>
+               <input type="date" class="form-control" id="dateinit" formControlName="dateinit">
+           </div>
+           <div class="mb-3 col-6">
+               <label for="dateend" class="form-label">Fecha Fin</label>
+               <input type="date" class="form-control" id="dateend" formControlName="dateend">
+           </div>
+         }
+        
         
 
 
@@ -66,7 +76,7 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
           <button type="submit" class="btn btn-primary" [disabled]="groupForm.invalid">
-            {{ group ? 'Actualizar' : 'Crear' }}
+            {{ group?.id ? 'Actualizar' : 'Crear' }}
           </button>
         </div>
       </form>

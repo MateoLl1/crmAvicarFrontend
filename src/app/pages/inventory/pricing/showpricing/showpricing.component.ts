@@ -11,10 +11,13 @@ import { PricelevelComponent } from "../pricelevel/pricelevel.component";
 })
 export class ShowpricingComponent {
    @Output() Aplicardescuento = new EventEmitter<any>();
+    @Output() Aplicarprecio = new EventEmitter<any>();
  
   aplicardescuento($event:any){
-    console.log($event);
     this.Aplicardescuento.emit($event);
+  }
+  aplicarprecio($event:any){
+ this.Aplicarprecio.emit($event);
   }
 
 }

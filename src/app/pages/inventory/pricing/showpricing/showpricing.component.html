@@ -25,7 +25,7 @@
 
   <div class="tab-content p-3 border border-top-0 rounded-bottom">
     <div id="tab1" class="tab-pane fade show active">
-      <app-pricelevel></app-pricelevel>
+      <app-pricelevel (Aplicarprecio)="aplicarprecio($event)"></app-pricelevel>
     </div>
     <div id="tab2" class="tab-pane fade">
       <app-discount (Aplicardescuento)="aplicardescuento($event)"></app-discount>
