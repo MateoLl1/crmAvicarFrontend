@@ -8,6 +8,13 @@ import { environments } from '../environments/environment.development';
 export class PricingService {
 
   constructor(private http:HttpClient ) { }
+
+  getTiposDeNivel(){
+    return [{ id:1, description:'Porcentaje'},{id:2, description:'Porcentaje con fecha'},{id:3, description:'Manual'},{id:4, description:'Qty porcentaje o manual'}]
+  }
+  getTiposDeDescuento(){
+    return [{id:1,description:'Porcentaje'},{id:2,description:'porcentaje con fecha'}]
+  }
   getpricelevels() {
     return this.http.get(environments.apiBaseUrl+'/api/inventory/pricelevel');
   }

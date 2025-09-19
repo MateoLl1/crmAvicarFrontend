@@ -2,6 +2,7 @@ import { Component, EventEmitter, inject, Input, Output, SimpleChanges } from '@
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { GroupModel } from '../../../../../models/group.model';
 import { TypetaxService } from '../../../../../services/typetax.service';
+import { PricingService } from '../../../../../services/pricing.service';
 
 @Component({
   selector: 'app-createpricelevel',
@@ -15,6 +16,14 @@ export class CreatepricelevelComponent {
   @Input() group: any = null;     
   @Output() formSubmit = new EventEmitter<any>();
  groupForm: FormGroup;
+ priceleveltypes:any[] = [];
+ private priceS = inject(PricingService)
+
+ ngOnInit(): void {
+  this.priceS.getTiposDeNivel().forEach((element:any) => {
+    this.priceleveltypes.push(element);
+  });
+ }
 
   constructor(private fb: FormBuilder) {
     this.groupForm = this.fb.group({

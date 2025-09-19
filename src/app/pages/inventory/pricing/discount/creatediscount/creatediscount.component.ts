@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { GroupModel } from '../../../../../models/group.model';
+import { PricingService } from '../../../../../services/pricing.service';
 
 @Component({
   selector: 'app-creatediscount',
@@ -14,8 +15,16 @@ export class CreatediscountComponent {
   grupos: GroupModel[] = [];
   @Input() group: any = null;     
   @Output() formSubmit = new EventEmitter<any>();
+  private priceS = inject(PricingService)
   groupForm: FormGroup;
+tiposdeDescuento:any[] = [];
 
+ngOnInit(): void {
+  this.priceS.getTiposDeDescuento().forEach((element:any) => {
+    this.tiposdeDescuento.push(element);
+  });
+
+}
   constructor(private fb: FormBuilder) {
     this.groupForm = this.fb.group({
       id: [''],

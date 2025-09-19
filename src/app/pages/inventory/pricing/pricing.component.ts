@@ -104,7 +104,7 @@ export class PricingComponent {
     this.all=!this.all;
     this.getitems({ all: this.all });
  }
-  getitems(
+getitems(
   {
     all = false,
     page = 1,
@@ -115,7 +115,7 @@ export class PricingComponent {
     page?: number;
     search?: string;
     filtro?: any;
-  } = {}
+  }
 ) {
   this.data = [];
   this.pricingS
@@ -125,7 +125,6 @@ export class PricingComponent {
       let dataall = data.data;
       this.page = data.current_page;
       this.endpage = data.last_page;
-
       if (this.all) {
         dataall = data;
       }
@@ -135,11 +134,11 @@ export class PricingComponent {
         const costoBase = parseFloat(item.costo);
 
         // ======================
-        // DESCUENTOS (sobre precio base)
+        // DESCUENTOS
         // ======================
         let descuentosAplicados: string[] = [];
         let descuentosNoAplicados: string[] = [];
-        let descuentoTotal = 0;
+        let descuentoPorcentajeTotal = 0;
 
         (item.discount_item || []).forEach((di: any) => {
           const d = di.discount;
@@ -152,16 +151,15 @@ export class PricingComponent {
           }
 
           if (aplica && d.state === 1) {
-            const descuento = (priceBase * parseFloat(d.percent)) / 100;
-            descuentoTotal += descuento;
+            descuentoPorcentajeTotal += parseFloat(d.percent);
             descuentosAplicados.push(d.description);
           } else {
             descuentosNoAplicados.push(d.description);
           }
         });
 
+        const descuentoTotal = (priceBase * descuentoPorcentajeTotal) / 100;
         const precioConDescuentos = priceBase - descuentoTotal;
-        const costoConDescuentos = costoBase; // descuentos solo sobre precio
 
         // ======================
         // PRICE LEVELS
@@ -170,73 +168,93 @@ export class PricingComponent {
         let priceLevelNoAplicados: string[] = [];
         let priceLevelTotal = 0;
         let costoLevelTotal = 0;
-        let finalPrice = precioConDescuentos; // iniciamos sobre precio con descuentos
-        let finalCosto = costoConDescuentos;
+
+        let finalPrice = precioConDescuentos;
+        let finalCosto = costoBase;
 
         (item.itempricelevel || []).forEach((ipl: any) => {
           const pl = ipl.pricelevel;
           let aplica = true;
 
-          // Validar fechas
           if (pl.type === 2) {
             const fechaInicio = new Date(pl.dateinit);
             const fechaFin = new Date(pl.dateend);
             if (today < fechaInicio || today > fechaFin) aplica = false;
           }
 
-          // Validar cantidad
-          if ((pl.type === 1 || pl.type === 3 || pl.type === 4) && pl.cuantity > 0) {
-            if (item.amount < pl.cuantity) aplica = false;
-          }
+        if (pl.cuantity > 0) {
+  aplica = true; // con tener cuantity ya basta
+}
 
           if (aplica && pl.state === 1) {
             priceLevelAplicados.push(pl.description);
 
-            // Aplica sobre precio o costo según aplicap
-            const basePrice = ipl.aplicap ? finalPrice : finalCosto;
-            let cambio = 0;
-
-            switch (pl.type) {
-              case 1: // porcentaje simple
-              case 2: // porcentaje con fechas
-                cambio = (basePrice * parseFloat(pl.percent)) / 100;
-                if (ipl.aplicap) {
+            if (ipl.aplicap) {
+              // === SOBRE PRECIO ===
+              switch (pl.type) {
+                case 1:
+                case 2: {
+                  const cambio = (priceBase * parseFloat(pl.percent)) / 100;
                   finalPrice = pl.asc_desc ? finalPrice + cambio : finalPrice - cambio;
-                  priceLevelTotal += cambio;
-                } else {
-                  finalCosto = pl.asc_desc ? finalCosto + cambio : finalCosto - cambio;
-                  costoLevelTotal += cambio;
+                  priceLevelTotal += pl.asc_desc ? cambio : -cambio;
+                  break;
                 }
-                break;
-              case 3: // value directo
-                if (ipl.aplicap) {
-                  finalPrice = parseFloat(ipl.value ?? finalPrice);
-                  priceLevelTotal = 0;
-                } else {
-                  finalCosto = parseFloat(ipl.value ?? finalCosto);
-                  costoLevelTotal = 0;
-                }
-                break;
-              case 4: // porcentaje o value por cantidad
-                if (ipl.value != null) {
-                  if (ipl.aplicap) {
-                    finalPrice = parseFloat(ipl.value);
-                    priceLevelTotal = 0;
-                  } else {
-                    finalCosto = parseFloat(ipl.value);
-                    costoLevelTotal = 0;
+
+                case 3: { // valor fijo directo
+                  if (ipl.value != null) {
+                    const nuevoValor = parseFloat(ipl.value);
+                    priceLevelTotal += (nuevoValor - finalPrice);
+                    finalPrice = nuevoValor;
                   }
-                } else {
-                  cambio = (basePrice * parseFloat(pl.percent)) / 100;
-                  if (ipl.aplicap) {
-                    finalPrice = pl.asc_desc ? finalPrice + cambio : finalPrice - cambio;
-                    priceLevelTotal += cambio;
-                  } else {
-                    finalCosto = pl.asc_desc ? finalCosto + cambio : finalCosto - cambio;
-                    costoLevelTotal += cambio;
-                  }
+                  break;
                 }
-                break;
+
+                case 4: { // porcentaje o valor directo
+                  if (ipl.value != null) {
+                    const nuevoValor4 = parseFloat(ipl.value);
+                    priceLevelTotal += (nuevoValor4 - finalPrice);
+                    finalPrice = nuevoValor4;
+                  } else {
+                    const cambio4 = (priceBase * parseFloat(pl.percent)) / 100;
+                    finalPrice = pl.asc_desc ? finalPrice + cambio4 : finalPrice - cambio4;
+                    priceLevelTotal += pl.asc_desc ? cambio4 : -cambio4;
+                  }
+                  break;
+                }
+              }
+            } else {
+              // === SOBRE COSTO ===
+              switch (pl.type) {
+                case 1:
+                case 2: {
+                  const cambioC = (costoBase * parseFloat(pl.percent)) / 100;
+                  finalCosto = pl.asc_desc ? finalCosto + cambioC : finalCosto - cambioC;
+                  costoLevelTotal += pl.asc_desc ? cambioC : -cambioC;
+                  break;
+                }
+
+                case 3: {
+                  if (ipl.value != null) {
+                    const nuevoCosto = parseFloat(ipl.value);
+                    costoLevelTotal += (nuevoCosto - finalCosto);
+                    finalCosto = nuevoCosto;
+                  }
+                  break;
+                }
+
+                case 4: {
+                  if (ipl.value != null) {
+                    const nuevoCosto4 = parseFloat(ipl.value);
+                    costoLevelTotal += (nuevoCosto4 - finalCosto);
+                    finalCosto = nuevoCosto4;
+                  } else {
+                    const cambioC4 = (costoBase * parseFloat(pl.percent)) / 100;
+                    finalCosto = pl.asc_desc ? finalCosto + cambioC4 : finalCosto - cambioC4;
+                    costoLevelTotal += pl.asc_desc ? cambioC4 : -cambioC4;
+                  }
+                  break;
+                }
+              }
             }
           } else {
             priceLevelNoAplicados.push(pl.description);
@@ -252,10 +270,12 @@ export class PricingComponent {
           description: item.description,
           price: priceBase.toFixed(2),
           costo: costoBase.toFixed(2),
+          tipo: item.typeitem	 === 1 ? 'servicio' : 'producto',
+          tasa: item.taxes?.description ?? null,
           descuento_total: descuentoTotal.toFixed(2),
           precio_total_descuento: precioConDescuentos.toFixed(2),
-          pricelevel_total: priceLevelTotal.toFixed(2) + '%',
-          costo_level_total: costoLevelTotal.toFixed(2) + '%',
+          pricelevel_total: priceLevelTotal.toFixed(2),
+          costo_level_total: costoLevelTotal.toFixed(2),
           precio_final: finalPrice.toFixed(2),
           costo_final: finalCosto.toFixed(2),
           descuentos_aplicados: descuentosAplicados.join(', '),
@@ -266,6 +286,7 @@ export class PricingComponent {
       });
     });
 }
+
 
 
   selecionados: any = [];

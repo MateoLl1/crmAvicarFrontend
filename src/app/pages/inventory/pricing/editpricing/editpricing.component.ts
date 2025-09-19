@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { TableComponent } from "../../../../shared/components/table/table.component";
 import { PricingService } from '../../../../services/pricing.service';
 import { CdkTableModule } from "@angular/cdk/table";
@@ -18,6 +18,7 @@ import { GroupModel } from '../../../../models/group.model';
 export class EditpricingComponent {
   private fb = inject(FormBuilder);
 
+ @Output() actualizar = new EventEmitter<any>();
    groupForm: FormGroup;
     grupos: GroupModel[] = [];
   
@@ -33,6 +34,7 @@ export class EditpricingComponent {
   data: any = [];
   discountdata: any = [];
   @Input() item: any = null;
+  @Input() editable: any = true;
 
   ngOnInit(): void {
     
@@ -123,7 +125,8 @@ this.pricingS.getdiscountitem(this.item.id).subscribe((e: any) => {
           this.pricingS.deleteitempricelevel(this.levelselected.id).subscribe(() => {
             this.ngOnInit()
             Swal.fire('Eliminado', 'El nivel de precio ha sido eliminado', 'success');
-          });
+            this.actualizar.emit()
+          }); 
         }
       });
     }
@@ -171,6 +174,7 @@ this.pricingS.getdiscountitem(this.item.id).subscribe((e: any) => {
         var myModalEl = document.getElementById('editpriceleveloptionsmodal');
         var modal = bootstrap.Modal.getInstance(myModalEl!); 
         modal?.hide();
+        this.actualizar.emit()
         Swal.fire('Éxito', 'Nivel de precio actualizado correctamente.', 'success');
       },
       error: (error) => {

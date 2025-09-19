@@ -28,8 +28,10 @@
         <div class="mb-3 col-4">
             <label for="type" class="form-label">Tipo</label>
             <select class="form-select" id="type" formControlName="type">
-            <option value="1">tipo1</option>
-            <option value="2">tipo2</option>
+              @for(opt of tiposdeDescuento; track opt.id){
+                <option [value]="opt.id">{{opt.description}}</option>
+              }
+          
             </select>
         </div>
         <div class="mb-3 col-4">

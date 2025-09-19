@@ -3,11 +3,11 @@ import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
-
+import {  DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 @Component({
   selector: 'app-table',
   standalone: true,
-  imports: [CommonModule, MatTableModule, MatPaginatorModule, FormsModule],
+  imports: [CommonModule, MatTableModule, MatPaginatorModule, FormsModule,DragDropModule],
   templateUrl: './table.component.html',
   styleUrl: './table.component.css',
 })
@@ -32,6 +32,8 @@ export class TableComponent implements OnInit {
     value: string;
     options: any[];
   }[] = [];
+  columnOrder: string[] = [];
+
   searchTerm = '';
   page: number = 1;
   selectedRow: number | null = null;
@@ -42,16 +44,44 @@ export class TableComponent implements OnInit {
 
   hiddenColumns: Set<string> = new Set();
 
-  ngOnInit() {
-    const saved = localStorage.getItem(`hiddenColumns_${this.id}`);
-    if (saved) {
-      this.hiddenColumns = new Set(JSON.parse(saved));
-    }
+ ngOnInit() {
+  const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
+  if (savedHidden) {
+    this.hiddenColumns = new Set(JSON.parse(savedHidden));
   }
 
-  get columns(): string[] {
-    return this.data.length > 0 ? Object.keys(this.data[0]) : [];
+  const savedOrder = localStorage.getItem(`columnOrder_${this.id}`);
+  if (savedOrder) {
+    this.columnOrder = JSON.parse(savedOrder);
+  } else {
+    this.columnOrder = this.data.length > 0 ? Object.keys(this.data[0]) : [];
   }
+}
+
+drop(event: any) {
+  moveItemInArray(this.columnOrder, event.previousIndex, event.currentIndex);
+  localStorage.setItem(`columnOrder_${this.id}`, JSON.stringify(this.columnOrder));
+}
+
+
+get columns(): string[] {
+  if (this.columnOrder.length === 0 && this.data.length > 0) {
+    this.columnOrder = Object.keys(this.data[0]);
+  }
+  return this.columnOrder;
+}
+
+moveColumn(oldIndex: number, newIndex: number) {
+  if (newIndex < 0 || newIndex >= this.columnOrder.length) return;
+
+  const moved = this.columnOrder.splice(oldIndex, 1)[0];
+  this.columnOrder.splice(newIndex, 0, moved);
+
+  localStorage.setItem(`columnOrder_${this.id}`, JSON.stringify(this.columnOrder));
+}
+
+
+
 
   isVisible(column: string): boolean {
     return !this.hiddenColumns.has(column);

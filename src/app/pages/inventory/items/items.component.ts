@@ -14,6 +14,7 @@ import { ClasificationService } from '../../../services/clasification.service';
 import { GroupService } from '../../../services/group.service';
 import { SubGroupService } from '../../../services/sub-group.service';
 import { filter } from 'rxjs';
+import { EditpricingComponent } from "../pricing/editpricing/editpricing.component";
 
 @Component({
   selector: 'app-items',
@@ -24,7 +25,8 @@ import { filter } from 'rxjs';
     CreateitemComponent,
     MatIcon,
     ViewCustomFilesComponent,
-  ],
+    EditpricingComponent
+],
   templateUrl: './items.component.html',
   styleUrl: './items.component.css',
 })
@@ -203,6 +205,25 @@ export class ItemsComponent implements OnInit {
         this.endpage = e.last_page;
       });
   }
+   openmodalshoweditpricingitem() {
+     if (!this.itemSelected) {
+       Swal.fire({
+         icon: 'warning',
+         title: 'Seleccione un solo artículo para editar',
+         showConfirmButton: false,
+         timer: 1500,
+       });
+     } else {
+       // item modal c abre
+       var myModal = new bootstrap.Modal(
+         document.getElementById('editpricingmodal')!,
+         {
+           keyboard: false,
+         }
+       );
+       myModal.show();
+     }
+   }
   formS() {
     this.ngOnInit()
     this.closemodal();

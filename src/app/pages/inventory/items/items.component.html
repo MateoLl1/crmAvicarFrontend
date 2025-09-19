@@ -1,3 +1,4 @@
+<app-editpricing  [editable]="false" (actualizar)="GetItems({})" [item]="itemSelected"></app-editpricing>
 
 <div>
 
@@ -6,7 +7,7 @@
 
 
 
-<app-createitem   (formSubmit)="formS()"  [itemData]="itemSelected"></app-createitem>
+<app-createitem    [itemData]="itemSelected"></app-createitem>
   <app-view-custom-files  ></app-view-custom-files>
 
 
@@ -39,7 +40,15 @@
     <mat-icon>description</mat-icon>
     <span>Exportar exel</span>
   </button>
-    </div>
+   
+</div>
+ <div class="flex-align-items-center gap-2 mt-2 mx-2 ">
+  <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="openmodalshoweditpricingitem()" >
+  <mat-icon>add</mat-icon>
+  <span>ver informacion</span>
+  </button>
+</div>
+    
   
 </div>
 
