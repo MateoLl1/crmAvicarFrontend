@@ -47,7 +47,7 @@
   "SIDEMENU": {
     "HOME": {
       "LABEL": "Inicio",
-      "USER_SESSION": "Inicio de sesión de usuario",
+      "USER_SESSION": "Inicio de sesión",
       "CREATE_COMPANY": "Crear empresa",
       "TWO_FACTOR_SECURITY": "Seguridad en 2 pasos",
       "PERMISSIONS": "Permisos",

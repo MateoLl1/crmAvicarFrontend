@@ -30,12 +30,15 @@ import { SideMenuService } from '../../services/side-menu.service';
 })
 export class WorkspaceLayoutComponent {
   navItems: NavItem[] = [];
-  isCollapsed = false; // expandido por defecto
+  isCollapsed = false;
+  leadsBadge = 0;
+  chatsUnread = 0;
+  whatsappBadge = 0;
 
   private menuService = inject(SideMenuService);
 
   constructor() {
-    this.menuService.items$.subscribe(items => this.navItems = items);
+    this.menuService.items$.subscribe((items) => (this.navItems = items));
   }
 
   toggleMenu(): void {
