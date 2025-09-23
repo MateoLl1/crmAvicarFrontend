@@ -1,27 +1,29 @@
 <!-- Layout 100% Bootstrap (sidebar propio) -->
-<div class="workspace-shell" [class.collapsed]="isCollapsed">
+<div class="workspace-shell" [class.collapsed]="sidebar.collapsed()">
   <!-- SIDEBAR -->
   <aside
     class="app-sidebar d-flex flex-column"
-    [style.width.px]="isCollapsed ? 72 : 310"
+    [style.width.px]="sidebar.collapsed() ? 72 : 310"
   >
     <!-- Logo: oculto cuando está colapsado -->
     <div
       class="sidebar-logo d-flex align-items-center justify-content-center"
-      *ngIf="!isCollapsed"
+      *ngIf="!sidebar.collapsed()"
     >
       <app-logo-text [variant]="'dark'" [size]="40"></app-logo-text>
     </div>
 
     <!-- Menú (scroll interno) -->
-    <div class="sidebar-scroll flex-fill" [class.px-3]="!isCollapsed">
-      <app-side-bar [items]="navItems" [collapsed]="isCollapsed"></app-side-bar>
+    <div class="sidebar-scroll flex-fill" [class.px-3]="!sidebar.collapsed()">
+      <app-side-bar
+        [items]="navItems"
+        [collapsed]="sidebar.collapsed()"
+      ></app-side-bar>
     </div>
   </aside>
 
   <!-- MAIN -->
   <main class="main-area d-flex flex-column">
-    <!-- NAVBAR -->
     <!-- NAVBAR -->
     <mat-toolbar class="navbar pl-1">
       <button
@@ -47,8 +49,9 @@
           <a
             mat-button
             class="pill-btn"
-            routerLink="/leads"
+            routerLink="lead"
             routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
             aria-label="Ir a Leads"
             matTooltip="Leads"
           >
@@ -65,8 +68,9 @@
           <a
             mat-button
             class="pill-btn"
-            routerLink="/chats"
+            routerLink="chats"
             routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
             aria-label="Ir a Chats"
             matTooltip="Chats"
           >
@@ -79,13 +83,14 @@
             }}</span>
           </a>
 
-          <!-- WhatsApp -->
+          <!-- WhatsApp -> Lead Sources -->
           <a
             mat-button
             class="pill-btn whatsapp"
-            routerLink="/whatsapp"
+            routerLink="lead-source"
             routerLinkActive="active"
-            aria-label="Ir a WhatsApp"
+            [routerLinkActiveOptions]="{ exact: true }"
+            aria-label="Ir a WhatsApp (fuente)"
             matTooltip="WhatsApp"
           >
             <span class="pill-icon" aria-hidden="true">

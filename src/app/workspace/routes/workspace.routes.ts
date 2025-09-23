@@ -3,6 +3,9 @@ import { WorkspaceLayoutComponent } from "../layouts/workspace-layout/workspace-
 import { HomePageComponent } from "../pages/home-page/home-page.component";
 
 import { PerfilPageComponent } from "../pages/perfil-page/perfil-page.component";
+import { LeadSourcesPageComponent } from "../pages/lead-sources-page/lead-sources-page.component";
+import { ChatsPageComponent } from "../pages/chats-page/chats-page.component";
+import { LeadsPageComponent } from "../pages/leads-page/leads-page.component";
 
 export const workspaceRoutes: Routes = [
   {
@@ -13,6 +16,9 @@ export const workspaceRoutes: Routes = [
 
       { path: 'dashboard', component: HomePageComponent },
       { path: 'profile', component: PerfilPageComponent },
+      { path: 'lead', component: LeadsPageComponent },
+      { path: 'lead-source', component: LeadSourcesPageComponent },
+      { path: 'chats', component: ChatsPageComponent },
 
       { path: '**', redirectTo: 'dashboard' }
     ]
