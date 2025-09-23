@@ -1,0 +1,19 @@
+<div class="dlg">
+  <header class="dlg-head">
+    <h3>Fuentes de leads</h3>
+    <button class="icon" (click)="close()">✕</button>
+  </header>
+
+  <div class="grid">
+    <button
+      class="tile"
+      *ngFor="let c of cards"
+      (click)="choose(c.id)"
+      [style.--from]="c.from"
+      [style.--to]="c.to"
+    >
+      <div class="title">{{ c.title }}</div>
+      <div class="cta">+ Agregar fuente</div>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+.ls-wrap {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+}
+
+.ls-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: -4px;
+}
+.ls-head h2 {
+  margin: 0;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0ea5e9;
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.btn-primary mat-icon {
+  font-size: 20px;
+  height: 20px;
+  width: 20px;
+}
+
+.left-panel {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  background: #fff;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.small-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.box {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px;
+}
+.box-title {
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.muted {
+  color: #6b7280;
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chip {
+  border-radius: 999px;
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+}
+.chip.ghost {
+  opacity: 0.6;
+}
+.chip.link {
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.connected {
+  display: grid;
+  gap: 8px;
+}
+.conn-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid #eef2f7;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #fff;
+}
+.icon.wa {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #dcfce7;
+}
+.meta .name {
+  font-weight: 600;
+}
+.meta .note {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  border: 1px dashed #94a3b8;
+  color: #334155;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #fff;
+}
+
+.canvas {
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: grid;
+  place-items: center;
+}
+.empty-state {
+  color: #64748b;
+}

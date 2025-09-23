@@ -1,1 +1,58 @@
-<p>lead-sources-page works!</p>
+<section class="ls-wrap">
+  <header class="ls-head">
+    <h2>Fuentes de leads</h2>
+    <button mat-button class="btn-primary" (click)="openAddSources()">
+      <mat-icon>add</mat-icon>
+      Agregar fuentes
+    </button>
+  </header>
+
+  <aside class="left-panel">
+    <h3 class="small-title">Embudo Counter</h3>
+
+    <div class="box">
+      <div class="box-title">Leads Entrantes</div>
+      <p class="muted">
+        Esta función capta leads de tus fuentes y los agrega de forma previa a
+        tu embudo.
+      </p>
+      <div class="switch-row">
+        <span>Ejecutar</span>
+        <button class="chip ghost" disabled>Configurar</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">Control de duplicados</div>
+      <p class="muted">
+        Elige cómo el sistema detecta y trata a los leads entrantes duplicados.
+      </p>
+      <button class="chip link">Configurar reglas</button>
+    </div>
+
+    <div class="connected">
+      <ng-container *ngFor="let s of sources()">
+        <div class="conn-item">
+          <div class="icon wa"></div>
+          <div class="meta">
+            <div class="name">{{ s.display }}</div>
+            <div class="note">{{ s.note }}</div>
+          </div>
+        </div>
+      </ng-container>
+
+      <button class="btn-add" (click)="openAddSources()">
+        <mat-icon>add</mat-icon>
+        Agregar fuentes
+      </button>
+    </div>
+  </aside>
+
+  <section class="canvas">
+    <!-- Aquí va tu tablero/kanban; por ahora vacío -->
+    <div class="empty-state">
+      Selecciona una fuente en el panel izquierdo o haz clic en
+      <b>Agregar fuentes</b>.
+    </div>
+  </section>
+</section>

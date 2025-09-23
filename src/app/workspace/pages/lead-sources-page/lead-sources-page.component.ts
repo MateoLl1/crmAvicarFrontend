@@ -1,73 +1,61 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { SourcePickerDialogComponent } from '../../components/Whatsapp/dialog/source-picker-dialog/source-picker-dialog.component';
+import { WhatsappLiteDialogComponent } from '../../components/Whatsapp/dialog/whatsapp-lite-dialog/whatsapp-lite-dialog.component';
 
-type WaStatus = 'connected' | 'disconnected' | 'pending';
 
-interface WaNumberRow {
-  id: string;
-  name: string;
-  numberE164: string;   // +593981320257
-  pipeline: string;     // Embudo asignado
-  status: WaStatus;
+interface ConnectedSource {
+  id: string;                 // ej: 'whatsapp'
+  display: string;            // ej: '+593981320257'
+  type: 'whatsapp' | 'instagram' | 'tiktok' | 'telegram' | 'facebook' | 'viber' | 'wechat' | 'webforms' | 'webchat';
+  note?: string;              // Messenger / Widget etc.
 }
 
 @Component({
   selector: 'app-lead-sources-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatButtonModule, MatIconModule],
   templateUrl: './lead-sources-page.component.html',
   styleUrl: './lead-sources-page.component.css'
 })
 export class LeadSourcesPageComponent {
-  // ---- Estado UI ----
-  activeTab = signal<'config' | 'auth'>('config');
-  editingBackup = signal(false);
-  addingRow = signal(false);
+  private readonly dialog = inject(MatDialog);
 
-  // ---- Datos “demo” (reemplaza por API) ----
-  backupNumber = signal('+593 98 132 0257');
-  pipelines = ['Embudo Counter', 'Ventas', 'Soporte'];
-
-  rows = signal<WaNumberRow[]>([
-    { id: crypto.randomUUID(), name: '+593 98 132 0257', numberE164: '+593981320257', pipeline: 'Embudo Counter', status: 'connected' }
+  // Fuentes ya conectadas (UI demo)
+  sources = signal<ConnectedSource[]>([
+    { id: 'kommo-demo', display: 'Kommo Demo', type: 'whatsapp', note: 'Messenger' },
+    { id: 'wa-1', display: '+593981320257', type: 'whatsapp', note: 'Widget' },
   ]);
 
-  hasConnected = computed(() => this.rows().some(r => r.status === 'connected'));
+  openAddSources(): void {
+    const ref = this.dialog.open(SourcePickerDialogComponent, {
+      width: '860px',
+      maxWidth: '95vw',
+      panelClass: 'sv-dialog',
+      autoFocus: false
+    });
 
-  // ---- Acciones (conecta aquí tu backend) ----
-  saveBackupNumber(value: string) {
-    const trimmed = value.trim();
-    if (!/^\+[1-9]\d{6,14}$/.test(trimmed.replace(/\s+/g, ''))) return;
-    // TODO: PATCH /whatsapp/backup-number
-    this.backupNumber.set(this.prettyE164(trimmed));
-    this.editingBackup.set(false);
-  }
-
-  addNumber(form: { name: string; number: string; pipeline: string }) {
-    const number = form.number.trim();
-    if (!/^\+[1-9]\d{6,14}$/.test(number)) return;
-    // TODO: POST /whatsapp/accounts (ChannelAccountService->createWhatsappAccount)
-    this.rows.update(list => [
-      ...list,
-      {
-        id: crypto.randomUUID(),
-        name: form.name?.trim() || number,
-        numberE164: number,
-        pipeline: form.pipeline || this.pipelines[0],
-        status: 'pending'
+    ref.afterClosed().subscribe(sel => {
+      if (!sel) return;
+      if (sel.type === 'whatsapp') {
+        this.openWhatsappSetup();
+      } else {
+        // Aquí puedes tratar otras fuentes
+        console.log('Fuente seleccionada:', sel.type);
       }
-    ]);
-    this.addingRow.set(false);
+    });
   }
 
-  removeRow(id: string) {
-    // TODO: DELETE /whatsapp/accounts/{id}
-    this.rows.update(list => list.filter(x => x.id !== id));
-  }
-
-  // Utilidad estética para mostrar espaciado en E.164
-  prettyE164(e: string) {
-    const c = e.replace(/\s+/g,'');
-    return c.replace(/^\+(\d{1,3})(\d{3})(\d{3})(\d+)$/, '+$1 $2 $3 $4');
+  openWhatsappSetup(): void {
+    this.dialog.open(WhatsappLiteDialogComponent, {
+      width: '980px',
+      maxWidth: '98vw',
+      height: '80vh',
+      panelClass: 'sv-dialog',
+      autoFocus: false
+    });
   }
 }

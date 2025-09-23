@@ -1,0 +1,168 @@
+<div class="dlg wa">
+  <header class="dlg-head">
+    <div class="brand">
+      <div class="logo"></div>
+      <div class="titles">
+        <h3>WhatsApp <span class="muted">Lite version</span></h3>
+        <p class="sub">Chatea gratis con prospectos en WhatsApp</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button
+        class="tab"
+        [class.active]="activeTab() === 'config'"
+        (click)="activeTab.set('config')"
+      >
+        Configuraciones
+      </button>
+      <button
+        class="tab"
+        [class.active]="activeTab() === 'auth'"
+        (click)="activeTab.set('auth')"
+      >
+        Autorizaciones
+      </button>
+    </div>
+  </header>
+
+  <section class="dlg-body" *ngIf="activeTab() === 'config'">
+    <!-- Respaldo -->
+    <article class="card">
+      <div class="card-head">
+        <h4>Número de respaldo</h4>
+        <div class="actions">
+          <button class="btn ghost sm">Atrás</button>
+          <button class="btn primary sm">Guardar</button>
+        </div>
+      </div>
+      <p class="muted">Se usará si tus otros números se desconectan.</p>
+
+      <div class="inline" *ngIf="!editingBackup(); else editing">
+        <span class="value">{{ backupNumber() }}</span>
+        <button class="btn icon" (click)="editingBackup.set(true)">✎</button>
+      </div>
+
+      <ng-template #editing>
+        <form class="inline" (ngSubmit)="saveBackupNumber(backup.value)">
+          <input
+            #backup
+            type="tel"
+            [value]="backupNumber()"
+            placeholder="+593981320257"
+          />
+          <button class="btn primary sm" type="submit">Guardar</button>
+          <button
+            class="btn ghost sm"
+            type="button"
+            (click)="editingBackup.set(false)"
+          >
+            Cancelar
+          </button>
+        </form>
+      </ng-template>
+    </article>
+
+    <!-- Números -->
+    <article class="card">
+      <div class="card-head">
+        <h4>Números</h4>
+        <button class="btn success sm" (click)="addingRow.set(true)">
+          + Agregar número
+        </button>
+      </div>
+
+      <form
+        class="add-form"
+        *ngIf="addingRow()"
+        (ngSubmit)="
+          addNumber({
+            name: nameI.value,
+            number: numberI.value,
+            pipeline: pipeI.value
+          })
+        "
+      >
+        <input #nameI type="text" placeholder="Nombre visible (opcional)" />
+        <input
+          #numberI
+          type="tel"
+          placeholder="+593981320257"
+          required
+          pattern="^\+[1-9]\d{6,14}$"
+        />
+        <select #pipeI>
+          <option *ngFor="let p of pipelines" [value]="p">{{ p }}</option>
+        </select>
+        <button class="btn primary sm" type="submit">Agregar</button>
+        <button
+          class="btn ghost sm"
+          type="button"
+          (click)="addingRow.set(false)"
+        >
+          Cancelar
+        </button>
+      </form>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Número</th>
+              <th>Embudo</th>
+              <th>Estado</th>
+              <th style="width: 40px"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of rows()">
+              <td>{{ r.name }}</td>
+              <td>{{ r.numberE164 }}</td>
+              <td>{{ r.pipeline }}</td>
+              <td>
+                <span
+                  class="state"
+                  [class.ok]="r.status === 'connected'"
+                  [class.warn]="r.status === 'pending'"
+                  [class.err]="r.status === 'disconnected'"
+                >
+                  {{
+                    r.status === "connected"
+                      ? "Conectado"
+                      : r.status === "pending"
+                      ? "Pendiente"
+                      : "Desconectado"
+                  }}
+                </span>
+              </td>
+              <td class="right">
+                <button class="btn icon" (click)="removeRow(r.id)">🗑</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip">
+        <span>ℹ️</span>
+        Usa tu teléfono al menos <b>una vez en 14 días</b> para permanecer
+        conectado.
+      </div>
+    </article>
+  </section>
+
+  <section class="dlg-body" *ngIf="activeTab() === 'auth'">
+    <article class="card">
+      <h4>Autorizaciones</h4>
+      <p class="muted">
+        Define quién puede administrar esta fuente y ver los chats.
+      </p>
+      <ul class="bullets">
+        <li>Solo administradores pueden instalar/desinstalar.</li>
+        <li>Visibilidad por equipos para números específicos.</li>
+      </ul>
+      <!-- TODO: selector de roles/equipos -->
+    </article>
+  </section>
+</div>
