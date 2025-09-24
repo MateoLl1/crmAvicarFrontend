@@ -1,5 +1,5 @@
 // chats-page.component.ts
-import { Component, OnInit, inject, signal, computed, effect } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, effect, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { WhatsappApiService } from '../../../core/services/Whatsapp/whatsapp-api.service';
@@ -31,6 +31,12 @@ export class ChatsPageComponent implements OnInit {
   sending = signal(false);
 
   avatars = signal<Record<string, string | null | ''>>({});
+
+  convMenuOpen = signal(false);
+  attachOpen = signal(false);
+  stickerOpen = signal(false);
+
+  stickers = ['😀','😂','🥳','😍','😜','🤩','👍','🙏','🔥','💯','🎉','👏'];
 
   readonly filteredChats = computed(() => {
     const q = this.search().toLowerCase().trim();
@@ -64,6 +70,34 @@ export class ChatsPageComponent implements OnInit {
         }
       }
     }, { allowSignalWrites: true });
+  }
+
+  @HostListener('document:click')
+  onDocClick() {
+    this.convMenuOpen.set(false);
+    this.attachOpen.set(false);
+    this.stickerOpen.set(false);
+  }
+
+  toggleConvMenu(e: MouseEvent) {
+    e.stopPropagation();
+    this.convMenuOpen.set(!this.convMenuOpen());
+    this.attachOpen.set(false);
+    this.stickerOpen.set(false);
+  }
+
+  toggleAttach(e: MouseEvent) {
+    e.stopPropagation();
+    this.attachOpen.set(!this.attachOpen());
+    this.convMenuOpen.set(false);
+    this.stickerOpen.set(false);
+  }
+
+  toggleStickers(e: MouseEvent) {
+    e.stopPropagation();
+    this.stickerOpen.set(!this.stickerOpen());
+    this.attachOpen.set(false);
+    this.convMenuOpen.set(false);
   }
 
   loadInstances(): void {
@@ -110,6 +144,7 @@ export class ChatsPageComponent implements OnInit {
   selectChat(c: WhatsappContacts) {
     this.selectedChat.set(c);
     this.loadMessages(c.remoteJid);
+    this.convMenuOpen.set(false);
   }
 
   loadMessages(remoteJid: string) {
