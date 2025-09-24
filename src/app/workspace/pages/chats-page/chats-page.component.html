@@ -1,27 +1,25 @@
+<!-- chats-page.component.html -->
 <section class="chat-wrap">
   <header class="chat-head">
     <div class="left">
       <h2>Chats</h2>
       <select
-        #instSel
         class="inst-select"
         [value]="instanceName() || ''"
-        (change)="onChangeInstance(instSel.value)"
+        (change)="onChangeInstance($any($event.target).value)"
       >
         <option *ngFor="let i of instances()" [value]="i.external_key">
           {{ i.display_name }} · +{{ i.phone_number }}
         </option>
       </select>
     </div>
-
     <div class="right">
       <input
-        #q
         class="search"
         type="text"
-        placeholder="Buscar…"
+        placeholder="Buscar..."
         [value]="search()"
-        (input)="search.set(q.value)"
+        (input)="search.set($any($event.target).value)"
       />
       <button class="btn ghost" (click)="loadChats()">Actualizar</button>
     </div>
@@ -37,7 +35,13 @@
         (click)="selectChat(c)"
         [class.active]="selectedChat()?.remoteJid === c.remoteJid"
       >
-        <div class="avatar"></div>
+        <ng-container *ngIf="getAvatar(c) as url; else ph">
+          <img class="avatar-img" [src]="url" alt="avatar" />
+        </ng-container>
+        <ng-template #ph>
+          <div class="avatar"></div>
+        </ng-template>
+
         <div class="meta">
           <div class="name">{{ jidToTitle(c) }}</div>
           <div class="jid">{{ c.remoteJid }}</div>
@@ -68,13 +72,11 @@
 
       <footer class="composer">
         <textarea
-          #msgBox
           class="input"
           rows="1"
           placeholder="Escribe un mensaje"
           [value]="composing()"
-          (input)="composing.set(msgBox.value)"
-          (keydown)="onComposerKeydown($event)"
+          (input)="composing.set($any($event.target).value)"
         ></textarea>
         <button
           class="btn primary"

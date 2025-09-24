@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+// chats-page.component.ts
+import { Component, OnInit, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { WhatsappApiService } from '../../../core/services/Whatsapp/whatsapp-api.service';
@@ -25,8 +26,11 @@ export class ChatsPageComponent implements OnInit {
 
   loadingMessages = signal(false);
   messages = signal<WhatsappMessages['messages'] | null>(null);
+
   composing = signal('');
   sending = signal(false);
+
+  avatars = signal<Record<string, string | null | ''>>({});
 
   readonly filteredChats = computed(() => {
     const q = this.search().toLowerCase().trim();
@@ -39,8 +43,27 @@ export class ChatsPageComponent implements OnInit {
     );
   });
 
+  trackByJid = (_: number, c: WhatsappContacts) => c.remoteJid;
+
   ngOnInit(): void {
     this.loadInstances();
+    effect(() => {
+      const inst = this.instanceName();
+      const list = this.filteredChats();
+      if (!inst || !list?.length) return;
+      const cache = this.avatars();
+      for (const c of list) {
+        const jid = c.remoteJid;
+        if (cache[jid] === undefined) {
+          const num = jid.replace('@s.whatsapp.net', '').replace(/\D/g, '');
+          this.avatars.update(a => ({ ...a, [jid]: '' }));
+          this.api.fetchProfilePictureUrl(inst, num).subscribe({
+            next: res => this.avatars.update(a => ({ ...a, [jid]: res?.profilePictureUrl || null })),
+            error: () => this.avatars.update(a => ({ ...a, [jid]: null }))
+          });
+        }
+      }
+    }, { allowSignalWrites: true });
   }
 
   loadInstances(): void {
@@ -63,6 +86,7 @@ export class ChatsPageComponent implements OnInit {
     this.instanceName.set(v || null);
     this.selectedChat.set(null);
     this.messages.set(null);
+    this.avatars.set({});
     if (v) this.loadChats();
   }
 
@@ -72,8 +96,9 @@ export class ChatsPageComponent implements OnInit {
     this.loadingChats.set(true);
     this.api.findChats(inst, { search: '', page: 1, pageSize: 100, onlyWithMessages: true }).subscribe({
       next: list => {
-        this.chats.set(list || []);
+        this.chats.set(list);
         this.loadingChats.set(false);
+        if (list.length) this.selectChat(list[0]);
       },
       error: () => {
         this.chats.set([]);
@@ -84,18 +109,19 @@ export class ChatsPageComponent implements OnInit {
 
   selectChat(c: WhatsappContacts) {
     this.selectedChat.set(c);
-    this.messages.set({ total: 0, pages: 0, currentPage: 1, records: [] });
-    this.composing.set('');
     this.loadMessages(c.remoteJid);
   }
 
   loadMessages(remoteJid: string) {
     const inst = this.instanceName();
-    if (!inst || !remoteJid) return;
+    if (!inst) return;
     this.loadingMessages.set(true);
     this.api.findMessages(inst, { remoteJid, limit: 50, cursor: null }).subscribe({
       next: res => {
-        this.messages.set(res?.messages ?? { total: 0, pages: 0, currentPage: 1, records: [] });
+        const sorted = [...(res.messages?.records ?? [])].sort(
+          (a: any, b: any) => (a?.messageTimestamp ?? 0) - (b?.messageTimestamp ?? 0)
+        );
+        this.messages.set({ ...res.messages, records: sorted });
         this.loadingMessages.set(false);
         setTimeout(() => {
           const pane = document.querySelector('.msg-scroll') as HTMLElement | null;
@@ -146,7 +172,8 @@ export class ChatsPageComponent implements OnInit {
     if (r?.message?.conversation) return r.message.conversation;
     if (r?.message?.imageMessage?.caption) return r.message.imageMessage.caption;
     if (r?.message?.videoMessage?.caption) return r.message.videoMessage.caption;
-    return r?.messageType || '';
+    if (r?.messageType) return r.messageType;
+    return '';
   }
 
   recordTime(r: any): string {
@@ -154,12 +181,8 @@ export class ChatsPageComponent implements OnInit {
     return new Date(ts).toLocaleString();
   }
 
-  onComposerKeydown(ev: KeyboardEvent) {
-    if (ev.key === 'Enter' && !ev.shiftKey) {
-      ev.preventDefault();
-      this.sendMessage();
-    }
+  getAvatar(c: WhatsappContacts): string | null {
+    const v = this.avatars()[c.remoteJid];
+    return v || null;
   }
-
-  trackByJid = (_: number, c: WhatsappContacts) => c.remoteJid;
 }

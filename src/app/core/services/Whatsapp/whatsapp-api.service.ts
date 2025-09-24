@@ -59,4 +59,12 @@ export class WhatsappApiService {
       linkPreview
     });
   }
+
+  // === Perfil / avatar ===
+  fetchProfilePictureUrl(instance: string, number: string): Observable<any> {
+    return this.http.post<any>(`${this.base}/profile/fetchProfilePictureUrl`, {
+      instance,
+      number
+    });
+  }
 }
