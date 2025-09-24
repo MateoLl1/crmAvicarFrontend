@@ -10,6 +10,7 @@ import { CreatecustomerComponent } from "./createcustomer/createcustomer.compone
 import { CustomersService } from '../../../services/customers.service';
 import { TemplateitemsService } from '../../../services/templateitems.service';
 import Swal from 'sweetalert2';
+import { ExelService } from '../../../services/exel.service';
 @Component({
   selector: 'app-customer',
   standalone: true,
@@ -20,6 +21,7 @@ import Swal from 'sweetalert2';
 export class CustomerComponent  implements OnInit {
 private customerS = inject(CustomersService)
 private templateS = inject(TemplateitemsService)
+private excelService = inject(ExelService)
 data: any[] = [];
 datatable: any[] = [];
 itemSelected: any = null;
@@ -59,6 +61,92 @@ anterior(){
     this.get()
   }
 }
+archivoSeleccionado: File | undefined;
+  handleFileInput(event: any): void {
+    this.archivoSeleccionado = event.target.files[0];
+    Swal.fire({
+      title: 'Desea procesar el archivo?',
+      text: 'se crearan los items con la informacion del archivo ',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'si procesar',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.procesarArchivo();
+      }
+    });
+  }
+  procesarArchivo(): void {
+      if (this.archivoSeleccionado) {
+        const reader: FileReader = new FileReader();
+        reader.onload = (e: any) => {
+          const data = e.target.result;
+          const datosprocesados = this.excelService.processExcel(data, [
+            'idnumber',
+            'name',
+            'lastname',
+            'email',
+            'address',
+            'city',
+            'country',
+            'province',
+            'zipcode',
+            'description',
+
+          ]);
+          const invalidRows = datosprocesados.invalidRows;
+          const validRows = datosprocesados.validRows.map((c: any) => ({
+            ...c,
+            idnumber: String(c.idnumber ?? '') 
+          }));
+          console.log({ validRows, invalidRows });
+
+          this.customerS.importarExel({ customers: validRows }).subscribe({
+            next: (value) => {
+              this.get(
+                
+              );
+              console.log(value);
+              if (invalidRows.length > 0) {
+                const htmlContent = invalidRows
+                  .map((row: any) => {
+                    return (
+                      '<p>' +
+                      Object.entries(row)
+                        .map(([key, value]) => `${key}: ${value ?? ''}`)
+                        .join(' | ') +
+                      '</p>'
+                    );
+                  })
+                  .join('');
+  
+                Swal.fire({
+                  title: 'Estos items no seran procesados',
+                  text: 'estos items no seran procesados',
+  
+                  html: htmlContent,
+                  icon: 'warning',
+                  width: '600px',
+                  confirmButtonText: 'Cerrar',
+                });
+              } else {
+                Swal.fire({
+                  title: 'Todos los registros son válidos',
+                  icon: 'success',
+                  timer: 1500,
+                  showConfirmButton: false,
+                });
+              }
+            },
+          });
+        };
+  
+        reader.readAsBinaryString(this.archivoSeleccionado);
+      } else {
+      }
+    }
 
 get(){
    this.customerS.getcustomers({all: this.all, page: this.page, search: this.search}).subscribe((res:any) => {
@@ -125,6 +213,7 @@ get(){
           return {
            
            id: item.id,
+           idnumber: item.idnumber || '',
         name: item.name,
         lastname: item.lastname,
         email: item.email,
@@ -133,6 +222,10 @@ get(){
         city: item.city ? item.city.name : 'N/A',
         state: item.city && item.city.state ? item.city.state.name : 'N/A',
         country: item.city && item.city.state && item.city.state.country ? item.city.state.country.name : 'N/A',
+        desciption: item.description || '',
+        zipcode: item.zipcode,
+        status: item.state === 1 ? 'Active' : 'Inactive',
+            
         ...datapObj,
           };
         });

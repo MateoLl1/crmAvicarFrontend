@@ -1,4 +1,36 @@
 <div class="d-flex flex-align-items-center gap-2 m-2 btn-toolbar-compact">
+ 
+
+  @if(Actions){
+
+    <div class="btn-group" [class.show]="openDropdown">
+       <button type="button" 
+               class="btn btn-danger dropdown-toggle" 
+               (click)="toggleDropdown()">
+         Actions
+       </button>
+       <ul class="dropdown-menu mt-xl-5" [class.show]="openDropdown">
+         
+          <div class="flex-align-items-center pb-2 ">
+         
+          <button   type="button" class="btn btn-save flex-fill d-flex align-items-center justify-content-center gap-2" (click)="onimport()"  >
+       <mat-icon>description</mat-icon>
+       <span>importar exel</span>
+     </button>
+       
+     
+       </div>
+       <div class="flex-align-items-center pb-2 ">
+     <button type="button" class="btn btn-print flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="print()" >
+       <mat-icon>description</mat-icon>
+       <span>Exportar exel</span>
+     </button>
+      
+   </div>
+       </ul>
+     </div>
+  }
+
   <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="onNew()">
     <mat-icon>add</mat-icon>
     <span>New</span>
@@ -13,4 +45,10 @@
     <mat-icon>delete_outline</mat-icon>
     <span>Delete</span>
   </button>
+
+  
+
+
+
+
 </div>

@@ -33,4 +33,7 @@ export class CustomersService {
   getCities(stateId:number){
     return this.http.get(environments.apiBaseUrl+'/api/sales/cities/'+stateId);
   }
+  importarExel(data:any){
+    return this.http.post(environments.apiBaseUrl+'/api/sales/customers/import',data);
+  }
 }

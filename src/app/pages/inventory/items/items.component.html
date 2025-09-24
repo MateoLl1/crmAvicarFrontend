@@ -14,7 +14,7 @@
 <div class="d-flex flex-row-reverse btn-toolbar-compact ">
   
 <div class="">
-      <app-action-tool-bar (new)="new()" (edit)="edit() " (print)="print()" (delete)="delete()"></app-action-tool-bar>
+      <app-action-tool-bar [Actions]="true" (import)="fileInput.click()" [datatoexport]="datatable" (new)="new()" (edit)="edit() " (print)="print()" (delete)="delete()"></app-action-tool-bar>
       
     </div>
     <div class="flex-align-items-center gap-2 mt-2 ">
@@ -28,20 +28,9 @@
 </div>
  <div class="flex-align-items-center gap-2 mt-2 mx-2 ">
       
-       <button   type="button" class="btn btn-success flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="fileInput.click()" >
-    <mat-icon>description</mat-icon>
-    <span>importar exel</span>
-  </button>
-    
-  
+
     </div>
-    <div class="flex-align-items-center gap-2 mt-2 mx-2 ">
-  <button type="button" class="btn btn-print flex-fill d-flex align-items-center justify-content-center gap-2" (click)="print()">
-    <mat-icon>description</mat-icon>
-    <span>Exportar exel</span>
-  </button>
-   
-</div>
+
  <div class="flex-align-items-center gap-2 mt-2 mx-2 ">
   <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="openmodalshoweditpricingitem()" >
   <mat-icon>add</mat-icon>

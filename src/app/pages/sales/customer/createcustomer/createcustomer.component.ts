@@ -42,6 +42,7 @@ export class CreatecustomerComponent {
       country: ['', [Validators.required]],
       province: ['', [Validators.required]],
       city: ['', [Validators.required]],
+      description: ['', [Validators.maxLength(500)]],
 
     });
   }
@@ -154,16 +155,19 @@ onCitySelected(e:any){
    this.phones.clear();
 
 if (data.phones && Array.isArray(data.phones)) {
-  data.phones.forEach((p: any) => this.addPhone({phone: p.number, phonecode: p.code}));
+  data.phones.forEach((p: any) => this.addPhone({phone: p.number, phonecode: p.code, name: p.name, email: p.email}));
 } else {
   this.addPhone(); 
 }
-   this.customersS.getStates(data.city.state.country.name).subscribe((states: any) => {
-    this.states = states;
-  });
-  this.customersS.getCities(data.city.state.name).subscribe((cities: any) => {
-    this.cities = cities;
-  });
+if(data.city){
+
+  this.customersS.getStates(data.city.state.country.name).subscribe((states: any) => {
+   this.states = states;
+ });
+ this.customersS.getCities(data.city.state.name).subscribe((cities: any) => {
+   this.cities = cities;
+ });
+}
 
     this.customerform.patchValue({
       id: data.id || null,
@@ -178,9 +182,10 @@ if (data.phones && Array.isArray(data.phones)) {
       zipcode: data.zipcode || '',
       idnumber: data.idnumber || '',
       state: data.state || 1,
-      country: data.city.state.country.name || '',
-      province: data.city.state.name || '',
-      city: data.city.name || '',
+      country: data.city?.state?.country?.name || '',
+      province: data.city?.state?.name || '',
+      city: data.city?.name || '',
+      description: data.description || '',
     });
 
     const itemFields = data.customfields || []; 
@@ -235,6 +240,8 @@ if (data.phones && Array.isArray(data.phones)) {
 addPhone(phoneData: any = null) {
   const phoneGroup = this.fb.group({
     phonecode: [phoneData?.phonecode || '+593', Validators.required],
+    name: [phoneData?.name || '', Validators.required],
+    email: [phoneData?.email || '', [Validators.required, Validators.email]],
     phone: [phoneData?.phone || '', [Validators.required, Validators.minLength(1), Validators.pattern(/^\d+$/) ]],
   });
   this.phones.push(phoneGroup);
