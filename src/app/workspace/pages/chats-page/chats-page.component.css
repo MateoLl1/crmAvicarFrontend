@@ -1,9 +1,21 @@
 /* chats-page.component.css */
+:host {
+  display: block;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 .chat-wrap {
   display: grid;
   grid-template-rows: auto 1fr;
-  height: calc(100vh - 150px);
+  width: 100%;
+  height: calc(100dvh - 80px);
   gap: 10px;
+  overflow: hidden;
 }
 
 .chat-head {
@@ -68,6 +80,7 @@
 .chat-body {
   display: grid;
   grid-template-columns: 320px 1fr;
+  height: 100%;
   min-height: 0;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
