@@ -11,6 +11,7 @@
     </div>
 
     <div class="head-actions">
+      <button class="btn ghost sm" (click)="loadAccounts()">Actualizar</button>
       <button class="btn success sm" (click)="addingRow.set(true)">
         + Agregar número
       </button>
@@ -22,6 +23,9 @@
       <div class="card-head">
         <h4>Números</h4>
         <div class="inline gap">
+          <button class="btn ghost sm" (click)="loadAccounts()">
+            Actualizar
+          </button>
           <button class="btn ghost sm" (click)="addingRow.set(true)">
             Agregar
           </button>
@@ -39,7 +43,6 @@
           placeholder="Nombre instancia"
           required
         />
-
         <select
           #countryI
           class="field country"
@@ -51,9 +54,7 @@
             {{ c.name }} (+{{ c.dialCode }})
           </option>
         </select>
-
         <div class="field prefix">{{ prefixText() }}</div>
-
         <input
           #numberI
           class="field phone"
@@ -62,11 +63,9 @@
           (input)="newRawPhone.set(numberI.value)"
           required
         />
-
         <select #pipeI class="field">
           <option *ngFor="let p of pipelines" [value]="p">{{ p }}</option>
         </select>
-
         <div class="actions bottom">
           <button
             class="btn primary sm"
@@ -87,7 +86,6 @@
             Cancelar
           </button>
         </div>
-
         <div class="preview" *ngIf="previewE164()">
           Se guardará como: <b>{{ previewE164() }}</b>
         </div>
@@ -104,7 +102,7 @@
               <th>Número</th>
               <th>Embudo</th>
               <th>Estado</th>
-              <th style="width: 40px"></th>
+              <th style="width: 120px"></th>
             </tr>
           </thead>
           <tbody>
@@ -128,13 +126,24 @@
                   }}
                 </span>
               </td>
-              <td class="right">
+              <td class="right actions-cell">
                 <button
-                  class="btn icon"
-                  (click)="removeRow(r.id)"
-                  title="Eliminar"
+                  *ngIf="r.status !== 'connected'"
+                  class="icon-btn"
+                  title="Generar QR"
+                  aria-label="Generar QR"
+                  (click)="quickConnect(r)"
                 >
-                  🗑
+                  <mat-icon>qr_code_2</mat-icon>
+                </button>
+
+                <button
+                  class="icon-btn danger"
+                  title="Eliminar instancia"
+                  aria-label="Eliminar instancia"
+                  (click)="deleteRow(r)"
+                >
+                  <mat-icon>delete</mat-icon>
                 </button>
               </td>
             </tr>
@@ -149,24 +158,27 @@
             <button class="btn ghost sm" (click)="toggleQr()">
               {{ showQr() ? "Ocultar QR" : "Mostrar QR" }}
             </button>
+            <button
+              class="btn primary sm"
+              (click)="retryQr()"
+              [disabled]="loading()"
+            >
+              Reintentar QR
+            </button>
           </div>
         </div>
         <p class="muted">
           Instancia: <b>{{ activeInstanceName() }}</b>
         </p>
-
-        <div *ngIf="loading()" class="muted">Procesando…</div>
-
+        <div *ngIf="loading()" class="muted centered">Procesando…</div>
         <div class="qr-wrap" *ngIf="showQr()">
           <ng-container *ngIf="qrBase64(); else noqr">
             <img [src]="qrBase64()!" alt="QR WhatsApp" class="qr-img" />
           </ng-container>
         </div>
-
         <ng-template #noqr>
           <div class="muted centered">QR no disponible aún.</div>
         </ng-template>
-
         <div class="qr-status">
           <div class="pair" *ngIf="pairingCode()">
             Código: <b>{{ pairingCode() }}</b>
@@ -190,8 +202,8 @@
         <li>Elige el país y escribe el número.</li>
         <li>Se normaliza a E.164 y se crea la instancia.</li>
         <li>
-          Escanea el QR. Cuando el estado sea
-          <span class="state ok inline">open</span> ya podrás chatear.
+          Si el estado no es conectado, usa <b>Generar QR</b> o
+          <b>Reintentar QR</b>.
         </li>
       </ol>
       <p class="muted">Mantén el teléfono cargado y con buena señal.</p>

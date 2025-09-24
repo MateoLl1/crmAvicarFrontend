@@ -6,14 +6,11 @@ import { CreateWaAccountPayload, WaAccount } from '../../interfaces/whatsapp.int
 
 export type WaConnState = 'connecting' | 'open' | 'close' | 'qr' | string;
 
-
-
 @Injectable({ providedIn: 'root' })
 export class WhatsappApiService {
   private http = inject(HttpClient);
   private base = `${environments.apiBaseUrl}/api/v1/whatsapp`;
 
-  /** POST /accounts */
   createAccount(payload: CreateWaAccountPayload): Observable<{ message: string; data: WaAccount }> {
     const phone = payload.phone_number.replace(/[^\d+]/g, '');
     return this.http.post<{ message: string; data: WaAccount }>(`${this.base}/accounts`, {
@@ -22,7 +19,6 @@ export class WhatsappApiService {
     });
   }
 
-  /** GET /accounts */
   listAccounts(): Observable<{ data: WaAccount[] }> {
     return this.http.get<{ data: WaAccount[] }>(`${this.base}/accounts`);
   }
@@ -37,6 +33,12 @@ export class WhatsappApiService {
   getConnectionState(instanceName: string): Observable<{ instance: { instanceName: string; state: WaConnState } }> {
     return this.http.get<{ instance: { instanceName: string; state: WaConnState } }>(
       `${this.base}/instance/connectionState/${encodeURIComponent(instanceName)}`
+    );
+  }
+
+  deleteInstance(instanceName: string): Observable<{ message: string; provider?: unknown }> {
+    return this.http.delete<{ message: string; provider?: unknown }>(
+      `${this.base}/instance/delete/${encodeURIComponent(instanceName)}`
     );
   }
 }

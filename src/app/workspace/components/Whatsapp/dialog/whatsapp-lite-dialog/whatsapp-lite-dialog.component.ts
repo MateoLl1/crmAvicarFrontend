@@ -1,17 +1,20 @@
-import { Component, signal, computed, inject, OnDestroy } from '@angular/core';
+import { Component, signal, computed, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { WhatsappApiService } from '../../../../../core/services/Whatsapp/whatsapp-api.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 
 type WaStatus = 'connected' | 'disconnected' | 'pending';
 
 interface WaNumberRow {
   id: string;
-  name: string;          // nombre visible
+  name: string;
   numberE164: string;
   pipeline: string;
   status: WaStatus;
-  instanceName: string;  // clave para relacionar con Evolution
+  instanceName: string;
 }
 
 interface Country {
@@ -23,11 +26,11 @@ interface Country {
 @Component({
   selector: 'app-whatsapp-lite-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule],
+  imports: [CommonModule, MatDialogModule, MatIconModule],
   templateUrl: './whatsapp-lite-dialog.component.html',
   styleUrl: './whatsapp-lite-dialog.component.css'
 })
-export class WhatsappLiteDialogComponent implements OnDestroy {
+export class WhatsappLiteDialogComponent implements OnInit, OnDestroy {
   private api = inject(WhatsappApiService);
 
   addingRow = signal(false);
@@ -59,6 +62,7 @@ export class WhatsappLiteDialogComponent implements OnDestroy {
   rows = signal<WaNumberRow[]>([]);
 
   activeInstanceName = signal<string | null>(null);
+  activeE164 = signal<string | null>(null);
   qrBase64 = signal<string | null>(null);
   pairingCode = signal<string | null>(null);
   connState = signal<string | null>(null);
@@ -66,7 +70,11 @@ export class WhatsappLiteDialogComponent implements OnDestroy {
 
   private pollTimer: any;
   private pollAttempts = 0;
-  private readonly maxPollAttempts = 60; // ~2 min a 2s
+  private readonly maxPollAttempts = 60;
+
+  ngOnInit(): void {
+    this.loadAccounts();
+  }
 
   ngOnDestroy(): void {
     if (this.pollTimer) clearInterval(this.pollTimer);
@@ -92,9 +100,46 @@ export class WhatsappLiteDialogComponent implements OnDestroy {
   }
 
   private makeInstanceName(displayName: string): string {
-    // Sin sufijo, exactamente el nombre normalizado
     const s = this.slug(displayName);
     return s || 'wa';
+  }
+
+  loadAccounts(): void {
+    this.lastError.set(null);
+    this.api.listAccounts()
+      .pipe(
+        switchMap(res => {
+          const baseRows = (res.data || []).map(a => ({
+            id: String(a.id),
+            name: a.display_name || a.external_key || '(sin nombre)',
+            numberE164: a.phone_number?.startsWith('+') ? a.phone_number : `+${a.phone_number}`,
+            pipeline: 'Embudo Counter',
+            instanceName: a.external_key
+          }));
+          if (!baseRows.length) return of<WaNumberRow[]>([]);
+          const checks = baseRows.map(row =>
+            this.api.getConnectionState(row.instanceName).pipe(
+              map(cs => {
+                const state = (cs.instance?.state || '').toLowerCase();
+                const status: WaStatus =
+                  state === 'open' || state === 'connected' ? 'connected' :
+                  state === 'connecting' || state === 'qr' ? 'pending' :
+                  'disconnected';
+                return { ...row, status } as WaNumberRow;
+              }),
+              catchError(() => of({ ...row, status: 'disconnected' } as WaNumberRow))
+            )
+          );
+          return forkJoin(checks);
+        })
+      )
+      .subscribe({
+        next: rows => this.rows.set(rows),
+        error: err => {
+          this.lastError.set('No se pudo cargar la lista de instancias');
+          console.error(err);
+        }
+      });
   }
 
   onSubmit(name: string, number: string, pipeline: string, countryIso: string) {
@@ -115,6 +160,7 @@ export class WhatsappLiteDialogComponent implements OnDestroy {
 
     const instance = this.makeInstanceName(trimmedName);
     this.activeInstanceName.set(instance);
+    this.activeE164.set(e164);
     this.loading.set(true);
     this.qrBase64.set(null);
     this.pairingCode.set(null);
@@ -140,19 +186,7 @@ export class WhatsappLiteDialogComponent implements OnDestroy {
             instanceName: instance
           }
         ]);
-
-        this.api.connectInstance(instance, e164).subscribe({
-          next: (qr) => {
-            this.pairingCode.set(qr.pairingCode ?? qr.code ?? null);
-            this.qrBase64.set(qr.base64 ?? null);
-            this.loading.set(false);
-            this.startPollingConnection(instance);
-          },
-          error: () => {
-            this.lastError.set('No se pudo obtener el QR');
-            this.loading.set(false);
-          }
-        });
+        this.requestQr(instance, e164);
       },
       error: (err) => {
         this.lastError.set('No se pudo crear la instancia');
@@ -163,6 +197,64 @@ export class WhatsappLiteDialogComponent implements OnDestroy {
 
     this.addingRow.set(false);
     this.newRawPhone.set('');
+  }
+
+  private requestQr(instance: string, e164: string) {
+    this.loading.set(true);
+    this.qrBase64.set(null);
+    this.pairingCode.set(null);
+
+    this.api.connectInstance(instance, e164).subscribe({
+      next: (qr) => {
+        this.pairingCode.set(qr.pairingCode ?? qr.code ?? null);
+        this.qrBase64.set(qr.base64 ?? null);
+        this.loading.set(false);
+        this.startPollingConnection(instance);
+      },
+      error: (err) => {
+        this.lastError.set('No se pudo obtener el QR');
+        this.loading.set(false);
+        console.error(err);
+      }
+    });
+  }
+
+  quickConnect(row: WaNumberRow) {
+    this.activeInstanceName.set(row.instanceName);
+    this.activeE164.set(row.numberE164.startsWith('+') ? row.numberE164 : `+${row.numberE164}`);
+    this.showQr.set(true);
+    this.requestQr(row.instanceName, this.activeE164()!);
+  }
+
+  retryQr() {
+    const instance = this.activeInstanceName();
+    const e164 = this.activeE164();
+    if (!instance || !e164) return;
+    this.requestQr(instance, e164);
+  }
+
+  deleteRow(row: WaNumberRow) {
+    this.loading.set(true);
+    this.api.deleteInstance(row.instanceName).subscribe({
+      next: () => {
+        this.loading.set(false);
+        if (this.activeInstanceName() === row.instanceName) {
+          this.activeInstanceName.set(null);
+          this.activeE164.set(null);
+          this.qrBase64.set(null);
+          this.pairingCode.set(null);
+          this.connState.set(null);
+          if (this.pollTimer) clearInterval(this.pollTimer);
+        }
+        this.rows.update(R => R.filter(r => r.instanceName !== row.instanceName));
+        this.lastMessage.set('Instancia eliminada');
+      },
+      error: err => {
+        this.loading.set(false);
+        this.lastError.set('No se pudo eliminar la instancia');
+        console.error(err);
+      }
+    });
   }
 
   private startPollingConnection(instance: string) {
@@ -177,16 +269,22 @@ export class WhatsappLiteDialogComponent implements OnDestroy {
           this.connState.set(state);
 
           const isOpen = state === 'open' || state === 'connected';
+          const isPending = state === 'connecting' || state === 'qr';
+
+          this.rows.update(R =>
+            R.map(row => {
+              if (row.instanceName !== instance) return row;
+              if (isOpen && row.status !== 'connected') return { ...row, status: 'connected' };
+              if (isPending && row.status !== 'pending') return { ...row, status: 'pending' };
+              if (!isOpen && !isPending && row.status !== 'disconnected') return { ...row, status: 'disconnected' };
+              return row;
+            })
+          );
+
           if (isOpen) {
-            this.rows.update(R =>
-              R.map(row =>
-                row.instanceName === instance && row.status !== 'connected'
-                  ? { ...row, status: 'connected' }
-                  : row
-              )
-            );
             if (this.pollTimer) clearInterval(this.pollTimer);
             this.lastMessage.set('Conectado');
+            this.loadAccounts();
           } else if (this.pollAttempts >= this.maxPollAttempts) {
             if (this.pollTimer) clearInterval(this.pollTimer);
             this.lastError.set('Tiempo de espera agotado verificando el estado.');

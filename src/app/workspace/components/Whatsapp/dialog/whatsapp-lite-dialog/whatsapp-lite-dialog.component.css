@@ -286,3 +286,33 @@ h4 {
 .centered {
   text-align: center;
 }
+
+.actions-cell {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: #f3f4f6;
+}
+.icon-btn mat-icon {
+  font-size: 20px;
+  line-height: 20px;
+}
+.icon-btn.danger {
+  border-color: #fecaca;
+}
+.icon-btn.danger:hover {
+  background: #fee2e2;
+}
