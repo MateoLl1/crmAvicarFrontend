@@ -1,0 +1,21 @@
+  <app-view-custom-files description="customers"></app-view-custom-files>
+<app-createcustomer [itemData]="itemdata" (formSubmit)="onFormSubmit($event)"></app-createcustomer>
+<div class="d-flex flex-row-reverse btn-toolbar-compact ">
+  
+<div class="">
+      <app-action-tool-bar (new)="new()" (edit)="edit()" (delete)="delete()" ></app-action-tool-bar>
+      
+    </div>
+    <div class="flex-align-items-center gap-2 mt-2 ">
+       <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="viewcustomfiles()">
+    <mat-icon>input</mat-icon>
+    <span>Configurar campos </span>
+  </button>
+  
+ 
+     
+</div>
+</div>
+
+<app-table id="customers"  (rowClicked)="onRowClicked($event)" [pagination]="true" [data]="datatable"></app-table>
+

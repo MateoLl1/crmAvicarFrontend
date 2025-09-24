@@ -51,12 +51,13 @@ export class ItemsComponent implements OnInit {
   datap = [];
 
   data: any = [];
+  itemdata: any = null;
   isProcessing = false;
   errorMessage = '';
   successMessage = '';
 
   ngOnInit(): void {
-    this.templateS.getall().subscribe((e: any) => {
+    this.templateS.getall('items').subscribe((e: any) => {
       if(e[0]){
 
         this.datap = JSON.parse(e[0].customfields);
@@ -271,13 +272,29 @@ export class ItemsComponent implements OnInit {
 
   edit() {
     if (this.itemSelected) {
+      this.itemdata = this.data.find((d:any) => d.id === this.itemSelected.id);
       this.openmodal();
     } else {
       alert('Seleccione un item');
     }
   }
   new() {
-    this.itemSelected = null;
+    this.itemdata = {
+      id: null,
+      category: '',
+      clasification: '',
+      group: '',
+      subgroup: '',
+      name: '',
+      price: null,
+      amount: null,
+      cost: null,
+      description: '',
+      typeitem: 2,
+      taxes: '',
+      state: 1,
+      customfields: []
+   };
     this.openmodal();
   }
   openmodal() {

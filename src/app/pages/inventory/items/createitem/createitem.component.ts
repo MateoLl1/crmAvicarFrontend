@@ -54,7 +54,7 @@ export class CreateitemComponent implements OnInit, OnChanges {
 
     this.categoryS.getall().subscribe(res => this.itemCategory = res);
 
-    this.templateS.getall().subscribe((res: any) => {
+    this.templateS.getall("items").subscribe((res: any) => {
       this.templates = [];
 
       res.forEach((t: { customfields: string; }) => {

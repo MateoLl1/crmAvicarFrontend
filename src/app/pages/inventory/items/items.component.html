@@ -1,4 +1,4 @@
-<app-editpricing  [editable]="false" (actualizar)="GetItems({})" [item]="itemSelected"></app-editpricing>
+<app-editpricing  [editable]="false" (actualizar)="GetItems({})" [item]="itemdata"></app-editpricing>
 
 <div>
 
@@ -7,7 +7,7 @@
 
 
 
-<app-createitem    [itemData]="itemSelected"></app-createitem>
+<app-createitem    [itemData]="itemdata"></app-createitem>
   <app-view-custom-files  ></app-view-custom-files>
 
 
@@ -54,5 +54,5 @@
 
     <div class="p-5 ">
 
-      <app-table (filtersselected)="filtersselected($event)" [filters]="filters" id="itemtable" (buscarchange)="buscar($event)"  (Anterior)="anterior($event)" (All)="allbuton($event)" (Siguiente)="siguiente($event)"  [lastpage]="endpage" [data]="datatable" [pagination]="true"  (rowClicked)="rowselected($event)" ></app-table>
+      <app-table (filtersselected)="filtersselected($event)" [filters]="filters" id="items" (buscarchange)="buscar($event)"  (Anterior)="anterior($event)" (All)="allbuton($event)" (Siguiente)="siguiente($event)"  [lastpage]="endpage" [data]="datatable" [pagination]="true"  (rowClicked)="rowselected($event)" ></app-table>
     </div>

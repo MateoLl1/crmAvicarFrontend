@@ -8,8 +8,8 @@ import { environments } from '../environments/environment.development';
 export class TemplateitemsService {
   constructor(private http: HttpClient) {}
 
-  getall(){
-    return this.http.get(environments.apiBaseUrl+'/api/inventory/templeteitems')
+  getall(items:string){
+    return this.http.get(environments.apiBaseUrl+'/api/inventory/templeteitems/'+items)
   }
   create(datos:any){
 

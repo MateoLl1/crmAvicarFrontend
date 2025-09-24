@@ -26,6 +26,7 @@ import { ClasificationComponent } from './pages/inventory/clasification/clasific
 import { TaxesComponent } from './pages/inventory/taxes/taxes.component';
 import { TypetaxesComponent } from './pages/inventory/typetaxes/typetaxes.component';
 import { PricingComponent } from './pages/inventory/pricing/pricing.component';
+import { CustomerComponent } from './pages/sales/customer/customer.component';
 
 export const routes: Routes = [
   {
@@ -40,6 +41,9 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
 
+
+//customer
+{path:'sales/customers',component:CustomerComponent},
 
   // items 
    {path:"inventory/items",component:ItemsComponent},

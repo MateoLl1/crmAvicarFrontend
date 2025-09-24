@@ -1,0 +1,247 @@
+import { Component, EventEmitter, inject, Input, Output, SimpleChanges } from '@angular/core';
+import { FormGroup, FormBuilder, Validators, FormArray, ReactiveFormsModule } from '@angular/forms';
+import Swal from 'sweetalert2';
+import { TemplateitemsService } from '../../../../services/templateitems.service';
+import { SelecfilterComponent } from "../../../../shared/components/selecfilter/selecfilter.component";
+import { CustomersService } from '../../../../services/customers.service';
+
+@Component({
+  selector: 'app-createcustomer',
+  standalone: true,
+  imports: [ReactiveFormsModule, SelecfilterComponent],
+  templateUrl: './createcustomer.component.html',
+  styleUrl: './createcustomer.component.css'
+})
+export class CreatecustomerComponent {
+
+  @Input() itemData: any | null = null; 
+  @Output() formSubmit = new EventEmitter<any>();
+  private customersS = inject(CustomersService)
+  cities : any[] = [];
+  states : any[] = [];
+  countries : any[] = [];
+  phonecodes : any[] = []
+
+  customerform: FormGroup;
+  templates: any[] = []; 
+
+  private templateS = inject(TemplateitemsService);
+
+  constructor(private fb: FormBuilder) {
+    this.customerform = this.fb.group({
+      id: [null],
+      name: ['', Validators.required],
+      lastname: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      address: ['',[Validators.required, Validators.minLength(1) , ]],
+      phones: this.fb.array([]),
+      zipcode: ['', [Validators.required]],
+      idnumber: ['', [Validators.required]],
+      state: [1],
+      customFields: this.fb.array([]),
+      country: ['', [Validators.required]],
+      province: ['', [Validators.required]],
+      city: ['', [Validators.required]],
+
+    });
+  }
+isInvalid(controlName: string): boolean {
+  const control = this.customerform.get(controlName);
+  return !!(control && control.invalid && (control.dirty || control.touched));
+}
+
+
+  ngOnInit(): void {
+
+    this.customersS.getCountries().subscribe((res: any) => {
+      this.countries = res;
+      console.log(this.countries);
+
+      this.phonecodes = res.map((c: any) => (c.phone_code ? { name: c.phone_code } : null)).filter(Boolean)  .sort((a: any, b: any) => Number(a.name) - Number(b.name));;
+    });
+
+    this.templateS.getall("customers").subscribe((res: any) => {
+      this.templates = [];
+
+      res.forEach((t: { customfields: string; }) => {
+        if (t.customfields) {
+          const fields = JSON.parse(t.customfields);
+          fields.forEach((f: any) => {
+            this.templates.push({
+              label: f.label,
+              type: f.type,
+              required: f.required
+            });
+          });
+        }
+      });
+
+      if (!this.itemData || !this.itemData.id) {
+        this.initCustomFields();
+      }
+    });
+  }
+
+
+onCountrySelected(e:any){
+ this.customerform.patchValue({country: e.name});
+  this.customersS.getStates(e.name).subscribe((states: any) => {
+    this.states = states;
+    console.log(this.states);
+  });
+}
+onStateSelected(e:any){
+ 
+  this.customerform.patchValue({province: e.name});
+  this.customersS.getCities(e.name).subscribe((cities: any) => {
+    this.cities = cities;
+  });
+}
+onCitySelected(e:any){
+  this.customerform.patchValue({city: e.name});
+}
+
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['itemData'] && this.itemData) {
+      this.setFormData(this.itemData);
+      console.log(this.itemData);
+    }
+  }
+
+  get customFields() {
+    return this.customerform.get('customFields') as FormArray;
+  }
+
+  addCustomField(fieldData: any = null) {
+    const field = this.fb.group({
+      label: [fieldData?.label || '', Validators.required],
+      type: [fieldData?.type || 'text', Validators.required ],
+       required: [{ value: fieldData?.required || false, disabled: true }],
+      value: [fieldData?.value || '',fieldData?.required ? Validators.required : []] 
+    });
+    this.customFields.push(field);
+  }
+
+
+  initCustomFields() {
+    this.customFields.clear();
+    this.templates.forEach(template => {
+      this.addCustomField({ ...template, value: '' });
+    });
+  }
+
+  setFormData(data: any) {
+    this.customerform.reset({
+      id: null,
+      name: '',
+      lastname: '',
+      email: '',
+      address: '',
+      idcity: '',
+      phone: '',
+      phonecode: '+593',
+      zipcode: '',
+      idnumber: '',
+      state: 1,
+      country: '',
+      province: '',
+      city: '',
+    });
+
+    this.customFields.clear();
+
+   this.phones.clear();
+
+if (data.phones && Array.isArray(data.phones)) {
+  data.phones.forEach((p: any) => this.addPhone({phone: p.number, phonecode: p.code}));
+} else {
+  this.addPhone(); 
+}
+   this.customersS.getStates(data.city.state.country.name).subscribe((states: any) => {
+    this.states = states;
+  });
+  this.customersS.getCities(data.city.state.name).subscribe((cities: any) => {
+    this.cities = cities;
+  });
+
+    this.customerform.patchValue({
+      id: data.id || null,
+      name: data.name || '',
+      
+      lastname: data.lastname || '',
+      email: data.email || '',
+      address: data.address || '',
+      idcity: data.idcity || '',
+      phone: data.phone || '',
+      phonecode: data.phonecode || '+593',
+      zipcode: data.zipcode || '',
+      idnumber: data.idnumber || '',
+      state: data.state || 1,
+      country: data.city.state.country.name || '',
+      province: data.city.state.name || '',
+      city: data.city.name || '',
+    });
+
+    const itemFields = data.customfields || []; 
+
+    this.templates.forEach(template => {
+      const match = itemFields.find((cf: any) => cf.label === template.label);
+      this.addCustomField({
+        ...template,
+        value: match ? match.value : '' 
+      });
+    });
+  }
+
+  onSubmit() {
+    console.log(this.customerform.value);
+    if (this.customerform.valid) {
+      const payload = this.customerform.value;
+
+      this.customersS.createcustomer(payload).subscribe({
+        
+        next: () => {
+          console.log(payload)
+         Swal.fire({
+  position: 'center',
+  icon: 'success',
+  title: 'Guardado correctamente',
+  showConfirmButton: false,
+  timer: 1500,
+}).then(() => {
+  this.formSubmit.emit();
+});
+
+        },
+        error: () => {
+          Swal.fire({
+            position: 'center',
+            icon: 'error',
+            title: 'Error al guardar',
+            showConfirmButton: false,
+            timer: 1500,
+          });
+        }
+      });
+    }
+  }
+
+
+  get phones(): FormArray {
+  return this.customerform.get('phones') as FormArray;
+}
+
+addPhone(phoneData: any = null) {
+  const phoneGroup = this.fb.group({
+    phonecode: [phoneData?.phonecode || '+593', Validators.required],
+    phone: [phoneData?.phone || '', [Validators.required, Validators.minLength(1), Validators.pattern(/^\d+$/) ]],
+  });
+  this.phones.push(phoneGroup);
+}
+
+removePhone(index: number) {
+  this.phones.removeAt(index);
+}
+
+}

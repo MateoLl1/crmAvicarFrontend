@@ -44,19 +44,37 @@ export class TableComponent implements OnInit {
 
   hiddenColumns: Set<string> = new Set();
 
- ngOnInit() {
+ngOnInit() {
   const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
   if (savedHidden) {
     this.hiddenColumns = new Set(JSON.parse(savedHidden));
   }
 
-  const savedOrder = localStorage.getItem(`columnOrder_${this.id}`);
-  if (savedOrder) {
-    this.columnOrder = JSON.parse(savedOrder);
+  const savedOrderStr = localStorage.getItem(`columnOrder_${this.id}`);
+  const currentColumns = this.data.length > 0 ? Object.keys(this.data[0]) : [];
+
+  let columnOrder: string[] = [];
+
+  if (savedOrderStr) {
+    columnOrder = JSON.parse(savedOrderStr);
+
+    // Detectar columnas nuevas y añadirlas al final
+    currentColumns.forEach(col => {
+      if (!columnOrder.includes(col)) {
+        columnOrder.push(col);
+      }
+    });
   } else {
-    this.columnOrder = this.data.length > 0 ? Object.keys(this.data[0]) : [];
+    columnOrder = currentColumns;
   }
+
+  this.columnOrder = columnOrder;
+
+  // Guardar el nuevo order actualizado en localStorage
+  localStorage.setItem(`columnOrder_${this.id}`, JSON.stringify(this.columnOrder));
 }
+
+
 
 drop(event: any) {
   moveItemInArray(this.columnOrder, event.previousIndex, event.currentIndex);
