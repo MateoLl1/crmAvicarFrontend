@@ -17,5 +17,5 @@
 </div>
 </div>
 
-<app-table id="customers"  (rowClicked)="onRowClicked($event)" [pagination]="true" [data]="datatable"></app-table>
+<app-table id="customers"  [lastpage]="endpage" (Siguiente)="siguiente()" (Anterior)="anterior()" (buscarchange)="buscar($event)"  (All)="All()" (rowClicked)="onRowClicked($event)" [pagination]="true" [data]="datatable"></app-table>
 

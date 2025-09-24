@@ -25,6 +25,10 @@ datatable: any[] = [];
 itemSelected: any = null;
 itemdata: any = null;
  datap = [];
+ all = false;
+  page = 1
+  endpage = 1
+  search = ''
   ngOnInit(): void {
       this.templateS.getall('customers').subscribe((e: any) => {
       if(e[0]){
@@ -36,9 +40,31 @@ itemdata: any = null;
         this.get()        
 
 }
+All(){
+  this.all = !this.all;
+  this.get()
+}
+buscar(e:any){
+  this.search = e;
+  this.page = 1;
+  this.get()
+}
+siguiente(){
+  this.page = this.page + 1;
+  this.get()
+}
+anterior(){
+  if(this.page > 1){
+    this.page = this.page - 1;
+    this.get()
+  }
+}
+
 get(){
-   this.customerS.getcustomers().subscribe((res:any) => {
+   this.customerS.getcustomers({all: this.all, page: this.page, search: this.search}).subscribe((res:any) => {
     this.data = res.data;
+      this.page = res.current_page;
+        this.endpage = res.last_page;
  this.datatable = this.data.map((item: any) => {
           const datapObj = (this.datap || []).reduce((acc: any, d: any) => {
             acc[d.label] = null;
@@ -113,6 +139,7 @@ get(){
        
 
     });
+    
 }
  new(){
    this.itemdata = {
