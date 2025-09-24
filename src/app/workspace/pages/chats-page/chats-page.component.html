@@ -26,6 +26,48 @@
 
   <section class="chat-body">
     <aside class="chat-list">
+      <div class="list-toolbar" (click)="$event.stopPropagation()">
+        <div class="tb-row">
+          <span class="tb-title">Filtros</span>
+
+          <label class="tb-chip">
+            <mat-icon>person</mat-icon>
+            <select class="chip-select">
+              <option value="">Tipo de cliente</option>
+              <option>Lead</option>
+              <option>Cliente</option>
+              <option>Proveedor</option>
+              <option>Partner</option>
+            </select>
+          </label>
+
+          <label class="tb-chip">
+            <mat-icon>timeline</mat-icon>
+            <select class="chip-select">
+              <option value="">Fase del embudo</option>
+              <option>Nuevo</option>
+              <option>Contactado</option>
+              <option>Calificado</option>
+              <option>Propuesta</option>
+              <option>Cerrado ganado</option>
+              <option>Cerrado perdido</option>
+            </select>
+          </label>
+
+          <label class="tb-chip">
+            <mat-icon>view_kanban</mat-icon>
+            <select class="chip-select">
+              <option value="">Embudo</option>
+              <option>Ventas</option>
+              <option>Soporte</option>
+              <option>Onboarding</option>
+            </select>
+          </label>
+
+          <button class="btn mini ghost tb-clear">Limpiar</button>
+        </div>
+      </div>
+
       <div class="loading" *ngIf="loadingChats()">Cargando…</div>
 
       <div
@@ -83,6 +125,36 @@
 
       <footer class="composer" (click)="$event.stopPropagation()">
         <div class="left-tools">
+          <button class="icon-btn audio">
+            <mat-icon>mic</mat-icon>
+          </button>
+
+          <div class="sticker-wrap">
+            <button class="icon-btn sticker" (click)="toggleStickers($event)">
+              <mat-icon>insert_emoticon</mat-icon>
+            </button>
+
+            <div class="sticker-panel" *ngIf="stickerOpen()">
+              <button
+                class="sticker-item"
+                *ngFor="let s of stickers"
+                (click)="stickerOpen.set(false)"
+              >
+                {{ s }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <textarea
+          class="input"
+          rows="1"
+          placeholder="Escribe un mensaje"
+          [value]="composing()"
+          (input)="composing.set($any($event.target).value)"
+        ></textarea>
+
+        <div class="right-tools">
           <button class="icon-btn clip" (click)="toggleAttach($event)">
             <mat-icon>attach_file</mat-icon>
           </button>
@@ -128,30 +200,6 @@
             <button class="attach-item location">
               <mat-icon>location_on</mat-icon>
               <span>Ubicación</span>
-            </button>
-          </div>
-        </div>
-
-        <textarea
-          class="input"
-          rows="1"
-          placeholder="Escribe un mensaje"
-          [value]="composing()"
-          (input)="composing.set($any($event.target).value)"
-        ></textarea>
-
-        <div class="sticker-wrap">
-          <button class="icon-btn sticker" (click)="toggleStickers($event)">
-            <mat-icon>insert_emoticon</mat-icon>
-          </button>
-
-          <div class="sticker-panel" *ngIf="stickerOpen()">
-            <button
-              class="sticker-item"
-              *ngFor="let s of stickers"
-              (click)="stickerOpen.set(false)"
-            >
-              {{ s }}
             </button>
           </div>
         </div>
