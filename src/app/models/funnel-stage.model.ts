@@ -1,3 +1,5 @@
+import {OpportunityModel} from './model.index';
+
 export interface FunnelStageModel {
   id: number;
   name?: string;
@@ -5,4 +7,5 @@ export interface FunnelStageModel {
   color: string;
   position?: number;
   sale_funnel_id?: number | null;
+  opportunities?: OpportunityModel[];
 }

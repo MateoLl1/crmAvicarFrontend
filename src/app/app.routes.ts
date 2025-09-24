@@ -17,6 +17,7 @@ import {TicketsComponent} from './pages/process/tickets/tickets.component';
 import {RiskComponent} from './pages/operation/risk/risk.component';
 import {FunnelCategoriesComponent} from './pages/operation/funnel-categories/funnel-categories.component';
 import {SaleFunnelsComponent} from './pages/sale-funnel/sale-funnels/sale-funnels.component';
+import {MenuSaleFunnelsComponent} from './components/menu-sale-funnels/menu-sale-funnels.component';
 
 export const routes: Routes = [
   // TODO Rutas temporales
@@ -39,6 +40,7 @@ export const routes: Routes = [
 
   { path: 'process/departures', component: DeparturesComponent },
   { path: 'process/tickets', component: TicketsComponent },
+  { path: 'sale-funnel/sale-funnels', component: MenuSaleFunnelsComponent },
 
   { path: 'sale-funnel/sale-funnels/:id', component: SaleFunnelsComponent },
 ];

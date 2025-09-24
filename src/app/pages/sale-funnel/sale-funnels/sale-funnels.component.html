@@ -1,30 +1,32 @@
-<!--<div class="button-group d-flex gap-2">-->
-<!--  <app-menu-sale-funnels></app-menu-sale-funnels>-->
-<!--  <button class="btn btn-primary" (click)="toggleEdit()">-->
-<!--    Edit-->
-<!--  </button>-->
-<!--  <button *ngIf="showEdition" (click)="getStageByFunnel()" class="btn btn-primary d-flex align-items-center justify-content-center"-->
-<!--          data-bs-toggle="modal"-->
-<!--          data-bs-target="#modal">-->
-<!--    <mat-icon>add</mat-icon> Add Funnel Stages-->
-<!--  </button>-->
-<!--</div>-->
+<div class="button-group d-flex gap-2">
+  <app-menu-sale-funnels></app-menu-sale-funnels>
+  <button class="btn btn-primary" (click)="toggleEdit()">
+    Edit
+  </button>
+  <button *ngIf="showEdition" (click)="getStageByFunnel()" class="btn btn-primary d-flex align-items-center justify-content-center"
+          data-bs-toggle="modal"
+          data-bs-target="#modal">
+    <mat-icon>add</mat-icon> Add Funnel Stages
+  </button>
+</div>
 
 
 <div class="d-flex" style="width: 100%; height: 100vh;">
-<!--  <div class="side-panel">-->
-<!--    <div class="opacity-75 pb-3">-->
-<!--      <h2>SOURCES OF LEADS</h2>-->
-<!--      <p>-->
-<!--        There are no lead generation sources.-->
-<!--        Add sources to capture new opportunities and send them to the sales funnel.-->
-<!--      </p>-->
-<!--    </div>-->
-<!--    <button class="btn btn-primary d-block m-auto d-flex align-items-center justify-content-center gap-2">-->
-<!--      <mat-icon>add</mat-icon> Add Sources-->
-<!--    </button>-->
-<!--  </div>-->
-
+  <div class="side-panel">
+    <div class="opacity-75 pb-3">
+      <h2>SOURCES OF LEADS</h2>
+      <p>
+        There are no lead generation sources.
+        Add sources to capture new opportunities and send them to the sales funnel.
+      </p>
+    </div>
+    <button class="btn btn-primary d-block m-auto d-flex align-items-center justify-content-center gap-2"
+            data-bs-toggle="modal"
+            data-bs-target="#modalLeads">
+      <mat-icon>add</mat-icon> Add Sources
+    </button>
+  </div>
+  <!-- Inicio del Embudo  -->
   <div class="d-flex gap-4 m-4" style="width: 100%;">
     <div class="flex-grow-1">
       <!-- Inicio Nombre del Embudo  -->
@@ -42,6 +44,8 @@
                 <div class="stage-name d-flex align-items-center justify-content-center gap-3 fw-bold text-black p-3"
                      [ngStyle]="{'background-color': stage.color}">
                   <p class="m-0 d-inline">{{ stage.name }}</p>
+                  <mat-icon>more_vert</mat-icon>
+
                   <div *ngIf="showEdition"
                        class="example-palette-button"
                        ngx-colors-trigger
@@ -50,6 +54,57 @@
                     <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="palette"></mat-icon>
                   </div>
                 </div>
+              <!--       opportunities         -->
+                <div class="p-2 d-flex flex-column gap-2"
+                     (dragover)="onDragOver($event)"
+                     (drop)="onDropLead($event, stage)">
+                  <div
+                    class="trello-card"
+                    *ngFor="let opportunity of stage.opportunities; let j = index"
+                    draggable="true"
+                    (dragstart)="onDragStartLead($event, opportunity, stage, j)">
+                    <div class="d-flex justify-content-between">
+                      <h6 class="mb-1 fw-semibold" style="max-width: 80%">{{ opportunity.lead?.name! }}</h6>
+                      <mat-icon> phone</mat-icon>
+                    </div>
+
+                    <p>{{ opportunity.lead?.phone! }}</p>
+
+                    <div class="d-flex justify-content-between">
+                      <small class="text-muted">Date</small>
+                      <small class="text-muted">{{ opportunity.lead?.created_at! }}</small>
+                    </div>
+                    <p>Leads #{{ opportunity.id }}</p>
+                    <div class="d-flex justify-content-between">
+                      <p>Vendedor</p>
+<!--                      <p>{{ opportunity.vendedor }}</p>-->
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <p>Fecha</p>
+<!--                      <p>{{ opportunity.hora }}</p>-->
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <p>Etiqueta</p>
+<!--                      <p>{{ opportunity.etiqueta }}</p>-->
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <p>Tipo de Cliente</p>
+<!--                      <p>{{ opportunity.prioridad }}</p>-->
+                    </div>
+                    <div class="d-flex gap-2">
+                      <mat-icon>event</mat-icon>
+                      <mat-icon>description</mat-icon>
+                      <mat-icon>label</mat-icon>
+                      <mat-icon>bar_chart</mat-icon>
+                      <mat-icon>mail_outline</mat-icon>
+                      <mat-icon>print</mat-icon>
+                      <mat-icon>delete</mat-icon>
+                      <mat-icon>search</mat-icon>
+                    </div>
+                    <small class="text-muted">Valor de la cotización</small>
+                  </div>
+                </div>
+
               </div>
             </div>
           </div>
@@ -57,10 +112,9 @@
       </div>
     </div>
   </div>
-  <!-- form stage -->
+  <!-- Fin del Embudo  -->
 
-
-  <!-- Modal -->
+  <!-- Modal Funnel stage -->
   <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
@@ -187,6 +241,37 @@
             </table>
           </div>
           <!-- END   LIST    -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal upload LEADS -->
+  <div class="modal fade" id="modalLeads" tabindex="-1" aria-labelledby="modalLeadsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="modalLeadsLabel">UPLOAD LEADS</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+
+          <div class="icons-import col-md-4">
+            <div class="card card-icon text-white shadow-lg border-0 text-center"
+                 style="background:#1D6F42; cursor:pointer;"
+                 (click)="fileInput.click()">
+              <div class="card-body d-flex justify-content-center align-items-center flex-column">
+                <img class="icon" src="icons/excel.svg" alt="excel">
+              </div>
+            </div>
+
+            <input type="file"
+                   #fileInput
+                   (change)="onFileSelected($event)"
+                   hidden
+                   accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            >
+          </div>
         </div>
       </div>
     </div>

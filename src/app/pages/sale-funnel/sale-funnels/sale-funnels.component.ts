@@ -1,14 +1,14 @@
-import {Component, OnInit, signal, } from '@angular/core';
+import {Component, OnInit, signal, ViewChild, ElementRef} from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
 import {SaleFunnelService} from '../../../services/sale-funnel.service';
-import {FunnelStageModel} from '../../../models/model.index';
+import {FunnelStageModel, OpportunityModel} from '../../../models/model.index';
 import {NgForOf, NgIf, NgOptimizedImage, NgStyle} from '@angular/common';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
 import {MenuSaleFunnelsComponent} from '../../../components/menu-sale-funnels/menu-sale-funnels.component';
 import {FunnelStageService} from '../../../services/funnel-stage.service';
 import {NgxColorsModule} from 'ngx-colors';
-import {CdkDrag, CdkDropList} from '@angular/cdk/drag-drop';
+import {LeadService} from '../../../services/lead.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -24,14 +24,13 @@ import { ActivatedRoute } from '@angular/router';
     MenuSaleFunnelsComponent,
     NgStyle,
     NgxColorsModule,
-    CdkDrag,
-    CdkDropList,
     NgOptimizedImage
   ],
   templateUrl: './sale-funnels.component.html',
   styleUrl: './sale-funnels.component.css'
 })
 export class SaleFunnelsComponent implements OnInit {
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
   stages: FunnelStageModel[] = [];
   selectedStage: FunnelStageModel | null = null;
@@ -41,9 +40,17 @@ export class SaleFunnelsComponent implements OnInit {
   showEdition: boolean = false;
   searchTerm: string = '';
   state: string = '1';
-  id: string | null = null;
+  saleFunnelId!: number;
+
+  draggedLead: OpportunityModel | null = null;
+  sourceStage: FunnelStageModel | null = null;
+  sourceLeadIndex: number | null = null;
   constructor(private saleFunnelService: SaleFunnelService,
-              private funnelStageService: FunnelStageService) {
+              private funnelStageService: FunnelStageService,
+              private leadService: LeadService,
+              private route: ActivatedRoute
+
+  ) {
   }
   color:string = '#81D4FA';
 
@@ -51,18 +58,24 @@ export class SaleFunnelsComponent implements OnInit {
     new FormGroup({
       name: new FormControl('', [Validators.required]),
       color: new FormControl('#81D4FA', [Validators.required]),
-      sale_funnel_id: new FormControl(this.id, [Validators.required])
+      sale_funnel_id: new FormControl(this.saleFunnelId, [Validators.required])
     })
   );
   ngOnInit() {
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      if (id) {
+        this.saleFunnelId = +id;
+        this.getStageByFunnel();
+      }
+    });
     this.getStageByFunnel()
   }
 
   getStageByFunnel(){
-    this.saleFunnelService.stageBySaleFunnel(1, this.searchTerm, this.state).subscribe({
+    this.saleFunnelService.stageBySaleFunnel(this.saleFunnelId, this.searchTerm, this.state).subscribe({
       next: (response) => {
         this.stages = response.data;
-        console.log('Stages:', this.stages);
       },
       error: (err) => {
         console.error('Error al cargar stages', err);
@@ -71,8 +84,8 @@ export class SaleFunnelsComponent implements OnInit {
   }
 
   onSubmit(funnelStage: FunnelStageModel) {
+    funnelStage['sale_funnel_id'] = this.saleFunnelId;
     if (this.selectedStage?.id) {
-      console.log()
       this.updateStage(this.selectedStage.id, funnelStage);
     } else {
       this.createStage(funnelStage);
@@ -124,7 +137,6 @@ export class SaleFunnelsComponent implements OnInit {
     } else {
       this.selectedStage = stage;
     }
-    console.log(this.selectedStage)
     this.showForm = false;
     this.formStage().reset();
   }
@@ -165,13 +177,15 @@ export class SaleFunnelsComponent implements OnInit {
   }
 
   onDragOver(event: DragEvent) {
-    event.preventDefault(); // necesario para permitir drop
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer!.dropEffect = 'move'; // 👈 importante
   }
 
   onDrop(index: number) {
     if (this.draggedIndex === null) return;
 
-    // bloquear primero y últimos 2
+    // bloquea primero y últimos 2
     if (index === 0 || index >= this.stages.length - 2 ||
       this.draggedIndex === 0 || this.draggedIndex >= this.stages.length - 2) {
       this.draggedIndex = null;
@@ -221,7 +235,6 @@ export class SaleFunnelsComponent implements OnInit {
 
   updateStageColor(index: number, color: string | undefined) {
     if (!color) return;
-    console.log(color)
     const stage = { ...this.stages[index], color };
     this.stages[index].color = color;
     this.funnelStageService.update(stage.id, stage).subscribe({
@@ -241,4 +254,61 @@ export class SaleFunnelsComponent implements OnInit {
     const yiq = (r * 299 + g * 587 + b * 114) / 1000;
     return yiq >= 128 ? 'black' : 'white';
   }
+
+
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files?.length) return;
+
+    const file = input?.files[0];
+
+    this.leadService.store(file, 1).subscribe({
+      next: response => {
+        this.getStageByFunnel();
+      },
+      error: err => console.log(err)
+    });
+  }
+
+  onDragStartLead(event: DragEvent, opportunity: OpportunityModel, stage: FunnelStageModel, index: number) {
+    console.log('Drag Start:', opportunity, 'from stage', stage.name);
+    this.draggedLead = opportunity;
+    this.sourceStage = stage;
+    this.sourceLeadIndex = index;
+
+    // ahora sí, TypeScript reconoce dataTransfer
+    event.dataTransfer?.setData('text/plain', opportunity.id!.toString());
+    event.dataTransfer!.effectAllowed = 'move';
+  }
+
+
+  onDropLead(event: DragEvent, targetStage: FunnelStageModel) {
+    event.preventDefault();
+    event.stopPropagation();
+    console.log('Drop ejecutado')
+    if (!this.draggedLead || !this.sourceStage) return;
+
+    console.log('Drop ejecutado en:', targetStage.name);
+
+    // quitar del stage original
+    if (this.sourceStage.opportunities && Array.isArray(this.sourceStage.opportunities)) {
+      this.sourceStage.opportunities.splice(this.sourceLeadIndex!, 1);
+    }
+
+    // agregar al nuevo stage
+    targetStage.opportunities = targetStage.opportunities || [];
+    targetStage.opportunities.push(this.draggedLead);
+
+    // actualizar backend (descomenta esto)
+    // this.leadService.updateOpportunityStage(this.draggedLead.id!, targetStage.id).subscribe({
+    //   next: () => console.log("Lead movido a otro stage"),
+    //   error: err => console.error(err)
+    // });
+
+    this.draggedLead = null;
+    this.sourceStage = null;
+    this.sourceLeadIndex = null;
+  }
+
+
 }

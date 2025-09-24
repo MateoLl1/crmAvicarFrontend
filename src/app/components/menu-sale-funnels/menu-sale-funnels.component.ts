@@ -124,7 +124,6 @@ export class MenuSaleFunnelsComponent implements OnInit{
 
     const formValue = this.formFunnel().value as Partial<SaleFunnelModel>;
 
-    // Comprobar si hubo cambios
     const hasChanges =
       funnel.name !== formValue.name ||
       funnel.description !== formValue.description ||
@@ -143,13 +142,23 @@ export class MenuSaleFunnelsComponent implements OnInit{
 
     this.saleFunnelService.update(funnel.id, updated).subscribe({
       next: () => {
+        const categoryId = updated.funnel_category_id ?? 0;
+        const categoryFunnels = this.groupedFunnels[categoryId];
+
+        if (categoryFunnels) {
+          const index = categoryFunnels.findIndex(f => f.id === updated.id);
+          if (index > -1) {
+            categoryFunnels[index] = updated;
+          }
+        }
+
         this.editingFunnels.delete(funnel?.id!);
         this.currentEditing = null;
-        this.getSaleFunnels();
       },
       error: err => console.error(err)
     });
   }
+
 
 
   deleteSaleFunnel(id: number): void {
@@ -204,8 +213,9 @@ export class MenuSaleFunnelsComponent implements OnInit{
   selectedFunnel: SaleFunnelModel | null = null;
 
   selectFunnel(funnel: SaleFunnelModel) {
-    this.selectedFunnel = funnel;
+    // this.selectedFunnel = funnel;
     this.showAccordion = false;
+    this.router.navigate([`/sale-funnel/sale-funnels/${funnel.id}`]);
 
   }
   toggleAccordion() {
