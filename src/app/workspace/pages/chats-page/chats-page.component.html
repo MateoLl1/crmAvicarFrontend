@@ -1,1 +1,96 @@
-<p>chats-page works!</p>
+<section class="chat-wrap">
+  <header class="chat-head">
+    <div class="left">
+      <h2>Chats</h2>
+      <select
+        #instSel
+        class="inst-select"
+        [value]="instanceName() || ''"
+        (change)="onChangeInstance(instSel.value)"
+      >
+        <option *ngFor="let i of instances()" [value]="i.external_key">
+          {{ i.display_name }} · +{{ i.phone_number }}
+        </option>
+      </select>
+    </div>
+
+    <div class="right">
+      <input
+        #q
+        class="search"
+        type="text"
+        placeholder="Buscar…"
+        [value]="search()"
+        (input)="search.set(q.value)"
+      />
+      <button class="btn ghost" (click)="loadChats()">Actualizar</button>
+    </div>
+  </header>
+
+  <section class="chat-body">
+    <aside class="chat-list">
+      <div class="loading" *ngIf="loadingChats()">Cargando…</div>
+
+      <div
+        class="item"
+        *ngFor="let c of filteredChats(); trackBy: trackByJid"
+        (click)="selectChat(c)"
+        [class.active]="selectedChat()?.remoteJid === c.remoteJid"
+      >
+        <div class="avatar"></div>
+        <div class="meta">
+          <div class="name">{{ jidToTitle(c) }}</div>
+          <div class="jid">{{ c.remoteJid }}</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="chat-main" *ngIf="selectedChat(); else empty">
+      <header class="conv-head">
+        <div class="title">{{ jidToTitle(selectedChat()!) }}</div>
+        <div class="sub">{{ selectedChat()!.remoteJid }}</div>
+      </header>
+
+      <div class="msg-scroll">
+        <div class="loading" *ngIf="loadingMessages()">Cargando mensajes…</div>
+
+        <ng-container *ngIf="messages() as msg">
+          <div
+            class="bubble"
+            *ngFor="let r of msg.records; trackBy: recordKeyId"
+            [class.me]="isFromMe(r)"
+          >
+            <div class="text">{{ recordText(r) }}</div>
+            <div class="time">{{ recordTime(r) }}</div>
+          </div>
+        </ng-container>
+      </div>
+
+      <footer class="composer">
+        <textarea
+          #msgBox
+          class="input"
+          rows="1"
+          placeholder="Escribe un mensaje"
+          [value]="composing()"
+          (input)="composing.set(msgBox.value)"
+          (keydown)="onComposerKeydown($event)"
+        ></textarea>
+        <button
+          class="btn primary"
+          (click)="sendMessage()"
+          [disabled]="sending() || !composing().trim()"
+        >
+          <mat-icon>send</mat-icon>
+          Enviar
+        </button>
+      </footer>
+    </main>
+
+    <ng-template #empty>
+      <main class="chat-main empty">
+        <div class="placeholder">Selecciona un chat para empezar</div>
+      </main>
+    </ng-template>
+  </section>
+</section>

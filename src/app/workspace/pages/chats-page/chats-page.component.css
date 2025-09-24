@@ -1,0 +1,182 @@
+/* Layout general: header + cuerpo */
+.chat-wrap {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  gap: 12px;
+}
+
+/* Head */
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chat-head h2 {
+  margin: 0 12px 0 0;
+}
+.left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inst-select,
+.search {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  min-width: 260px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.ghost {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+}
+.btn.primary {
+  background: #0ea5e9;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Cuerpo: lista a la izquierda + pane de chat */
+.chat-body {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 12px;
+  min-height: 0; /* importante para que .msg-scroll crezca correctamente */
+}
+
+/* Lista */
+.chat-list {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  overflow: auto;
+}
+.chat-list .loading {
+  padding: 12px;
+  color: #6b7280;
+}
+.chat-list .item {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+}
+.chat-list .item:hover {
+  background: #f8fafc;
+}
+.chat-list .item.active {
+  background: #eff6ff;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #dbeafe, #bfdbfe);
+}
+.meta .name {
+  font-weight: 700;
+}
+.meta .jid {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Pane principal: estilo WhatsApp Web */
+.chat-main {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  display: grid;
+  grid-template-rows: auto 1fr auto; /* header, mensajes (scroll), composer */
+  min-height: 0; /* para que la zona scroll use el espacio disponible */
+}
+.chat-main.empty {
+  place-items: center;
+}
+.placeholder {
+  color: #64748b;
+}
+
+.conv-head {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.conv-head .title {
+  font-weight: 700;
+}
+.conv-head .sub {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Zona de mensajes con scroll */
+.msg-scroll {
+  overflow: auto;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  background: #efeae2; /* tono claro como WhatsApp web */
+}
+
+/* Burbujas */
+.bubble {
+  max-width: 70%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  justify-self: start;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.03);
+}
+.bubble.me {
+  background: #d9fdd3;
+  border-color: #bdf5b5;
+  justify-self: end;
+}
+.bubble .text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.bubble .time {
+  font-size: 11px;
+  color: #667085;
+  margin-top: 4px;
+  text-align: right;
+}
+
+/* Composer fijo abajo */
+.composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #f1f5f9;
+  background: #f6f6f6;
+}
+.input {
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 10px 12px;
+  resize: none;
+  background: #fff;
+}

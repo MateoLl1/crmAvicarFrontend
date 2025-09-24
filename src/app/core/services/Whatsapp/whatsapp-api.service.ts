@@ -2,7 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environments } from '../../../environments/environment.development';
 import { Observable } from 'rxjs';
-import { CreateWaAccountPayload, WaAccount } from '../../interfaces/whatsapp.interfaces';
+import { CreateWaAccountPayload, WaAccount, WhatsappContacts, WhatsappSendMessage } from '../../interfaces/whatsapp.interfaces';
+import { WhatsappMessages } from '../../interfaces/whatsapp.messages.interfaces';
 
 export type WaConnState = 'connecting' | 'open' | 'close' | 'qr' | string;
 
@@ -40,5 +41,22 @@ export class WhatsappApiService {
     return this.http.delete<{ message: string; provider?: unknown }>(
       `${this.base}/instance/delete/${encodeURIComponent(instanceName)}`
     );
+  }
+
+  findChats(instanceName: string, body: { search: string; page: number; pageSize: number; onlyWithMessages: boolean }): Observable<WhatsappContacts[]> {
+    return this.http.post<WhatsappContacts[]>(`${this.base}/chat/findChats/${encodeURIComponent(instanceName)}`, body);
+  }
+
+  findMessages(instanceName: string, body: { remoteJid: string; limit: number; cursor: string | null }): Observable<WhatsappMessages> {
+    return this.http.post<WhatsappMessages>(`${this.base}/chat/findMessages/${encodeURIComponent(instanceName)}`, body);
+  }
+
+  sendText(instanceName: string, toE164OrRemote: string, text: string, linkPreview = false): Observable<WhatsappSendMessage> {
+    const num = toE164OrRemote.includes('@') ? toE164OrRemote.replace('@s.whatsapp.net', '').replace(/[^\d]/g, '') : toE164OrRemote.replace(/[^\d]/g, '');
+    return this.http.post<WhatsappSendMessage>(`${this.base}/message/sendText/${encodeURIComponent(instanceName)}`, {
+      number: num,
+      text,
+      linkPreview
+    });
   }
 }
