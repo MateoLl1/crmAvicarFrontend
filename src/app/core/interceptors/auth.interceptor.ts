@@ -14,23 +14,27 @@ export const authInterceptor: HttpInterceptorFn = (
 ): Observable<HttpEvent<any>> => {
   const authService = inject(AuthService);
   const token = authService.getToken();
+  const tenant = 'tenant_000001';
 
-  // Si hay token, clonar request con Authorization
-  if (token) {
-    const authReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
-      }
-    });
-    return next(authReq);
+  let headers = req.headers;
+
+  if (!headers.has('Accept')) {
+    headers = headers.set('Accept', 'application/json');
+  }
+  if (token && !headers.has('Authorization')) {
+    headers = headers.set('Authorization', `Bearer ${token}`);
+  }
+  if (tenant && !headers.has('X-Tenant')) {
+    headers = headers.set('X-Tenant', tenant);
   }
 
-  // Si no hay token (ej: login), no clonar nada
-  const cleanReq = req.clone({
-    setHeaders: {
-      Accept: 'application/json'
-    }
-  });
-  return next(cleanReq);
+  const hasBody = req.method !== 'GET' && req.method !== 'HEAD' && req.body != null;
+  const isMultipart = typeof FormData !== 'undefined' && req.body instanceof FormData;
+  const isBlob = typeof Blob !== 'undefined' && req.body instanceof Blob;
+  if (hasBody && !isMultipart && !isBlob && !headers.has('Content-Type')) {
+    headers = headers.set('Content-Type', 'application/json');
+  }
+
+  const authReq = req.clone({ headers });
+  return next(authReq);
 };

@@ -1,0 +1,192 @@
+:host {
+  display: block;
+}
+
+/* Layout principal */
+.ls-wrap {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+  padding: 16px;
+}
+
+/* Header con título + descripción a la izquierda y botón a la derecha */
+.ls-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+}
+
+.ls-head .title-block {
+  max-width: 920px;
+}
+
+.ls-head h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ls-head .desc {
+  margin: 0;
+  color: #5f6368;
+  line-height: 1.35;
+  font-size: 13.5px;
+}
+
+.btn-primary {
+  align-self: center;
+  border: 1px solid transparent;
+  background: #1976d2;
+  color: #fff;
+  line-height: 32px;
+}
+.btn-primary:hover {
+  background: #1565c0;
+}
+.btn-primary mat-icon {
+  margin-right: 6px;
+}
+
+/* Panel izquierdo */
+.left-panel {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.small-title {
+  margin: 4px 0 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.box {
+  padding: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.box .box-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.box .muted {
+  color: #5f6368;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chip.ghost {
+  opacity: 0.6;
+  border: 1px dashed rgba(0, 0, 0, 0.2);
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 16px;
+  cursor: not-allowed;
+}
+.chip.link {
+  border: 1px solid rgba(25, 118, 210, 0.25);
+  color: #1976d2;
+  background: rgba(25, 118, 210, 0.06);
+  padding: 4px 10px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.chip.link:hover {
+  background: rgba(25, 118, 210, 0.12);
+}
+
+/* Fuentes conectadas */
+.connected {
+  margin-top: 16px;
+}
+.connected-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.conn-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  background: #fafafa;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #e0e0e0;
+}
+.icon.wa {
+  background: #25d366;
+} /* WhatsApp */
+
+.meta {
+  display: grid;
+  gap: 2px;
+}
+.meta .name {
+  font-weight: 600;
+  line-height: 1.2;
+}
+.meta .note {
+  font-size: 12px;
+  color: #5f6368;
+}
+
+.btn-add {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px dashed rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.btn-add:hover {
+  background: #f5f5f5;
+}
+
+/* Canvas derecho */
+.canvas {
+  min-height: 420px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+.empty-state {
+  color: #5f6368;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .ls-wrap {
+    grid-template-columns: 1fr;
+  }
+}

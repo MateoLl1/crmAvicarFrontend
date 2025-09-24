@@ -1,8 +1,15 @@
+:host {
+  display: block;
+}
+
+/* Contenedor general del diálogo */
 .dlg {
   display: grid;
   grid-template-rows: auto 1fr;
   height: 100%;
 }
+
+/* Header */
 .dlg-head {
   display: flex;
   align-items: flex-end;
@@ -16,42 +23,47 @@
   align-items: center;
   gap: 10px;
 }
-.logo {
+
+/* Logo WhatsApp */
+.logo-wa {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: #dcfce7;
+  border-radius: 8px;
+  background: #25d366;
+  position: relative;
+  overflow: hidden;
 }
+.logo-wa::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3.2c7.05 0 12.8 5.74 12.8 12.8S23.05 28.8 16 28.8c-2.3 0-4.46-.6-6.34-1.74L3.2 28.8l1.77-6.3A12.68 12.68 0 0 1 3.2 16C3.2 8.94 8.95 3.2 16 3.2Zm0-1.6C8.06 1.6 1.6 8.06 1.6 16c0 2.22.52 4.32 1.45 6.19L0 32l9.99-3.1A14.34 14.34 0 0 0 16 30.4c7.94 0 14.4-6.46 14.4-14.4S23.94 1.6 16 1.6Zm6.46 18.42c-.35-.18-2.08-1.02-2.41-1.13-.32-.12-.55-.18-.78.18-.23.35-.9 1.12-1.11 1.35-.21.23-.41.26-.76.09-.35-.18-1.49-.55-2.85-1.76-1.05-.94-1.76-2.1-1.96-2.45-.2-.35-.02-.54.15-.71.16-.16.35-.41.53-.61.18-.2.24-.35.35-.59.12-.23.06-.44-.03-.62-.09-.18-.78-1.88-1.07-2.58-.28-.69-.57-.6-.78-.6-.2 0-.44-.02-.67-.02-.23 0-.62.09-.95.44-.32.35-1.26 1.23-1.26 3 0 1.76 1.29 3.47 1.47 3.71.18.23 2.54 3.88 6.16 5.29.86.37 1.53.59 2.05.76.86.28 1.64.24 2.26.15.69-.1 2.08-.85 2.37-1.67.29-.82.29-1.52.2-1.67-.09-.15-.32-.24-.67-.41Z'/></svg>")
+    center/contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3.2c7.05 0 12.8 5.74 12.8 12.8S23.05 28.8 16 28.8c-2.3 0-4.46-.6-6.34-1.74L3.2 28.8l1.77-6.3A12.68 12.68 0 0 1 3.2 16C3.2 8.94 8.95 3.2 16 3.2Zm0-1.6C8.06 1.6 1.6 8.06 1.6 16c0 2.22.52 4.32 1.45 6.19L0 32l9.99-3.1A14.34 14.34 0 0 0 16 30.4c7.94 0 14.4-6.46 14.4-14.4S23.94 1.6 16 1.6Zm6.46 18.42c-.35-.18-2.08-1.02-2.41-1.13-.32-.12-.55-.18-.78.18-.23.35-.9 1.12-1.11 1.35-.21.23-.41.26-.76.09-.35-.18-1.49-.55-2.85-1.76-1.05-.94-1.76-2.1-1.96-2.45-.2-.35-.02-.54.15-.71.16-.16.35-.41.53-.61.18-.2.24-.35.35-.59.12-.23.06-.44-.03-.62-.09-.18-.78-1.88-1.07-2.58-.28-.69-.57-.6-.78-.6-.2 0-.44-.02-.67-.02-.23 0-.62.09-.95.44-.32.35-1.26 1.23-1.26 3 0 1.76 1.29 3.47 1.47 3.71.18.23 2.54 3.88 6.16 5.29.86.37 1.53.59 2.05.76.86.28 1.64.24 2.26.15.69-.1 2.08-.85 2.37-1.67.29-.82.29-1.52.2-1.67-.09-.15-.32-.24-.67-.41Z'/></svg>")
+    center/contain no-repeat;
+}
+
 .titles h3 {
   margin: 0;
+  font-weight: 800;
 }
 .muted {
   color: #6b7280;
-  font-weight: 500;
+  font-weight: 600;
 }
 .sub {
   margin: 0;
   color: #6b7280;
   font-size: 12px;
 }
-.tabs {
+
+.head-actions {
   display: flex;
   gap: 8px;
 }
-.tab {
-  padding: 6px 10px;
-  border: 1px solid #e5e7eb;
-  border-radius: 999px;
-  background: #fff;
-  font-weight: 700;
-  cursor: pointer;
-}
-.tab.active {
-  border-color: #bfdbfe;
-  background: #eff6ff;
-  color: #1d4ed8;
-}
 
+/* Cuerpo */
 .dlg-body {
   padding: 12px;
   overflow: auto;
@@ -59,6 +71,8 @@
   display: grid;
   gap: 12px;
 }
+
+/* Cards */
 .card {
   background: #fff;
   border: 1px solid #e5e7eb;
@@ -67,11 +81,19 @@
   display: grid;
   gap: 8px;
 }
+.card.soft {
+  background: #fcfdff;
+}
 .card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
+h4 {
+  margin: 0;
+}
+
+/* Botones */
 .btn {
   border: 0;
   border-radius: 8px;
@@ -103,31 +125,55 @@
   padding: 6px 10px;
 }
 
-.inline {
-  display: flex;
-  align-items: center;
+/* -------- Fila de alta -------- */
+.add-form.compact {
+  display: grid;
+  grid-template-columns:
+    minmax(180px, 1.3fr) /* nombre */
+    minmax(170px, 1.1fr) /* país */
+    72px /* prefijo visual */
+    minmax(190px, 1.1fr) /* número */
+    minmax(180px, 1fr); /* embudo */
   gap: 8px;
-}
-.inline input {
-  padding: 8px 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
+  align-items: center;
 }
 
-.add-form {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr auto auto;
-  gap: 8px;
-  align-items: center;
-}
-.add-form input,
-.add-form select {
+.field {
   padding: 8px 10px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   width: 100%;
+  background: #fff;
 }
 
+/* Prefijo */
+.prefix {
+  text-align: center;
+  font-weight: 700;
+  background: #f9fafb;
+  border: 1px dashed #d1d5db;
+}
+
+/* Acciones ABAJO y a la derecha */
+.actions.bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+/* Mensajes debajo ocupando todo el ancho */
+.preview {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: #334155;
+}
+.preview.err {
+  color: #b91c1c;
+}
+
+/* Tabla */
 .table-wrap {
   overflow: auto;
 }
@@ -145,6 +191,7 @@
   text-align: right;
 }
 
+/* Estados */
 .state {
   padding: 4px 8px;
   border-radius: 999px;
@@ -165,7 +212,12 @@
   background: #fee2e2;
   color: #991b1b;
 }
+.state.inline {
+  display: inline-block;
+  transform: translateY(-1px);
+}
 
+/* Tip / Ayuda */
 .tip {
   display: flex;
   gap: 8px;
@@ -176,7 +228,61 @@
   border-radius: 8px;
   padding: 8px;
 }
-.bullets {
-  margin: 0;
-  padding-left: 18px;
+.steps {
+  margin: 0 0 8px 18px;
+  padding: 0;
+}
+.steps li {
+  margin-bottom: 4px;
+}
+
+/* -------- Responsivo -------- */
+@media (max-width: 1260px) {
+  .add-form.compact {
+    grid-template-columns:
+      minmax(160px, 1.1fr)
+      minmax(160px, 1fr)
+      60px
+      minmax(160px, 1fr)
+      minmax(160px, 1fr);
+  }
+}
+@media (max-width: 980px) {
+  .add-form.compact {
+    grid-template-columns: 1fr 1fr 60px 1fr;
+  }
+  .actions.bottom {
+    justify-content: flex-start;
+  }
+}
+
+.qr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.qr-actions {
+  display: flex;
+  gap: 8px;
+}
+.qr-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0;
+}
+.qr-img {
+  width: 260px;
+  height: 260px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+.qr-status {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+.centered {
+  text-align: center;
 }

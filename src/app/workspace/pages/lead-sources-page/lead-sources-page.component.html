@@ -1,6 +1,14 @@
 <section class="ls-wrap">
   <header class="ls-head">
-    <h2>Fuentes de leads</h2>
+    <div class="title-block">
+      <h2>Fuentes de leads</h2>
+      <p class="desc">
+        Conecta y administra de dónde llegan tus prospectos (WhatsApp,
+        Messenger, formularios, etc.). Los leads captados se agregan de forma
+        previa a tu embudo para poder calificarlos y asignarlos.
+      </p>
+    </div>
+
     <button mat-button class="btn-primary" (click)="openAddSources()">
       <mat-icon>add</mat-icon>
       Agregar fuentes
@@ -31,12 +39,15 @@
     </div>
 
     <div class="connected">
+      <div class="connected-title">Fuentes conectadas</div>
+
       <ng-container *ngFor="let s of sources()">
         <div class="conn-item">
-          <div class="icon wa"></div>
+          <div class="icon wa" *ngIf="s.type === 'whatsapp'"></div>
+          <div class="icon" *ngIf="s.type !== 'whatsapp'"></div>
           <div class="meta">
             <div class="name">{{ s.display }}</div>
-            <div class="note">{{ s.note }}</div>
+            <div class="note" *ngIf="s.note">{{ s.note }}</div>
           </div>
         </div>
       </ng-container>
@@ -49,7 +60,6 @@
   </aside>
 
   <section class="canvas">
-    <!-- Aquí va tu tablero/kanban; por ahora vacío -->
     <div class="empty-state">
       Selecciona una fuente en el panel izquierdo o haz clic en
       <b>Agregar fuentes</b>.

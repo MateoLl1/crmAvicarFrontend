@@ -24,6 +24,8 @@ interface ConnectedSource {
 export class LeadSourcesPageComponent {
   private readonly dialog = inject(MatDialog);
 
+
+
   // Fuentes ya conectadas (UI demo)
   sources = signal<ConnectedSource[]>([
     { id: 'kommo-demo', display: 'Kommo Demo', type: 'whatsapp', note: 'Messenger' },

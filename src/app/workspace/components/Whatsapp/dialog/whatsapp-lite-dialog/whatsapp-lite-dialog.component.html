@@ -1,107 +1,99 @@
 <div class="dlg wa">
   <header class="dlg-head">
     <div class="brand">
-      <div class="logo"></div>
+      <div class="logo-wa" aria-hidden="true"></div>
       <div class="titles">
-        <h3>WhatsApp <span class="muted">Lite version</span></h3>
-        <p class="sub">Chatea gratis con prospectos en WhatsApp</p>
+        <h3>WhatsApp <span class="muted">Lite</span></h3>
+        <p class="sub">
+          Conecta uno o más números para chatear con tus prospectos.
+        </p>
       </div>
     </div>
 
-    <div class="tabs">
-      <button
-        class="tab"
-        [class.active]="activeTab() === 'config'"
-        (click)="activeTab.set('config')"
-      >
-        Configuraciones
-      </button>
-      <button
-        class="tab"
-        [class.active]="activeTab() === 'auth'"
-        (click)="activeTab.set('auth')"
-      >
-        Autorizaciones
+    <div class="head-actions">
+      <button class="btn success sm" (click)="addingRow.set(true)">
+        + Agregar número
       </button>
     </div>
   </header>
 
-  <section class="dlg-body" *ngIf="activeTab() === 'config'">
-    <!-- Respaldo -->
-    <article class="card">
-      <div class="card-head">
-        <h4>Número de respaldo</h4>
-        <div class="actions">
-          <button class="btn ghost sm">Atrás</button>
-          <button class="btn primary sm">Guardar</button>
-        </div>
-      </div>
-      <p class="muted">Se usará si tus otros números se desconectan.</p>
-
-      <div class="inline" *ngIf="!editingBackup(); else editing">
-        <span class="value">{{ backupNumber() }}</span>
-        <button class="btn icon" (click)="editingBackup.set(true)">✎</button>
-      </div>
-
-      <ng-template #editing>
-        <form class="inline" (ngSubmit)="saveBackupNumber(backup.value)">
-          <input
-            #backup
-            type="tel"
-            [value]="backupNumber()"
-            placeholder="+593981320257"
-          />
-          <button class="btn primary sm" type="submit">Guardar</button>
-          <button
-            class="btn ghost sm"
-            type="button"
-            (click)="editingBackup.set(false)"
-          >
-            Cancelar
-          </button>
-        </form>
-      </ng-template>
-    </article>
-
-    <!-- Números -->
+  <section class="dlg-body">
     <article class="card">
       <div class="card-head">
         <h4>Números</h4>
-        <button class="btn success sm" (click)="addingRow.set(true)">
-          + Agregar número
-        </button>
+        <div class="inline gap">
+          <button class="btn ghost sm" (click)="addingRow.set(true)">
+            Agregar
+          </button>
+        </div>
       </div>
 
-      <form
-        class="add-form"
-        *ngIf="addingRow()"
-        (ngSubmit)="
-          addNumber({
-            name: nameI.value,
-            number: numberI.value,
-            pipeline: pipeI.value
-          })
-        "
-      >
-        <input #nameI type="text" placeholder="Nombre visible (opcional)" />
+      <div *ngIf="lastMessage()" class="alert ok">{{ lastMessage() }}</div>
+      <div *ngIf="lastError()" class="alert err">{{ lastError() }}</div>
+
+      <form class="add-form compact" *ngIf="addingRow()">
+        <input
+          #nameI
+          class="field"
+          type="text"
+          placeholder="Nombre instancia"
+          required
+        />
+
+        <select
+          #countryI
+          class="field country"
+          [value]="newCountryIso()"
+          (change)="newCountryIso.set(countryI.value)"
+          aria-label="País"
+        >
+          <option *ngFor="let c of countries" [value]="c.iso2">
+            {{ c.name }} (+{{ c.dialCode }})
+          </option>
+        </select>
+
+        <div class="field prefix">{{ prefixText() }}</div>
+
         <input
           #numberI
+          class="field phone"
           type="tel"
-          placeholder="+593981320257"
+          [placeholder]="placeholderText()"
+          (input)="newRawPhone.set(numberI.value)"
           required
-          pattern="^\+[1-9]\d{6,14}$"
         />
-        <select #pipeI>
+
+        <select #pipeI class="field">
           <option *ngFor="let p of pipelines" [value]="p">{{ p }}</option>
         </select>
-        <button class="btn primary sm" type="submit">Agregar</button>
-        <button
-          class="btn ghost sm"
-          type="button"
-          (click)="addingRow.set(false)"
-        >
-          Cancelar
-        </button>
+
+        <div class="actions bottom">
+          <button
+            class="btn primary sm"
+            type="button"
+            (click)="
+              onSubmit(nameI.value, numberI.value, pipeI.value, countryI.value)
+            "
+            [disabled]="loading()"
+          >
+            Agregar
+          </button>
+          <button
+            class="btn ghost sm"
+            type="button"
+            (click)="addingRow.set(false)"
+            [disabled]="loading()"
+          >
+            Cancelar
+          </button>
+        </div>
+
+        <div class="preview" *ngIf="previewE164()">
+          Se guardará como: <b>{{ previewE164() }}</b>
+        </div>
+        <div class="preview err" *ngIf="!previewE164() && newRawPhone()">
+          Número inválido para el país seleccionado.
+        </div>
       </form>
 
       <div class="table-wrap">
@@ -137,11 +129,52 @@
                 </span>
               </td>
               <td class="right">
-                <button class="btn icon" (click)="removeRow(r.id)">🗑</button>
+                <button
+                  class="btn icon"
+                  (click)="removeRow(r.id)"
+                  title="Eliminar"
+                >
+                  🗑
+                </button>
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="card soft" *ngIf="activeInstanceName()">
+        <div class="qr-head">
+          <h4>Vincular dispositivo</h4>
+          <div class="qr-actions">
+            <button class="btn ghost sm" (click)="toggleQr()">
+              {{ showQr() ? "Ocultar QR" : "Mostrar QR" }}
+            </button>
+          </div>
+        </div>
+        <p class="muted">
+          Instancia: <b>{{ activeInstanceName() }}</b>
+        </p>
+
+        <div *ngIf="loading()" class="muted">Procesando…</div>
+
+        <div class="qr-wrap" *ngIf="showQr()">
+          <ng-container *ngIf="qrBase64(); else noqr">
+            <img [src]="qrBase64()!" alt="QR WhatsApp" class="qr-img" />
+          </ng-container>
+        </div>
+
+        <ng-template #noqr>
+          <div class="muted centered">QR no disponible aún.</div>
+        </ng-template>
+
+        <div class="qr-status">
+          <div class="pair" *ngIf="pairingCode()">
+            Código: <b>{{ pairingCode() }}</b>
+          </div>
+          <div class="state-line">
+            Estado: <b>{{ connState() || "pendiente" }}</b>
+          </div>
+        </div>
       </div>
 
       <div class="tip">
@@ -150,19 +183,18 @@
         conectado.
       </div>
     </article>
-  </section>
 
-  <section class="dlg-body" *ngIf="activeTab() === 'auth'">
-    <article class="card">
-      <h4>Autorizaciones</h4>
-      <p class="muted">
-        Define quién puede administrar esta fuente y ver los chats.
-      </p>
-      <ul class="bullets">
-        <li>Solo administradores pueden instalar/desinstalar.</li>
-        <li>Visibilidad por equipos para números específicos.</li>
-      </ul>
-      <!-- TODO: selector de roles/equipos -->
+    <article class="card soft">
+      <h4>Cómo conectar</h4>
+      <ol class="steps">
+        <li>Elige el país y escribe el número.</li>
+        <li>Se normaliza a E.164 y se crea la instancia.</li>
+        <li>
+          Escanea el QR. Cuando el estado sea
+          <span class="state ok inline">open</span> ya podrás chatear.
+        </li>
+      </ol>
+      <p class="muted">Mantén el teléfono cargado y con buena señal.</p>
     </article>
   </section>
 </div>
