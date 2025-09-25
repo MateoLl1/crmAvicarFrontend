@@ -90,6 +90,15 @@ export class OpportunityService {
       );
   }
 
+  updatePrice(id: number, opportunity: any): Observable<OpportunityModel> {
+    return this.http
+      .patch<ApiResponse<OpportunityModel>>(`${this.baseUrl}/${id}/price`, opportunity)
+      .pipe(
+        map(response => response.data),
+        catchError(Handle.render)
+      );
+  }
+
   exportExcel(): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/export/excel`, {
       responseType: 'blob'

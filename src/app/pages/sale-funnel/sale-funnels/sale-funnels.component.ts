@@ -2,7 +2,7 @@ import {Component, OnInit, signal, ViewChild, ElementRef} from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
 import {SaleFunnelService} from '../../../services/sale-funnel.service';
 import {FunnelStageModel, NoteModel, OpportunityModel, PriorityModel} from '../../../models/model.index';
-import {NgForOf, NgIf, NgOptimizedImage, NgStyle} from '@angular/common';
+import {CurrencyPipe, NgForOf, NgIf, NgOptimizedImage, NgStyle} from '@angular/common';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
 import {MenuSaleFunnelsComponent} from '../../../components/menu-sale-funnels/menu-sale-funnels.component';
@@ -26,7 +26,8 @@ import {NoteService} from '../../../services/note.service';
     MenuSaleFunnelsComponent,
     NgStyle,
     NgxColorsModule,
-    NgOptimizedImage
+    NgOptimizedImage,
+    CurrencyPipe
   ],
   templateUrl: './sale-funnels.component.html',
   styleUrl: './sale-funnels.component.css'
@@ -38,7 +39,7 @@ export class SaleFunnelsComponent implements OnInit {
   notes: NoteModel[] = [];
   selectedStage: FunnelStageModel | null = null;
   showForm: boolean = false;
-  showFormNote: boolean = false;
+  editPrice: boolean = false;
 
   draggedIndex: number | null = null;
   showEdition: boolean = false;
@@ -92,12 +93,6 @@ export class SaleFunnelsComponent implements OnInit {
     });
   }
 
-  formOpportunity = signal<FormGroup>(
-    new FormGroup({
-      id: new FormControl(this.saleFunnelId, [Validators.required]),
-      price: new FormControl(null, [Validators.required])
-    })
-  );
 
   onSubmit(funnelStage: FunnelStageModel) {
     funnelStage['sale_funnel_id'] = this.saleFunnelId;
@@ -216,13 +211,22 @@ export class SaleFunnelsComponent implements OnInit {
 
     const file = input?.files[0];
 
-    this.leadService.store(file, 1).subscribe({
+    // buscar el primer stage del funnel actual
+    const firstStage = this.stages.sort((a, b) => a.position! - b.position!)[0];
+
+    if (!firstStage) {
+      console.error("Este funnel no tiene stages creados");
+      return;
+    }
+
+    this.leadService.store(file, firstStage.id).subscribe({
       next: response => {
         this.getStageByFunnel();
       },
       error: err => console.log(err)
     });
   }
+
 
   onDragStart(index: number) {
     this.draggedIndex = index;
@@ -283,7 +287,6 @@ export class SaleFunnelsComponent implements OnInit {
   }
 
   onDragStartLead(event: DragEvent, opportunity: OpportunityModel, stage: FunnelStageModel, index: number) {
-    console.log('Drag Start:', opportunity, 'from stage', stage.name);
     this.draggedLead = opportunity;
     this.sourceStage = stage;
     this.sourceLeadIndex = index;
@@ -296,10 +299,7 @@ export class SaleFunnelsComponent implements OnInit {
   onDropLead(event: DragEvent, targetStage: FunnelStageModel) {
     event.preventDefault();
     event.stopPropagation();
-    console.log('Drop ejecutado')
     if (!this.draggedLead || !this.sourceStage) return;
-
-    console.log('Drop ejecutado en:', targetStage.name);
 
     // quitar del stage original
     if (this.sourceStage.opportunities && Array.isArray(this.sourceStage.opportunities)) {
@@ -324,7 +324,6 @@ export class SaleFunnelsComponent implements OnInit {
   deleteOpportunity(id: number): void {
     this.opportunityService.delete(id).subscribe({
       next: () => {
-        console.log("lead " + id)
         this.getStageByFunnel();
       },
       error: err => console.log(err)
@@ -375,7 +374,6 @@ export class SaleFunnelsComponent implements OnInit {
   }
 
   createNote(note: any): void {
-    console.log(note)
     this.noteService.store(note).subscribe({
       next: response => {
         this.notes.push(response);
@@ -404,4 +402,30 @@ export class SaleFunnelsComponent implements OnInit {
       error: err => console.log(err)
     });
   }
+
+  editingId: number | null = null;
+
+  startEdit(id: number) {
+    this.editingId = id;
+  }
+
+  stopEdit() {
+    this.editingId = null;
+  }
+  saveValorCotizacion(opportunity: any) {
+    this.editPrice = false;
+    this.opportunityService.updatePrice(opportunity.id!, opportunity)
+      .subscribe({
+        next: () => console.log('Valor actualizado'),
+        error: (err) => console.error(err)
+      });
+  }
+
+  getStageValue(stage: FunnelStageModel): number {
+    if (!stage.opportunities) return 0;
+    return stage.opportunities
+      .map(op => op.price || 0)
+      .reduce((sum, val) => sum + val, 0);
+  }
+
 }

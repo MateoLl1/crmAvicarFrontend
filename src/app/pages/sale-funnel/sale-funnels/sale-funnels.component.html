@@ -71,7 +71,9 @@
                   </div>
                   <div class="d-flex justify-content-between">
                     <small class="text-muted fw-normal">{{ stage.opportunities?.length || 0 }} Client</small>
-                    <small class="text-muted fw-normal">Value</small>
+                    <small class="text-muted fw-normal">
+                      {{ getStageValue(stage) | currency:'USD':'symbol':'1.0-0' }}
+                    </small>
                   </div>
                 </div>
               <!--       opportunities         -->
@@ -139,19 +141,20 @@
                       <mat-icon (click)="deleteOpportunity(opportunity?.id!)">delete</mat-icon>
                       <mat-icon>search</mat-icon>
                     </div>
-                    <small *ngIf="!opportunity.editing"
-                           class="text-muted"
-                           (click)="opportunity.editing = true">
-                      {{ opportunity.valor_cotizacion || 'Valor de la cotización' }}
+                    <small *ngIf="editingId !== opportunity.id"
+                           class="text-muted w-100 d-block"
+                           (click)="startEdit(opportunity.id!)">
+                      $ {{ opportunity.price ?? 'Valor de la cotización' }}
                     </small>
 
-                    <!-- Mostrar input al dar clic -->
-                    <input *ngIf="opportunity.editing"
-                           type="text"
+                    <input *ngIf="editingId === opportunity.id"
+                           type="number"
                            class="form-control form-control-sm"
-                           [(ngModel)]="opportunity.valor_cotizacion"
-                           (blur)="saveValorCotizacion(opportunity)"
-                           (keyup.enter)="saveValorCotizacion(opportunity)" />                  </div>
+                           [(ngModel)]="opportunity.price"
+                           (blur)="saveValorCotizacion(opportunity); stopEdit()"
+                           (keyup.enter)="saveValorCotizacion(opportunity); stopEdit()" />
+
+                  </div>
                 </div>
 
               </div>
