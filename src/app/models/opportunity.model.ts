@@ -9,4 +9,5 @@ export interface OpportunityModel {
   state: string;
   funnelStage?: FunnelStageModel;
   lead?: LeadModel;
+  price?: number;
 }

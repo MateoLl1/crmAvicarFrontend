@@ -29,29 +29,49 @@
   <!-- Inicio del Embudo  -->
   <div class="d-flex gap-4 m-4" style="width: 100%;">
     <div class="flex-grow-1">
-      <!-- Inicio Nombre del Embudo  -->
 
-      <!-- Fin  Nombre del Embudo  -->
       <div class="d-flex gap-3 px-2 w-100">
         <ng-container *ngFor="let stage of stages; let i = index; trackBy: trackByStage">
           <div class="card d-flex flex-column"
-               [draggable]="showEdition"
-               (dragstart)="showEdition && onDragStart(i)"
+               [draggable]="showEdition && !draggedLead"
+               (dragstart)="showEdition && !draggedLead && onDragStart(i)"
                (dragover)="showEdition && onDragOver($event)"
                (drop)="showEdition && onDrop(i)">
             <div class="d-flex align-items-start">
               <div class="d-flex flex-column gap-2 flex-grow-1">
-                <div class="stage-name d-flex align-items-center justify-content-center gap-3 fw-bold text-black p-3"
+              <!--      Search            -->
+                <div *ngIf="openedSearchId === stage.id" class="p-3">
+                  <div class="input-group mb-3">
+                    <input type="text" class="form-control" aria-describedby="search1">
+                    <button class="btn btn-outline-secondary" type="button" id="search1">Search</button>
+                  </div>
+                  <div class="input-group mb-3">
+                    <input type="text" class="form-control" aria-describedby="search2">
+                    <button class="btn btn-outline-secondary" type="button" id="search2">Search</button>
+                  </div>
+                  <div class="input-group mb-3">
+                    <input type="text" class="form-control" aria-describedby="search3">
+                    <button class="btn btn-outline-secondary" type="button" id="search3">Search</button>
+                  </div>
+                </div>
+                <!--      Search END        -->
+                <div class="stage-name d-flex flex-column"
                      [ngStyle]="{'background-color': stage.color}">
-                  <p class="m-0 d-inline">{{ stage.name }}</p>
-                  <mat-icon>more_vert</mat-icon>
-
-                  <div *ngIf="showEdition"
-                       class="example-palette-button"
-                       ngx-colors-trigger
-                       [(ngModel)]="stage.color"
-                       (ngModelChange)="updateStageColor(i, $event)">
-                    <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="palette"></mat-icon>
+                  <small class="text-muted fw-normal">Nombre Automatizacion</small>
+                  <div class="d-flex align-items-center justify-content-center gap-3 fw-bold text-black">
+                    <p class="m-0 d-inline">{{ stage.name }}</p>
+                    <mat-icon (click)="toggleSearch(stage.id!)" style="cursor: pointer;">more_vert</mat-icon>
+                    <div *ngIf="showEdition"
+                         class="example-palette-button"
+                         ngx-colors-trigger
+                         [(ngModel)]="stage.color"
+                         (ngModelChange)="updateStageColor(i, $event)">
+                      <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="palette"></mat-icon>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <small class="text-muted fw-normal">{{ stage.opportunities?.length || 0 }} Client</small>
+                    <small class="text-muted fw-normal">Value</small>
                   </div>
                 </div>
               <!--       opportunities         -->
@@ -93,16 +113,45 @@
                     </div>
                     <div class="d-flex gap-2">
                       <mat-icon>event</mat-icon>
-                      <mat-icon>description</mat-icon>
+                      <mat-icon (click)="this.getNoteByOpportunity(opportunity?.id!)" data-bs-toggle="modal" data-bs-target="#noteModal">description</mat-icon>
                       <mat-icon>label</mat-icon>
-                      <mat-icon>bar_chart</mat-icon>
+                      <div class="position-relative d-inline-block">
+                        <!-- Ícono -->
+                        <mat-icon (click)="toggleLabelSelect(opportunity?.id!)" style="cursor: pointer;">
+                          bar_chart
+                        </mat-icon>
+
+                        <select
+                          *ngIf="openedSelectId === opportunity.id"
+                          [(ngModel)]="opportunity.funnel_stage_id"
+                          (ngModelChange)="updateOpportunityStage(opportunity?.id!, $event)"
+                          class="form-select shadow"
+                          aria-label="Seleccionar etapa"
+                          style="position: absolute; top: 0; left: 100%; z-index: 1000; width: 150px;">
+                          <option *ngFor="let stage of stages" [value]="stage.id">
+                            {{ stage.name }}
+                          </option>
+                        </select>
+
+                      </div>
                       <mat-icon>mail_outline</mat-icon>
                       <mat-icon>print</mat-icon>
-                      <mat-icon>delete</mat-icon>
+                      <mat-icon (click)="deleteOpportunity(opportunity?.id!)">delete</mat-icon>
                       <mat-icon>search</mat-icon>
                     </div>
-                    <small class="text-muted">Valor de la cotización</small>
-                  </div>
+                    <small *ngIf="!opportunity.editing"
+                           class="text-muted"
+                           (click)="opportunity.editing = true">
+                      {{ opportunity.valor_cotizacion || 'Valor de la cotización' }}
+                    </small>
+
+                    <!-- Mostrar input al dar clic -->
+                    <input *ngIf="opportunity.editing"
+                           type="text"
+                           class="form-control form-control-sm"
+                           [(ngModel)]="opportunity.valor_cotizacion"
+                           (blur)="saveValorCotizacion(opportunity)"
+                           (keyup.enter)="saveValorCotizacion(opportunity)" />                  </div>
                 </div>
 
               </div>
@@ -278,3 +327,42 @@
   </div>
 
 </div>
+<div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="noteModalTitle">Notes</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Listado de notas -->
+        <div *ngFor="let note of notes" class="d-flex gap-3 mb-2">
+          <textarea class="form-control" style="max-width: 90%" [(ngModel)]="note.content"></textarea>
+          <div style="max-width: 10%">
+            <mat-icon (click)="onSubmitNote(note)" class="text-success">check</mat-icon>
+            <mat-icon (click)="deleteNote(note.id)" class="text-danger">delete</mat-icon>
+          </div>
+        </div>
+
+        <!-- Formulario nuevo (solo si showForm = true) -->
+        <form *ngIf="showForm" class="d-flex gap-3" [formGroup]="formNote()">
+          <textarea formControlName="content" class="form-control mb-3" style="max-width: 90%" aria-label="With textarea"></textarea>
+          <div style="max-width: 10%">
+            <mat-icon (click)="onSubmitNote(formNote().value)" class="text-success">check</mat-icon>
+          </div>
+        </form>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" (click)="showForm = true">Create Note</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+

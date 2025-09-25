@@ -40,7 +40,6 @@ tr[draggable="true"] {
 
 .stage-name {
   display: flex;
-  align-items: center;  /* centra verticalmente los hijos */
   justify-content: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;

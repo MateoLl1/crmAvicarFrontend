@@ -1,7 +1,7 @@
 import {Component, OnInit, signal, ViewChild, ElementRef} from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
 import {SaleFunnelService} from '../../../services/sale-funnel.service';
-import {FunnelStageModel, OpportunityModel} from '../../../models/model.index';
+import {FunnelStageModel, NoteModel, OpportunityModel, PriorityModel} from '../../../models/model.index';
 import {NgForOf, NgIf, NgOptimizedImage, NgStyle} from '@angular/common';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
@@ -10,6 +10,8 @@ import {FunnelStageService} from '../../../services/funnel-stage.service';
 import {NgxColorsModule} from 'ngx-colors';
 import {LeadService} from '../../../services/lead.service';
 import { ActivatedRoute } from '@angular/router';
+import {OpportunityService} from '../../../services/opportunity.service';
+import {NoteService} from '../../../services/note.service';
 
 @Component({
   selector: 'app-sale-funnels',
@@ -33,8 +35,10 @@ export class SaleFunnelsComponent implements OnInit {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
   stages: FunnelStageModel[] = [];
+  notes: NoteModel[] = [];
   selectedStage: FunnelStageModel | null = null;
   showForm: boolean = false;
+  showFormNote: boolean = false;
 
   draggedIndex: number | null = null;
   showEdition: boolean = false;
@@ -45,9 +49,14 @@ export class SaleFunnelsComponent implements OnInit {
   draggedLead: OpportunityModel | null = null;
   sourceStage: FunnelStageModel | null = null;
   sourceLeadIndex: number | null = null;
+  openedSelectId: number | null = null;
+  openedSearchId: number | null = null;
+
   constructor(private saleFunnelService: SaleFunnelService,
               private funnelStageService: FunnelStageService,
               private leadService: LeadService,
+              private opportunityService: OpportunityService,
+              private noteService: NoteService,
               private route: ActivatedRoute
 
   ) {
@@ -82,6 +91,13 @@ export class SaleFunnelsComponent implements OnInit {
       }
     });
   }
+
+  formOpportunity = signal<FormGroup>(
+    new FormGroup({
+      id: new FormControl(this.saleFunnelId, [Validators.required]),
+      price: new FormControl(null, [Validators.required])
+    })
+  );
 
   onSubmit(funnelStage: FunnelStageModel) {
     funnelStage['sale_funnel_id'] = this.saleFunnelId;
@@ -131,6 +147,14 @@ export class SaleFunnelsComponent implements OnInit {
     });
   }
 
+  toggleLabelSelect(opportunityId: number) {
+    this.openedSelectId = this.openedSelectId === opportunityId ? null : opportunityId;
+  }
+
+  toggleSearch(opportunityId: number) {
+    this.openedSearchId = this.openedSearchId === opportunityId ? null : opportunityId;
+  }
+
   selectOnly(stage: FunnelStageModel) {
     if (this.selectedStage?.id === stage.id) {
       this.selectedStage = null;
@@ -172,6 +196,34 @@ export class SaleFunnelsComponent implements OnInit {
     return stage.id + stage.position;
   }
 
+  toggleEdit() {
+    this.showEdition = !this.showEdition;
+  }
+
+  updateStageColor(index: number, color: string | undefined) {
+    if (!color) return;
+    const stage = { ...this.stages[index], color };
+    this.stages[index].color = color;
+    this.funnelStageService.update(stage.id, stage).subscribe({
+      next: () => console.log("Color guardado"),
+      error: err => console.error(err)
+    });
+  }
+
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files?.length) return;
+
+    const file = input?.files[0];
+
+    this.leadService.store(file, 1).subscribe({
+      next: response => {
+        this.getStageByFunnel();
+      },
+      error: err => console.log(err)
+    });
+  }
+
   onDragStart(index: number) {
     this.draggedIndex = index;
   }
@@ -180,28 +232,6 @@ export class SaleFunnelsComponent implements OnInit {
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer!.dropEffect = 'move'; // 👈 importante
-  }
-
-  onDrop(index: number) {
-    if (this.draggedIndex === null) return;
-
-    // bloquea primero y últimos 2
-    if (index === 0 || index >= this.stages.length - 2 ||
-      this.draggedIndex === 0 || this.draggedIndex >= this.stages.length - 2) {
-      this.draggedIndex = null;
-      return;
-    }
-
-    const [moved] = this.stages.splice(this.draggedIndex, 1);
-    this.stages.splice(index, 0, moved);
-
-    const items = this.stages.map(s => s.id);
-    this.funnelStageService.updateOrder(items).subscribe({
-      next: () => console.log('Update'),
-      error: err => console.error(err)
-    });
-
-    this.draggedIndex = null;
   }
 
   onDropModal(index: number) {
@@ -229,45 +259,27 @@ export class SaleFunnelsComponent implements OnInit {
     });
   }
 
-  toggleEdit() {
-    this.showEdition = !this.showEdition;
-  }
 
-  updateStageColor(index: number, color: string | undefined) {
-    if (!color) return;
-    const stage = { ...this.stages[index], color };
-    this.stages[index].color = color;
-    this.funnelStageService.update(stage.id, stage).subscribe({
-      next: () => console.log("Color guardado"),
+  onDrop(index: number) {
+    if (this.draggedIndex === null) return;
+
+    // bloquea primero y últimos 2
+    if (index === 0 || index >= this.stages.length - 2 ||
+      this.draggedIndex === 0 || this.draggedIndex >= this.stages.length - 2) {
+      this.draggedIndex = null;
+      return;
+    }
+
+    const [moved] = this.stages.splice(this.draggedIndex, 1);
+    this.stages.splice(index, 0, moved);
+
+    const items = this.stages.map(s => s.id);
+    this.funnelStageService.updateOrder(items).subscribe({
+      next: () => console.log('Update'),
       error: err => console.error(err)
     });
-  }
 
-  getContrastYIQ(hexcolor: string): string {
-    if (!hexcolor) return 'black';
-
-    hexcolor = hexcolor.replace('#', '');
-
-    const r = parseInt(hexcolor.substr(0, 2), 16);
-    const g = parseInt(hexcolor.substr(2, 2), 16);
-    const b = parseInt(hexcolor.substr(4, 2), 16);
-    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-    return yiq >= 128 ? 'black' : 'white';
-  }
-
-
-  onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    if (!input.files?.length) return;
-
-    const file = input?.files[0];
-
-    this.leadService.store(file, 1).subscribe({
-      next: response => {
-        this.getStageByFunnel();
-      },
-      error: err => console.log(err)
-    });
+    this.draggedIndex = null;
   }
 
   onDragStartLead(event: DragEvent, opportunity: OpportunityModel, stage: FunnelStageModel, index: number) {
@@ -280,7 +292,6 @@ export class SaleFunnelsComponent implements OnInit {
     event.dataTransfer?.setData('text/plain', opportunity.id!.toString());
     event.dataTransfer!.effectAllowed = 'move';
   }
-
 
   onDropLead(event: DragEvent, targetStage: FunnelStageModel) {
     event.preventDefault();
@@ -310,5 +321,87 @@ export class SaleFunnelsComponent implements OnInit {
     this.sourceLeadIndex = null;
   }
 
+  deleteOpportunity(id: number): void {
+    this.opportunityService.delete(id).subscribe({
+      next: () => {
+        console.log("lead " + id)
+        this.getStageByFunnel();
+      },
+      error: err => console.log(err)
+    });
+  }
 
+  updateOpportunityStage(idOpportunity: number, stageId: number): void {
+    const opportunityToUpdate = { funnel_stage_id: stageId };
+
+    this.opportunityService.update(idOpportunity, opportunityToUpdate).subscribe({
+      next: () => {
+        this.getStageByFunnel();
+        this.openedSelectId = null;
+      },
+      error: err => console.error(err)
+    });
+  }
+
+  formNote = signal<FormGroup>(
+    new FormGroup({
+      id: new FormControl(null),
+      content: new FormControl('', [Validators.required]),
+      opportunity_id: new FormControl(this.openedSelectId, [Validators.required])
+    })
+  );
+
+  onSubmitNote(note: any) {
+    if (note.id) {
+      this.updateNote(note.id, note);
+    } else {
+      this.createNote(note);
+    }
+  }
+
+  getNoteByOpportunity(id: number){
+    this.notes = [];
+    this.noteService.NoteByOpportunity(id).subscribe({
+      next: (response) => {
+        this.notes = response.data;
+        this.formNote().patchValue({
+          opportunity_id: id
+        });
+      },
+      error: (err) => {
+        console.error('Error al cargar notas', err);
+      }
+    });
+  }
+
+  createNote(note: any): void {
+    console.log(note)
+    this.noteService.store(note).subscribe({
+      next: response => {
+        this.notes.push(response);
+        this.showForm = false;
+        this.formNote().patchValue({
+          content: '',
+          opportunity_id: note.opportunity_id
+        });
+      },
+      error: err => console.log(err)
+    });
+  }
+
+  updateNote(id: number, note: NoteModel): void {
+    this.noteService.update(id, note).subscribe({
+      next: () => console.log(),
+      error: err => console.log(err)
+    });
+  }
+
+  deleteNote(id: number): void {
+    this.noteService.delete(id).subscribe({
+      next: () => {
+        this.notes = this.notes.filter(n => n.id !== id); // quitamos del array
+      },
+      error: err => console.log(err)
+    });
+  }
 }
