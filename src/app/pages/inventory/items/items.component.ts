@@ -419,6 +419,15 @@ export class ItemsComponent implements OnInit {
               });
             }
           },
+          error: (err) => {
+            console.error(err);
+            Swal.fire({
+              title: 'Error al procesar el archivo',
+              text: 'Ocurrió un error al procesar el archivo. Por favor, inténtelo de nuevo.',
+              icon: 'error',
+              confirmButtonText: 'Cerrar',
+            });
+          }
         });
       };
 

@@ -2,11 +2,12 @@ import { Component, EventEmitter, HostListener, inject, Input, Output } from '@a
 import { MatIcon } from "@angular/material/icon";
 import { ExelService } from '../../../services/exel.service';
 import Swal from 'sweetalert2';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-action-tool-bar',
   standalone: true,
-  imports: [MatIcon],
+  imports: [MatIcon,CommonModule],
   templateUrl: './action-tool-bar.component.html',
   styleUrl: './action-tool-bar.component.css'
 })

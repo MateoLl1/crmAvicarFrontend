@@ -3,32 +3,33 @@
 
   @if(Actions){
 
-    <div class="btn-group" [class.show]="openDropdown">
-       <button type="button" 
-               class="btn btn-danger dropdown-toggle" 
-               (click)="toggleDropdown()">
-         Actions
-       </button>
-       <ul class="dropdown-menu mt-xl-5" [class.show]="openDropdown">
-         
-          <div class="flex-align-items-center pb-2 ">
-         
-          <button   type="button" class="btn btn-save flex-fill d-flex align-items-center justify-content-center gap-2" (click)="onimport()"  >
-       <mat-icon>description</mat-icon>
-       <span>importar exel</span>
-     </button>
-       
-     
-       </div>
-       <div class="flex-align-items-center pb-2 ">
-     <button type="button" class="btn btn-print flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="print()" >
-       <mat-icon>description</mat-icon>
-       <span>Exportar exel</span>
-     </button>
-      
-   </div>
-       </ul>
-     </div>
+  <div class="btn-group btn btn-danger m-0 p-0" [class.show]="openDropdown">
+  <button type="button" 
+          class="btn  m-0 p-0 d-flex align-items-center gap-2" 
+          (click)="toggleDropdown()">
+          <mat-icon class="text-light" style="font-size: 24px;">more_vert</mat-icon>
+    <span class="pr-2 text-light">Actions</span>
+  </button>
+
+  <ul class="dropdown-menu  shadow p-2" [class.show]="openDropdown" style="min-width: 200px; margin-top: 3rem;">
+    
+    <li class="pb-2">
+      <button type="button" class="btn w-100 d-flex align-items-center justify-content-center gap-2" (click)="onimport()">
+        <mat-icon class="text-danger">description</mat-icon>
+        <span>Importar Excel</span>
+      </button>
+    </li>
+    
+    <li class="pb-2">
+      <button type="button" class="btn   w-100 d-flex align-items-center justify-content-center gap-2" (click)="print()">
+        <mat-icon class="text-success">description</mat-icon>
+        <span>Exportar Excel</span>
+      </button>
+    </li>
+
+  </ul>
+</div>
+
   }
 
   <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="onNew()">
