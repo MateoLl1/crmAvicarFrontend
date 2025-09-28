@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { User } from '../../core/interfaces/user.interface';
-import { environments } from '../../environments/environment.development';
+import { environments } from '../../../environments/environment';
 
 export interface UserCreatePayload {
   name: string;

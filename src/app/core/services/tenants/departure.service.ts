@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
-import { environments } from '../../../environments/environment.development';
+import { environments } from '../../../../environments/environment';
 import { Departure, DepartureInterfaces } from '../../interfaces/departure.interfaces';
 
 @Injectable({

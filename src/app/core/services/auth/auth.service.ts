@@ -1,4 +1,4 @@
-import { environments } from './../../../environments/environment.development';
+import { environments } from '../../../../environments/environment';
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';

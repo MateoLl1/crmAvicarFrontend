@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environments } from '../../../environments/environment.development';
+import { environments } from '../../../../environments/environment';
 import { Observable } from 'rxjs';
 import { CreateWaAccountPayload, WaAccount, WhatsappContacts, WhatsappSendMessage } from '../../interfaces/whatsapp.interfaces';
 import { WhatsappMessages } from '../../interfaces/whatsapp.messages.interfaces';

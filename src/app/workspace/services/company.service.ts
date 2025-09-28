@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, Observable, throwError, timeout } from 'rxjs';
 import { Company } from '../../core/interfaces/company.interfaces';
-import { environments } from '../../environments/environment.development';
+import { environments } from '../../../environments/environment';
 
 
 @Injectable({ providedIn: 'root' })
