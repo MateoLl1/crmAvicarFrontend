@@ -18,6 +18,7 @@ import {RiskComponent} from './pages/operation/risk/risk.component';
 import {FunnelCategoriesComponent} from './pages/operation/funnel-categories/funnel-categories.component';
 import {SaleFunnelsComponent} from './pages/sale-funnel/sale-funnels/sale-funnels.component';
 import {MenuSaleFunnelsComponent} from './components/menu-sale-funnels/menu-sale-funnels.component';
+import {LeadsComponent} from './pages/sale-funnel/leads/leads.component';
 
 export const routes: Routes = [
   // TODO Rutas temporales
@@ -43,4 +44,5 @@ export const routes: Routes = [
   { path: 'sale-funnel/sale-funnels', component: MenuSaleFunnelsComponent },
 
   { path: 'sale-funnel/sale-funnels/:id', component: SaleFunnelsComponent },
+  { path: 'sale-funnel/sale-funnels/:id/leads', component: LeadsComponent },
 ];

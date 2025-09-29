@@ -107,4 +107,21 @@ export class SaleFunnelService {
       responseType: 'blob'
     }).pipe(catchError(Handle.render));
   }
+  // Observable<ApiResponse<LeadModel[]>
+  opportunitiesByFunnel(id: number,
+                        page: number = 1,
+                        perPage: number,
+                        sortBy: string = 'id',
+                        sortOrder: string = 'asc',
+                        search: string = '',
+                        state: string = '1'
+  ): Observable<ApiResponse<SaleFunnelModel>> {
+    let params = `?page=${page}&per_page=${perPage}&sort_by=${sortBy}&sort_order=${sortOrder}&state=${state}`;
+    if (search) {
+      params += `&search=${search}`;
+    }
+    return this.http
+      .get<ApiResponse<SaleFunnelModel>>(`${this.baseUrl}/${id}/leads${params}`)
+      .pipe(catchError(Handle.render));
+  }
 }
