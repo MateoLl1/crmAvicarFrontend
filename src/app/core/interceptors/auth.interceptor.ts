@@ -14,7 +14,7 @@ export const authInterceptor: HttpInterceptorFn = (
 ): Observable<HttpEvent<any>> => {
   const authService = inject(AuthService);
   const token = authService.getToken();
-  const tenant = 'tenant_000001';
+  const tenant = authService.getTenant();
 
   let headers = req.headers;
 

@@ -9,13 +9,12 @@ import {
   UserRegisterPayload,
 } from '../../interfaces/user.interface';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class AuthService {
   private apiUrl = `${environments.apiBaseUrl}/api`;
   private tokenKey = 'auth_token';
   private userKey = 'auth_user';
+  private tenantKey = 'tenant_schema';
 
   private http = inject(HttpClient);
 
@@ -29,6 +28,8 @@ export class AuthService {
       try {
         const user = JSON.parse(userRaw) as User;
         this.currentUserSubject.next(user);
+        const t = this.pickTenantFromUser(user);
+        if (t) localStorage.setItem(this.tenantKey, t);
       } catch {}
     }
   }
@@ -43,6 +44,8 @@ export class AuthService {
             this.currentUserSubject.next(res.user);
             localStorage.setItem(this.userKey, JSON.stringify(res.user));
           }
+          const t = this.pickTenantFromAuthResponse(res);
+          if (t) localStorage.setItem(this.tenantKey, t);
         })
       );
   }
@@ -57,6 +60,8 @@ export class AuthService {
             this.currentUserSubject.next(res.user);
             localStorage.setItem(this.userKey, JSON.stringify(res.user));
           }
+          const t = this.pickTenantFromAuthResponse(res);
+          if (t) localStorage.setItem(this.tenantKey, t);
         })
       );
   }
@@ -66,11 +71,13 @@ export class AuthService {
       .post<UserRegisterResponse>(`${this.apiUrl}/auth/register-company`, user)
       .pipe(
         tap((res) => {
-          if (res.token) localStorage.setItem(this.tokenKey, res.token);
+          if ((res as any).token) localStorage.setItem(this.tokenKey, (res as any).token);
           if (res.user) {
             this.currentUserSubject.next(res.user);
             localStorage.setItem(this.userKey, JSON.stringify(res.user));
           }
+          const t = this.pickTenantFromUser(res.user);
+          if (t) localStorage.setItem(this.tenantKey, t);
         })
       );
   }
@@ -80,6 +87,8 @@ export class AuthService {
       tap((user) => {
         this.currentUserSubject.next(user);
         localStorage.setItem(this.userKey, JSON.stringify(user));
+        const t = this.pickTenantFromUser(user);
+        if (t) localStorage.setItem(this.tenantKey, t);
       })
     );
   }
@@ -110,6 +119,7 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
+    localStorage.removeItem(this.tenantKey);
     this.currentUserSubject.next(null);
   }
 
@@ -119,5 +129,45 @@ export class AuthService {
 
   getToken(): string | null {
     return localStorage.getItem(this.tokenKey);
+  }
+
+  getTenant(): string | null {
+    const u = this.currentUserSubject.value;
+    const fromUser = this.pickTenantFromUser(u);
+    if (fromUser) return fromUser;
+    return localStorage.getItem(this.tenantKey);
+  }
+
+  setTenant(tenant: string | null): void {
+    if (tenant) localStorage.setItem(this.tenantKey, tenant);
+    else localStorage.removeItem(this.tenantKey);
+
+    const u = this.currentUserSubject.value;
+    if (u) {
+      const updated: User = { ...u, tenant: tenant ?? undefined };
+      this.currentUserSubject.next(updated);
+      localStorage.setItem(this.userKey, JSON.stringify(updated));
+    }
+  }
+
+  private pickTenantFromUser(user: User | null): string | null {
+    if (!user) return null;
+    if (user.tenant) return user.tenant;
+    const anyUser = user as any;
+    if (Array.isArray(anyUser.companies) && anyUser.companies.length === 1) {
+      const c = anyUser.companies[0];
+      return c?.dbname ?? c?.pivot?.dbname ?? null;
+    }
+    return null;
+  }
+
+  private pickTenantFromAuthResponse(res: UserAuthResponse): string | null {
+    const fromUser = this.pickTenantFromUser(res.user);
+    if (fromUser) return fromUser;
+    if (Array.isArray(res.companies) && res.companies.length === 1) {
+      const c = res.companies[0] as any;
+      return c?.dbname ?? c?.pivot?.dbname ?? null;
+    }
+    return null;
   }
 }

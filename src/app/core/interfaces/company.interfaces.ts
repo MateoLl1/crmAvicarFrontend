@@ -13,7 +13,9 @@ export interface Company {
   updated_at?: string | null;
   delete_at?: boolean | null;
 
-  // 👇 nuevo
+  // Backend puede enviar dbname al tope o dentro del pivot
+  dbname?: string | null;
+
   pivot?: {
     iduser: number;
     idcompany: number;

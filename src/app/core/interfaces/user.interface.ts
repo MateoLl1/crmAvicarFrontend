@@ -29,6 +29,7 @@ export interface User {
   two_factor_enabled?: boolean;
   role?: Role;
   department?: { id: number; name: string } | null;
+  tenant?: string,
 }
 
 export interface UserRegisterPayload {
