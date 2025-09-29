@@ -2,11 +2,11 @@
   <input type="text"
          class="form-control"
          placeholder="Buscar "
-         [value]="selectedOption?.name || ''"
          (input)="onInput($event)"
          (keydown)="onKeydown($event)"
          (focus)="showDropdown = true"
           (blur)="onBlur($event)"
+           [(ngModel)]="selectedOption.name"
          >
          
          @if(showDropdown && filteredOptions.length){

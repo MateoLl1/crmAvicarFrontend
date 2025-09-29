@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-selecfilter',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,FormsModule],
   templateUrl: './selecfilter.component.html',
   styleUrl: './selecfilter.component.css'
 })
@@ -80,21 +81,24 @@ ngOnChanges(changes: SimpleChanges) {
   }
 
 onBlur(event: FocusEvent) {
+  
   const inputElement = event.target as HTMLInputElement;
   const value = inputElement.value.trim();
 
   if (value) {
     if (this.selectedOption && this.selectedOption.name === value) {
-      // Ya hay una opción seleccionada con ese nombre → no hacer nada
+  this.optionSelected.emit(this.selectedOption);
+
+      this.showDropdown = false;
+
     } else if (this.filteredOptions.length === 0) {
-      // No hay coincidencias → emitir como opción personalizada
       const customOption = { name: value };
       this.optionSelected.emit(customOption);
       this.selectedOption = customOption;
+      this.showDropdown = false;
     }
   }
 
-  this.showDropdown = false;
 }
 
 }

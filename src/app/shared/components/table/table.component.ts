@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import {  DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
+import { environments } from '../../../environments/environment.development';
 @Component({
   selector: 'app-table',
   standalone: true,
@@ -75,6 +76,14 @@ ngOnInit() {
 }
 
 
+isImage(value: any): boolean {
+  if (!value || typeof value !== 'string') return false;
+  return value.match(/\.(jpeg|jpg|gif|png|webp|bmp)$/i) !== null || value.startsWith('data:image');
+}
+getImageUrl(value: string): string {
+  if (!value) return '';
+  return `${environments.apiBaseUrl}/${value}`;
+}
 
 drop(event: any) {
   moveItemInArray(this.columnOrder, event.previousIndex, event.currentIndex);

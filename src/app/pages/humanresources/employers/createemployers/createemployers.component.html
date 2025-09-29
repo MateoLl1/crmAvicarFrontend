@@ -1,0 +1,404 @@
+<div
+  class="modal fade"
+  id="employermodal"
+  tabindex="-1"
+  aria-labelledby="employermodalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="employermodalLabel">
+          {{
+            customerform.get("id")?.value ? "Editar employer" : "Crear employer"
+          }}
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="customerform" (ngSubmit)="onSubmit()">
+          <div class="row g-3">
+<div class="mb-3">
+  <label for="photo" class="form-label">Foto</label>
+  <input type="file" 
+         id="photo" 
+         accept="image/*"
+         class="form-control"
+         (change)="onFileSelected($event)">
+</div>
+@if(previewUrl){
+
+  <div  class="mt-2">
+    <img [src]="previewUrl" alt="Vista previa" class="img-thumbnail" style="max-height: 150px;">
+  </div>
+}
+
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Nombre</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="name"
+                placeholder="nombre de employer"
+              />
+              @if (isInvalid('name')) {
+              <div class="text-danger small">El nombre es requerido</div>
+              }
+            </div>
+                 <div class="col-md-6">
+              <label class="form-label fw-bold">Apellidos</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="lastname"
+                placeholder="apellidos"
+              />
+              @if (isInvalid('lastname')) {
+              <div class="text-danger small">Los apellidos son requeridos</div>
+              }
+            </div>
+            <div class="col-md-6 row  g-2 align-items-center mb-2 ">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">tipo identificación</label>
+                    <select class="form-select" formControlName="idtypeid">
+                      
+                      @for (item of idtypes; track $index) {
+                        <option [value]="item.id">{{ item.name }}</option>
+                      }
+                    </select>
+                </div>
+
+                <div class="col-md-8">
+                  <label class="form-label fw-bold">Identificación</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    formControlName="idnumber"
+                    placeholder="número de identificación"
+                  />
+                  @if (isInvalid('idnumber')) {
+                  <div class="text-danger small">
+                    La identificación es requerida
+                  </div>
+                  }
+                </div>
+            </div>
+       
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Correo</label>
+              <input
+                type="email"
+                class="form-control"
+                formControlName="email"
+                placeholder="correo electronico"
+              />
+              @if (isInvalid('email')) {
+              <div class="text-danger small">El correo es requerido</div>
+              }
+            </div>
+  <div class="col-md-4">
+                    <label class="form-label fw-bold">departamento</label>
+                    <select class="form-select" formControlName="departament">
+                      @for( item of departaments; track item.id) { <option [value]="item.id">{{ item.name }}</option> }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">profesion</label>
+
+              <app-selecfilter
+                [selectedValue]="{ name: customerform.get('profession')?.value }"
+                (optionSelected)="onProfessionSelected($event)"
+                [options]="professions"
+              ></app-selecfilter>
+
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">nivel educativo</label>
+                    <select  class="form-select" formControlName="idleveleducation">
+                      @for( item of leveleducations; track item.id) { <option [value]="item.id">{{ item.description }}</option> }
+                    </select>
+
+
+             
+                </div>
+                <!-- <div class="col-md-4">
+                    <label class="form-label fw-bold">nivel educativo</label>
+                    <select class="form-select" formControlName="leveleducation">
+                      @for( item of leveleducations; track item.id) { <option [value]="item.id">{{ item.description }}</option> }
+                    </select>
+               
+                </div> -->
+
+
+            
+            <div class="col-md-auto">
+              <div formArrayName="phones">
+                @for (phone of phones.controls; track phone; let i = $index) {
+                <div
+                  [formGroupName]="i"
+                  class="row g-2 align-items-center mb-2"
+                >
+                  <div class="col-md-2">
+                    <select class="form-select" formControlName="phonecode">
+                      @for (code of phonecodes; track code.name) {
+                      <option [value]="code.name">{{ code.name }}</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="col-md-3">
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="phone"
+                      placeholder="Teléfono"
+                    />
+                    @if (phone.get('phone')?.invalid &&
+                    (phone.get('phone')?.dirty || phone.get('phone')?.touched))
+                    {
+                    <div class="text-danger small">
+                      El teléfono es requerido
+                    </div>
+
+                    }
+                  </div>
+                  <div class="col-md-3">
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="name"
+                      placeholder="Nombre Relacion"
+                    />
+                    @if (phone.get('name')?.invalid &&
+                    (phone.get('name')?.dirty || phone.get('name')?.touched))
+                    {
+                    <div class="text-danger small">
+                      El nombre es requerido
+                    </div>
+
+                    }
+                  </div>
+                  <div class="col-md-3">
+                    <input
+                      type="email"
+                      class="form-control"
+                      formControlName="email"
+                      placeholder="Correo"
+                    />
+                    @if (phone.get('email')?.invalid &&
+                    (phone.get('email')?.dirty || phone.get('email')?.touched))
+                    {
+                    <div class="text-danger small">
+                      El correo es inválido
+                    </div>
+
+                    }
+                  </div>
+
+                  <div class="col-md-1">
+                    <button
+                      type="button"
+                      class="btn btn-danger"
+                      (click)="removePhone(i)"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+                }
+              </div>
+
+             
+            </div>
+            <div class="col-md-12">
+               <div class="">
+                <button
+                  type="button"
+                  class="btn btn-success"
+                  (click)="addPhone()"
+                >
+                  + Agregar Teléfono
+                </button>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Pais</label>
+
+              <app-selecfilter
+                [selectedValue]="{ name: customerform.get('country')?.value }"
+                (optionSelected)="onCountrySelected($event)"
+                [options]="countries"
+              ></app-selecfilter>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">provincia</label>
+
+              <app-selecfilter
+                [selectedValue]="{ name: customerform.get('province')?.value }"
+                (optionSelected)="onStateSelected($event)"
+                [options]="states"
+              ></app-selecfilter>
+              @if (isInvalid('province')) {
+              <div class="text-danger small">La provincia es requerida</div>
+              }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Ciudad</label>
+
+              <app-selecfilter
+                [selectedValue]="{ name: customerform.get('city')?.value }"
+                (optionSelected)="onCitySelected($event)"
+                [options]="cities"
+              ></app-selecfilter>
+              @if (isInvalid('city')) {
+              <div class="text-danger small">La ciudad es requerida</div>
+              }
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Dirección</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="address"
+                placeholder="dirección"
+              />
+              @if (isInvalid('address')) {
+              <div class="text-danger small">La dirección es requerida</div>
+              }
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Fecha de nacimiento</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="birthdate"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Fecha de inicio</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="startdate"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Fecha de salida (opcional)</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="enddate"
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Estado</label>
+              <select class="form-select" formControlName="state">
+                <option value="1">activo</option>
+                <option value="2">inactivo</option>
+              </select>
+            </div>
+
+             <div class="col-md-6">
+              <label class="form-label fw-bold">salario</label>
+              <input
+                type="number"
+                class="form-control"
+                formControlName="salary"
+              />
+            </div>
+       
+          </div>
+
+          <hr />
+
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Campos Personalizados</h5>
+          </div>
+
+          <div formArrayName="customFields" class="row g-3 align-items-end">
+            @for (field of customFields.controls; track field; let i = $index) {
+            <div [formGroupName]="i" class="col-12">
+              <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Nombre del campo"
+                    formControlName="label"
+                  />
+                </div>
+                <div class="col-md-2">
+                  <select class="form-select" formControlName="type">
+                    <option value="text">Texto</option>
+                    <option value="number">Numérico</option>
+                    <option value="boolean">Booleano</option>
+                  </select>
+                </div>
+                <div class="col-md-1 text-center">
+                  <label for="">requerido</label>
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    formControlName="required"
+                  />
+                </div>
+                <div class="col-md-3">
+                  @if (field.get('type')?.value === 'text') {
+                  <input
+                    type="text"
+                    class="form-control"
+                    formControlName="value"
+                    placeholder="Valor"
+                  />
+                  } @if (field.get('type')?.value === 'number') {
+                  <input
+                    type="number"
+                    class="form-control"
+                    formControlName="value"
+                    placeholder="Valor"
+                  />
+                  } @if (field.get('type')?.value === 'boolean') {
+                  <select class="form-select" formControlName="value">
+                    <option [ngValue]="true">true</option>
+                    <option [ngValue]="false">false</option>
+                  </select>
+                  }
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+
+          <hr />
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cerrar
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="customerform.invalid"
+            >
+              {{ customerform.get("id")?.value ? "Actualizar" : "Crear" }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

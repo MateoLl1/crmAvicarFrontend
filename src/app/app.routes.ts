@@ -27,6 +27,7 @@ import { TaxesComponent } from './pages/inventory/taxes/taxes.component';
 import { TypetaxesComponent } from './pages/inventory/typetaxes/typetaxes.component';
 import { PricingComponent } from './pages/inventory/pricing/pricing.component';
 import { CustomerComponent } from './pages/sales/customer/customer.component';
+import { EmployersComponent } from './pages/humanresources/employers/employers.component';
 
 export const routes: Routes = [
   {
@@ -45,7 +46,10 @@ export const routes: Routes = [
 //customer
 {path:'sales/customers',component:CustomerComponent},
 
-  // items 
+
+   // employers
+   {path:"human_resources/employers",component:EmployersComponent},
+  // items
    {path:"inventory/items",component:ItemsComponent},
    {path:"inventory/groups",component:GroupsComponent},
    {path:"inventory/subgroups",component:SubgroupsComponent},
