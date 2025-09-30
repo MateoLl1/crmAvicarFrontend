@@ -1,0 +1,6 @@
+<div [@routeAnimations]="animationState">
+  <router-outlet
+    #outlet="outlet"
+    (activate)="onActivate(outlet)"
+  ></router-outlet>
+</div>

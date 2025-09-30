@@ -1,0 +1,6 @@
+<app-createtypetaxes [group]="selected" (formSubmit)="submitform($event)"></app-createtypetaxes>
+<div class="flex flex-row-reverse">
+
+    <app-action-tool-bar (new)="new()" (edit)="edit()"></app-action-tool-bar>
+</div>
+<app-table (rowClicked)="rowselect($event)" [data]="data"></app-table>

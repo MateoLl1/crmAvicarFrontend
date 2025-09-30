@@ -1,0 +1,84 @@
+<div class="modal modal-lg fade" id="pricelevelmodal" tabindex="-1" aria-labelledby="pricelevelmodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="pricelevelmodalLabel">
+          {{ group?.id ? 'Editar nivel de precio' : 'Crear nivel de precio' }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <form [formGroup]="groupForm" (ngSubmit)="onSubmit()">
+        <div class="modal-body row g-3">
+
+          <div class="mb-3 col-8">
+            <label for="descripcion" class="form-label">Descripción</label>
+            <input type="text" class="form-control" id="descripcion" formControlName="description">
+          </div>
+       
+            <div class="mb-3 col-4">
+                <label for="state" class="form-label">Estado</label>
+                <select class="form-select" id="state" formControlName="state">
+                <option value="1">Activo</option>
+                <option value="0">Inactivo</option>
+                </select>
+        </div>
+
+        <div class="mb-3 col-4">
+            <label for="type" class="form-label">Tipo</label>
+            <select class="form-select" id="type" formControlName="type">
+              @for(opt of priceleveltypes; track opt.id){
+                <option [value]="opt.id">{{opt.description}}</option>
+              }
+            </select>
+        </div>
+        <div class="mb-3 col-4">
+            <label for="asc_desc" class="form-label">Asc/Desc</label>
+            <select class="form-select" id="asc_desc" formControlName="asc_desc">
+            <option [ngValue]="true">Ascendente</option>
+            <option [ngValue]="false">Descendente</option>
+            </select>
+        </div>
+         @if(groupForm.get('type')?.value != 3){
+
+           <div class="mb-3 col-4">
+               <label for="percent" class="form-label">Porcentaje %</label>
+               <input type="number" class="form-control" id="percent" formControlName="percent">
+           </div>
+         }
+          @if(groupForm.get('type')?.value == 4){
+            
+            <div class="mb-3 col-4">
+                <label for="cuantity" class="form-label">Cantidad</label>
+                <input type="number" class="form-control" id="cuantity" formControlName="cuantity">
+            </div>
+          }
+         @if(groupForm.get('type')?.value == 2){
+
+           <div class="mb-3 col-6">
+               <label for="dateinit" class="form-label">Fecha Inicio</label>
+               <input type="date" class="form-control" id="dateinit" formControlName="dateinit">
+           </div>
+           <div class="mb-3 col-6">
+               <label for="dateend" class="form-label">Fecha Fin</label>
+               <input type="date" class="form-control" id="dateend" formControlName="dateend">
+           </div>
+         }
+        
+        
+
+
+
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="groupForm.invalid">
+            {{ group?.id ? 'Actualizar' : 'Crear' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

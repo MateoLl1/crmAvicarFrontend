@@ -1,0 +1,70 @@
+/******************** LOGIN PAGE STYLES ********************/
+
+/* Columna derecha con color primario */
+.login-welcome-col {
+  background-color: var(--color-primary);
+  color: #fff;
+}
+
+/* Ocultar el panel azul en móviles */
+@media (max-width: 768px) {
+  .welcome-col {
+    display: none !important;
+  }
+}
+
+/* Inputs redondeados y con borde en hover/focus */
+mat-form-field.appearance-outline .mat-form-field-flex,
+.password-field .mat-form-field-flex {
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background-color: #f9f9f9;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+mat-form-field.appearance-outline .mat-form-field-flex:hover,
+.password-field .mat-form-field-flex:hover {
+  border-color: #d1d1d1;
+}
+
+mat-form-field.appearance-outline.mat-focused .mat-form-field-flex,
+.password-field.mat-focused .mat-form-field-flex {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(13, 71, 161, 0.2);
+  background-color: #fff;
+}
+
+/* Botón de ingresar */
+button[mat-flat-button].w-full {
+  background-color: var(--color-primary);
+  color: #fff;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background-color 0.25s ease;
+}
+
+button[mat-flat-button].w-full:hover {
+  background-color: #08306b; /* versión más oscura */
+}
+
+/* Enlace de recordar contraseña */
+.text-center a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.text-center a:hover {
+  text-decoration: underline;
+}
+
+/* Enlace de registro */
+.text-center a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.text-center a:hover {
+  text-decoration: underline;
+}

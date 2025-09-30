@@ -1,0 +1,9 @@
+
+<app-createtaxes [group]="selected" (formSubmit)="formssubmit($event)" ></app-createtaxes>
+<div class="flex flex-row-reverse">
+
+    <app-action-tool-bar (new)="newTax()" (edit)="edit()"></app-action-tool-bar>
+</div>
+<h4>taxes</h4>
+<app-table (rowClicked)="rowclick($event)" [data]="data"></app-table>
+

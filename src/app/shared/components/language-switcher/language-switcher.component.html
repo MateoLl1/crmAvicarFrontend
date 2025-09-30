@@ -1,0 +1,22 @@
+<div class="lang-wrapper">
+  <button
+    mat-button
+    [matMenuTriggerFor]="langMenu"
+    [disableRipple]="true"
+    class="lang-btn"
+    aria-label="Select language"
+  >
+    {{ label() }}
+    <mat-icon class="caret">arrow_drop_down</mat-icon>
+  </button>
+</div>
+
+<mat-menu
+  #langMenu="matMenu"
+  [overlapTrigger]="false"
+  panelClass="lang-menu-panel"
+>
+  <button mat-menu-item (click)="switch('es')">ES</button>
+  <button mat-menu-item (click)="switch('en')">EN</button>
+  <button mat-menu-item (click)="switch('pt')">PT</button>
+</mat-menu>

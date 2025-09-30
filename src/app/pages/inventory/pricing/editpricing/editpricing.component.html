@@ -1,0 +1,137 @@
+<div
+  class="modal modal-xl fade"
+  id="editpricingmodal"
+  tabindex="-1"
+  aria-labelledby="editpricingmodalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editpricingmodalLabel">
+          <ul class="nav nav-pills p-2" id="customTabs2">
+            <li class="nav-item">
+              <a class="nav-link active" data-bs-toggle="tab" href="#tab3">
+                Ver niveles de precio
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-bs-toggle="tab" href="#tab4">
+                Ver descuentos
+              </a>
+            </li>
+          </ul>
+
+          <!-- {{ group ? 'Editar descuento' : 'Crear descuento' }} -->
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
+      </div>
+
+      <div class="tab-content p-3 border border-top-0 rounded-bottom">
+        <div id="tab3" class="tab-pane fade show active">
+          @if(editable){
+
+            <div class="d-flex flex-row-reverse ">
+              <div class="px-2">
+                <button
+                (click)="nivelclickdelete()"
+                  type="button"
+                  class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                  <span>Delete</span>
+                </button>
+              </div>
+              <div>
+                <button
+                (click)="openeditpricingitemmodal()"
+                  type="button"
+                  class="btn btn-edit flex-fill d-flex align-items-center justify-content-center gap-2"
+                >
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit</span>
+                </button>
+              </div>
+  
+              <!-- <app-action-tool-bar></app-action-tool-bar> -->
+            </div>
+          }
+          <app-table
+            (rowClicked)="nivelclickerow($event)"
+            [data]="data"
+          ></app-table>
+        </div>
+        <div id="tab4" class="tab-pane fade">
+          @if (editable) {
+
+            <div class="d-flex flex-row-reverse ">
+           <div class="px-2">
+             <button
+             (click)="discountdelete()"
+               type="button"
+               class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2"
+             >
+               <mat-icon>delete_outline</mat-icon>
+               <span>Delete</span>
+             </button>
+           </div>
+          
+
+           <!-- <app-action-tool-bar></app-action-tool-bar> -->
+         </div>
+          }
+            <app-table (rowClicked)="discountclickrow($event)" [data]="discountdata"></app-table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal modal-lg fade" id="editpriceleveloptionsmodal" tabindex="-1" aria-labelledby="editpriceleveloptionsmodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="editpriceleveloptionsmodalLabel">
+          <!-- {{ title }} -->
+          <!-- {{ group?.id ? 'Editar nivel de precio' : 'Crear nivel de precio' }} -->
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <form [formGroup]="groupForm" (ngSubmit)="onSubmit()">
+        <div class="modal-body row g-3">
+        <div class="mb-3 col-4">
+            <label for="asc_desc" class="form-label">aplica </label>
+            <select class="form-select" id="asc_desc" formControlName="aplicap">
+            <option [ngValue]="true">precio</option>
+            <option [ngValue]="false">costo</option>
+            </select>
+        </div>
+      
+          <div class="mb-3 col-4">
+              <label for="value" class="form-label">Valor</label>
+              <input type="number" class="form-control" id="value" formControlName="value">
+          </div>
+        
+
+
+
+        </div>
+        
+       
+        <div class="modal-footer">
+           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+           <button type="submit" class="btn btn-primary" >
+             <!-- {{ group?.id ? 'Actualizar' : 'Crear' }} --> siguiente
+           </button>
+         </div>
+      </form>
+    </div>
+  </div>
+</div>

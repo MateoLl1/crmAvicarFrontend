@@ -1,0 +1,133 @@
+<mat-nav-list class="hide-scrollbar">
+  <style>
+    /* Contenedor de cada ítem */
+    .mat-mdc-list-item {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 20px !important;
+
+      margin: 6px 0 !important;
+      padding: 0 20px !important;
+      min-height: 46px !important;
+      border-radius: 6px !important;
+    }
+
+    /* Ícono */
+    .mat-mdc-list-item mat-icon {
+      font-size: 20px !important;
+      color: #fff !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-width: 28px !important;
+    }
+
+    /* Texto */
+    .mat-mdc-list-item span,
+    .mat-mdc-list-item .mdc-list-item__primary-text {
+      color: #fff !important;
+      font-size: 15px !important;
+      line-height: 1.4 !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    /* Hover */
+    .mat-mdc-list-item:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Activo */
+    a.mat-mdc-list-item.active {
+      background: rgba(255, 255, 255, 0.18) !important;
+      font-weight: 600;
+    }
+
+    /* Submenús */
+    .submenu-items a.mat-mdc-list-item {
+      padding-left: 44px !important;
+      font-size: 14px !important;
+      opacity: 0.95;
+      gap: 18px !important;
+    }
+
+    /* Expand/Collapse icon */
+    .expand-icon {
+      margin-left: auto;
+      color: #fff !important;
+      font-size: 20px !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    /* 🔹 Quitar borde/notorio de botones (submenu) */
+    .submenu button.mat-mdc-list-item {
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      background: transparent !important; /* mismo estilo base */
+    }
+
+    .submenu button.mat-mdc-list-item:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+  </style>
+
+  <ng-container *ngFor="let item of items">
+    <!-- Item sin submenu y con ruta -->
+    <a
+      mat-list-item
+      *ngIf="!item.children && !item.action"
+      [routerLink]="item.route"
+      routerLinkActive="active"
+    >
+      <mat-icon>{{ item.icon }}</mat-icon>
+      <span>{{ item.label }}</span>
+    </a>
+
+    <!-- Item con acción (ej: logout) -->
+    <ng-container *ngIf="!item.children && item.action">
+      <button mat-list-item (click)="onItemClick(item)">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+      </button>
+    </ng-container>
+
+    <!-- Item con submenu -->
+    <div *ngIf="item.children" class="submenu">
+      <button mat-list-item (click)="toggle(item)">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+        <mat-icon class="expand-icon">
+          {{ expandedItem === item ? "expand_less" : "expand_more" }}
+        </mat-icon>
+      </button>
+
+      <div *ngIf="expandedItem === item" class="submenu-items">
+        <!-- Subitem normal -->
+        <ng-container *ngFor="let child of item.children">
+          <a
+            mat-list-item
+            *ngIf="!child.action"
+            [routerLink]="child.route"
+            routerLinkActive="active"
+          >
+            <mat-icon>{{ child.icon }}</mat-icon>
+            <span>{{ child.label }}</span>
+          </a>
+
+          <!-- Subitem con acción -->
+          <button
+            mat-list-item
+            *ngIf="child.action"
+            (click)="onItemClick(child)"
+          >
+            <mat-icon>{{ child.icon }}</mat-icon>
+            <span>{{ child.label }}</span>
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </ng-container>
+</mat-nav-list>

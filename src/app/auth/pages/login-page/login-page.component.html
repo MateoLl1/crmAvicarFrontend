@@ -1,0 +1,120 @@
+<div class="grid h-screen">
+  <!-- Columna izquierda: formulario -->
+  <div
+    class="col-12 md:col-6 flex align-items-center justify-content-center bg-white"
+  >
+    <div style="width: 100%; max-width: 400px">
+      <!-- Selector de idioma (reutilizable) -->
+      <app-language-switcher></app-language-switcher>
+
+      <!-- Logo -->
+      <div class="flex justify-content-center mb-5">
+        <app-logo-text variant="color" [size]="70"></app-logo-text>
+      </div>
+
+      <!-- Formulario -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <!-- Usuario -->
+        <mat-form-field appearance="outline" class="w-full mb-3">
+          <mat-label>{{ "LOGIN.USERNAME" | translate }}</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input
+            matInput
+            [placeholder]="'LOGIN.PLACEHOLDER_USER' | translate"
+            formControlName="email"
+            autocomplete="username"
+          />
+          <mat-error
+            *ngIf="
+              loginForm.get('email')?.hasError('required') &&
+              loginForm.get('email')?.touched
+            "
+          >
+            {{ "COMMON.VALIDATIONS.REQUIRED" | translate }}
+          </mat-error>
+          <mat-error
+            *ngIf="
+              loginForm.get('email')?.hasError('email') &&
+              loginForm.get('email')?.touched
+            "
+          >
+            {{ "COMMON.VALIDATIONS.EMAIL_INVALID" | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Contraseña -->
+        <mat-form-field appearance="outline" class="w-full mb-3 password-field">
+          <mat-label>{{ "COMMON.PASSWORD" | translate }}</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+
+          <input
+            matInput
+            [type]="hide() ? 'password' : 'text'"
+            [placeholder]="'LOGIN.PLACEHOLDER_PASSWORD' | translate"
+            autocomplete="current-password"
+            formControlName="password"
+            required
+          />
+
+          <mat-error
+            *ngIf="
+              loginForm.get('password')?.hasError('required') &&
+              loginForm.get('password')?.touched
+            "
+          >
+            {{ "COMMON.VALIDATIONS.REQUIRED" | translate }}
+          </mat-error>
+          <mat-error
+            *ngIf="
+              loginForm.get('password')?.hasError('minlength') &&
+              loginForm.get('password')?.touched
+            "
+          >
+            {{ "COMMON.VALIDATIONS.PASSWORD_MIN" | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Botón Ingresar -->
+        <button
+          mat-flat-button
+          color="accent"
+          class="w-full py-2 mb-3"
+          type="submit"
+          [disabled]="loginForm.invalid"
+        >
+          {{ "LOGIN.BUTTON_SUBMIT" | translate }}
+        </button>
+
+        <!-- Recordar contraseña -->
+        <div class="text-center">
+          <a href="#">{{ "LOGIN.REMEMBER_PASSWORD" | translate }}</a>
+        </div>
+
+        <!-- Enlace a registro -->
+        <div class="text-center mt-3">
+          <span>{{ "LOGIN.NO_ACCOUNT" | translate }} </span>
+          <a routerLink="/auth/register">
+            {{ "LOGIN.REGISTER_LINK" | translate }}
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Columna derecha -->
+  <div
+    class="col-12 md:col-6 flex align-items-center p-6 text-white login-welcome-col welcome-col"
+  >
+    <div class="w-full flex flex-column pl-6 pr-6">
+      <!-- Logo centrado -->
+      <div class="w-full flex justify-content-center mb-2">
+        <app-logo-text variant="dark" [size]="70"></app-logo-text>
+      </div>
+
+      <!-- Texto alineado a la izquierda -->
+      <div class="w-full flex justify-content-start pl-5">
+        <login-welcome></login-welcome>
+      </div>
+    </div>
+  </div>
+</div>
