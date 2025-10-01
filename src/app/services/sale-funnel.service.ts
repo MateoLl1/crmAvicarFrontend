@@ -108,20 +108,42 @@ export class SaleFunnelService {
     }).pipe(catchError(Handle.render));
   }
   // Observable<ApiResponse<LeadModel[]>
-  opportunitiesByFunnel(id: number,
-                        page: number = 1,
-                        perPage: number,
-                        sortBy: string = 'id',
-                        sortOrder: string = 'asc',
-                        search: string = '',
-                        state: string = '1'
-  ): Observable<ApiResponse<SaleFunnelModel>> {
-    let params = `?page=${page}&per_page=${perPage}&sort_by=${sortBy}&sort_order=${sortOrder}&state=${state}`;
-    if (search) {
-      params += `&search=${search}`;
-    }
-    return this.http
-      .get<ApiResponse<SaleFunnelModel>>(`${this.baseUrl}/${id}/leads${params}`)
-      .pipe(catchError(Handle.render));
+  opportunitiesByFunnel({
+                          id = 1,
+                          page = 1,
+                          perPage = 10,
+                          sortBy = 'id',
+                          sortOrder = 'asc',
+                          search = '',
+                          state = '1',
+                          all = false
+                        }: {
+    id: number,
+    page?: number,
+    perPage?: number,
+    sortBy?: string,
+    sortOrder?: string,
+    search?: string,
+    state?: string,
+    all?: boolean
+  }): Observable<ApiResponse<SaleFunnelModel>> {
+
+    const params: any = {
+      page: page.toString(),
+      per_page: perPage.toString(),
+      sort_by: sortBy,
+      sort_order: sortOrder,
+      state: state
+    };
+
+    if (search) params.search = search;
+    if (all) params.all = '1';
+    console.log(search)
+    return this.http.get<ApiResponse<SaleFunnelModel>>(
+      `${this.baseUrl}/${id}/leads`,
+      { params }
+    ).pipe(catchError(Handle.render));
   }
+
+
 }

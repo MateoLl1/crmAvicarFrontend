@@ -12,6 +12,7 @@ import {LeadService} from '../../../services/lead.service';
 import { ActivatedRoute } from '@angular/router';
 import {OpportunityService} from '../../../services/opportunity.service';
 import {NoteService} from '../../../services/note.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-sale-funnels',
@@ -58,8 +59,8 @@ export class SaleFunnelsComponent implements OnInit {
               private leadService: LeadService,
               private opportunityService: OpportunityService,
               private noteService: NoteService,
-              private route: ActivatedRoute
-
+              private route: ActivatedRoute,
+              private router: Router
   ) {
   }
   color:string = '#81D4FA';
@@ -426,6 +427,13 @@ export class SaleFunnelsComponent implements OnInit {
     return stage.opportunities
       .map(op => op.price || 0)
       .reduce((sum, val) => sum + val, 0);
+  }
+
+  goToLeads() {
+    this.router.navigate(['/sale-funnel/sale-funnels', this.saleFunnelId, 'leads']);
+  }
+  goToSaleFunnel() {
+    this.router.navigate(['/sale-funnel/sale-funnels', this.saleFunnelId]);
   }
 
 }

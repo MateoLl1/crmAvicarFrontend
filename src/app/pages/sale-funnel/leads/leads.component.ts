@@ -1,198 +1,152 @@
-import { Component, OnInit, signal } from '@angular/core';
-import {LeadModel, OpportunityModel, SaleFunnelModel} from '../../../models/model.index';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LeadService } from '../../../services/lead.service';
-import { CommonModule } from '@angular/common';
-import { MatIcon } from '@angular/material/icon';
-import { saveAs } from 'file-saver';
-import {SaleFunnelService} from '../../../services/sale-funnel.service';
+import { Component, inject, OnInit } from '@angular/core';
+import { MatIcon } from "@angular/material/icon";
+import { ActionToolBarComponent } from "../../../shared/components/action-tool-bar/action-tool-bar.component";
+import { TableComponent } from "../../../shared/components/table/table.component";
+import { SaleFunnelService } from '../../../services/sale-funnel.service';
+import { ActivatedRoute, Router } from '@angular/router';
+
+import Swal from 'sweetalert2';
+import {MenuSaleFunnelsComponent} from '../../../components/menu-sale-funnels/menu-sale-funnels.component';
+import {NgIf} from '@angular/common';
+import {FunnelStageModel} from '../../../models/funnel-stage.model';
 
 @Component({
   selector: 'app-leads',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    FormsModule,
-    MatIcon
-  ],
+  imports: [MatIcon, ActionToolBarComponent, TableComponent, MenuSaleFunnelsComponent, NgIf],
   templateUrl: './leads.component.html',
   styleUrl: './leads.component.css'
 })
 export class LeadsComponent implements OnInit {
-  opportunities: OpportunityModel[] = [];
-  selectedLead: LeadModel | null = null;
-  showForm: boolean = false;
-  currentPage = 1;
-  lastPage = 1;
-  perPage = 20;
-  total = 0;
-  totalAll = 0;
 
-  sortBy: string = 'id';
-  sortOrder: string = 'desc';
-  searchTerm: string = '';
-  state: string = '1';
-  alertMessage: string = '';
+  private leadsS = inject(SaleFunnelService);
+  private saleFunnelService = inject(SaleFunnelService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
-  formLead = signal<FormGroup>(
-    new FormGroup({
-      name: new FormControl('', [Validators.required]),
-      email: new FormControl('', [Validators.required, Validators.email]),
-      phone: new FormControl('', [Validators.required]),
-      custom_field: new FormControl('')
-    })
-  );
+  showEdition: boolean = false;
 
-  constructor(private leadService: LeadService,
-              private saleFunnelService: SaleFunnelService
-  )
-  {}
+  funnelId!: number
+  data: any[] = [];
+  datatable: any[] = [];
+  itemSelected: any = null;
+  stages: FunnelStageModel[] = [];
+  totalOpportunities: number = 0;
 
-  ngOnInit() {
-    this.getLeads(1);
-  }
+  page = 1;
+  endpage = 1;
+  search = '';
+  all = false;
 
-  onSubmit(lead: LeadModel) {
-    if (this.selectedLead?.id) {
-      this.updateLead(this.selectedLead.id, lead);
-    }
-    // else {
-    //   this.createLead(lead);
-    // }
-  }
-
-  getLeads(page: number = 1): void {
-    const funnelId = 1;
-
-    this.saleFunnelService.opportunitiesByFunnel(funnelId, page, this.perPage, this.sortBy, this.sortOrder, this.searchTerm, this.state ).subscribe({
-      next: response => {
-
-        this.opportunities = response.data || [];
-        this.currentPage = response.meta?.current_page || 1;
-        this.lastPage = response.meta?.last_page || 1;
-        this.total = response.meta?.total || 0;
-        this.totalAll = response.meta?.total_all || 0;
-        console.log(this.opportunities)
-
-      },
-      error: err => console.log(err)
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      if (id) {
+        this.funnelId = +id;
+        this.getLeads(this.funnelId);
+      }
     });
   }
 
-  // createLead(lead: LeadModel): void {
-  //   this.leadService.store(lead).subscribe({
-  //     next: (response) => {
-  //       this.leads.unshift(response);
-  //       this.getLeads();
-  //       this.formLead().reset();
-  //     },
-  //     error: err => this.alertMessage = 'Error al crear el registro'
-  //   });
-  // }
+  getLeads(funnelId: number) {
 
-  updateLead(id: number, lead: LeadModel): void {
-    this.leadService.update(id, lead).subscribe({
-      next: () => {
-        this.getLeads(1);
-      },
-      error: err => console.log(err)
-    });
+      this.leadsS.opportunitiesByFunnel({  id: funnelId, page: this.page, search: this.search , state: '1', all: this.all }).subscribe((res: any) => {
+        console.log(res);
+        this.data = res.data;
+        this.page = res.meta.current_page;
+        this.endpage = res.meta.last_page;
+        this.totalOpportunities = res.meta?.total_opportunities ?? 0;
+
+      this.datatable = this.data.map((item: any) => {
+        return {
+          id: item.id,
+          description: item.description,
+          state: item.state === "1" ? "Active" : "Inactive",
+          price: item.price ?? 0,
+          funnel_name: item.funnel_name ?? '',
+          // datos del lead
+          lead_name: item.lead?.name ?? '',
+          lead_email: item.lead?.email ?? '',
+          lead_phone: item.lead?.phone ?? '',
+          created_at: item.lead?.created_at
+            ? new Date(item.lead.created_at).toLocaleDateString('es-ES')
+            : '',
+          // datos del funnel
+          funnel_stage: item.funnelStage?.name ?? '',
+          funnel_color: item.funnelStage?.color ?? '',
+        };
+      });
+
+        console.log(this.datatable)
+
+      });
   }
 
-  deleteLead(id: number): void {
-    this.leadService.delete(id).subscribe({
-      next: () => {
-        this.showForm = false;
-        this.formLead().reset();
-        this.getLeads(1);
-      },
-      error: err => console.log(err)
-    });
+  All() {
+    this.all = !this.all;
+    this.getLeads(this.funnelId);
   }
 
-  downloadExcel() {
-    this.leadService.exportExcel().subscribe({
-      next: (blob: Blob) => {
-        saveAs(blob, 'Leads.xlsx');
-      },
-      error: (err) => console.log(err)
-    });
+  buscar(e: any) {
+    this.search = e;
+    this.page = 1;
+    this.getLeads(this.funnelId);
   }
 
-  downloadPdf() {
-    this.leadService.exportPdf().subscribe(blob => {
-      saveAs(blob, 'Leads.pdf');
-    });
+  siguiente() {
+    this.page++;
+    this.getLeads(this.funnelId);
   }
 
-  toggleState(id: number): void {
-    this.leadService.changeState(id).subscribe({
-      next: () => {
-        this.showForm = false;
-        this.formLead().reset();
-        this.getLeads(1);
-      },
-      error: err => console.log(err)
-    });
-  }
-
-  selectOnly(lead: LeadModel) {
-    if (!lead) return;
-    if (this.selectedLead?.id === lead.id) {
-      this.selectedLead = null;
-    } else {
-      this.selectedLead = lead;
-    }
-    this.showForm = false;
-    this.formLead().reset();
-  }
-
-  selectLead(lead: LeadModel): void {
-    if (!lead) return;
-    this.showForm = true;
-    this.formLead().patchValue({
-      name: lead.name,
-      email: lead.email,
-      phone: lead.phone,
-      custom_field: lead.custom_field
-    });
-  }
-
-  newLead() {
-    this.selectedLead = null;
-    this.showForm = true;
-    this.formLead().reset();
-  }
-
-  prevPage() {
-    if (this.currentPage > 1) {
-      this.getLeads(this.currentPage - 1);
+  anterior() {
+    if (this.page > 1) {
+      this.page--;
+      this.getLeads(this.funnelId);
     }
   }
 
-  nextPage() {
-    if (this.currentPage < this.lastPage) {
-      this.getLeads(this.currentPage + 1);
+  onRowClicked(row: any) {
+    this.itemSelected = row;
+  }
+
+  delete() {
+    if (this.itemSelected) {
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "This will delete the lead!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it!'
+      }).then((result: any) => {
+        if (result.isConfirmed) {
+          this.leadsS.delete(this.itemSelected.id).subscribe(() => {
+            Swal.fire('Deleted!', 'Lead deleted successfully', 'success');
+            this.getLeads(this.funnelId);
+          });
+        }
+      });
     }
   }
 
-  changeSort(column: string) {
-    if (this.sortBy === column) {
-      this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortBy = column;
-      this.sortOrder = 'asc';
-    }
-    this.getLeads(1);
+  toggleEdit() {
+    this.showEdition = !this.showEdition;
   }
 
-  cancelForm(): void {
-    this.formLead().reset();
-    this.showForm = false;
+  getStageByFunnel(){
+    this.saleFunnelService.stageBySaleFunnel(this.funnelId).subscribe({
+      next: (response) => {
+        this.stages = response.data;
+      },
+      error: (err) => {
+        console.error('Error al cargar stages', err);
+      }
+    });
   }
 
-  onSearch(): void {
-    this.getLeads(1);
+  goToLeads() {
+    this.router.navigate(['/sale-funnel/sale-funnels', this.funnelId, 'leads']);
+  }
+  goToSaleFunnel() {
+    this.router.navigate(['/sale-funnel/sale-funnels', this.funnelId]);
   }
 }
