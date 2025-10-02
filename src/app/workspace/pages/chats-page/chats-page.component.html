@@ -123,38 +123,10 @@
         </ng-container>
       </div>
 
+      <!-- ======= FOOTER: compositor (clip a la izquierda, mic a la derecha) ======= -->
       <footer class="composer" (click)="$event.stopPropagation()">
+        <!-- IZQUIERDA: CLIP + STICKERS -->
         <div class="left-tools">
-          <button class="icon-btn audio">
-            <mat-icon>mic</mat-icon>
-          </button>
-
-          <div class="sticker-wrap">
-            <button class="icon-btn sticker" (click)="toggleStickers($event)">
-              <mat-icon>insert_emoticon</mat-icon>
-            </button>
-
-            <div class="sticker-panel" *ngIf="stickerOpen()">
-              <button
-                class="sticker-item"
-                *ngFor="let s of stickers"
-                (click)="stickerOpen.set(false)"
-              >
-                {{ s }}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <textarea
-          class="input"
-          rows="1"
-          placeholder="Escribe un mensaje"
-          [value]="composing()"
-          (input)="composing.set($any($event.target).value)"
-        ></textarea>
-
-        <div class="right-tools">
           <button class="icon-btn clip" (click)="toggleAttach($event)">
             <mat-icon>attach_file</mat-icon>
           </button>
@@ -202,8 +174,41 @@
               <span>Ubicación</span>
             </button>
           </div>
+
+          <div class="sticker-wrap">
+            <button class="icon-btn sticker" (click)="toggleStickers($event)">
+              <mat-icon>insert_emoticon</mat-icon>
+            </button>
+
+            <div class="sticker-panel" *ngIf="stickerOpen()">
+              <button
+                class="sticker-item"
+                *ngFor="let s of stickers"
+                (click)="stickerOpen.set(false)"
+              >
+                {{ s }}
+              </button>
+            </div>
+          </div>
         </div>
 
+        <!-- INPUT -->
+        <textarea
+          class="input"
+          rows="1"
+          placeholder="Escribe un mensaje"
+          [value]="composing()"
+          (input)="composing.set($any($event.target).value)"
+        ></textarea>
+
+        <!-- DERECHA: MIC -->
+        <div class="right-tools">
+          <button class="icon-btn audio">
+            <mat-icon>mic</mat-icon>
+          </button>
+        </div>
+
+        <!-- ENVIAR -->
         <button
           class="btn primary"
           (click)="sendMessage()"
