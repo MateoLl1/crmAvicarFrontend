@@ -1,0 +1,38 @@
+
+<div class="p-5">
+  <div class="d-flex justify-content-between">
+    <div class="button-group d-flex gap-2">
+      <app-menu-sale-funnels></app-menu-sale-funnels>
+      <button *ngIf="showEdition" (click)="getStageByFunnel()" class="btn btn-primary d-flex align-items-center justify-content-center"
+              data-bs-toggle="modal"
+              data-bs-target="#modal">
+        <mat-icon>add</mat-icon> Add Funnel Stages
+      </button>
+      <mat-icon
+        style="cursor: pointer;"
+        (click)="goToLeads()">
+        more_vert
+      </mat-icon>
+      <mat-icon
+        style="cursor: pointer;"
+        (click)="goToSaleFunnel()">
+        more_horiz
+      </mat-icon>
+    </div>
+    <div class="d-flex gap-2">
+      <span class="mr-3 mt-1">
+        {{ totalOpportunities }} Leads
+      </span>
+      <button class="btn btn-primary d-flex align-items-center justify-content-center">
+        <mat-icon class="me-2">person</mat-icon>
+        Create Lead
+      </button>
+      <button class="btn btn-primary d-flex align-items-center justify-content-center">
+        <mat-icon class="me-2">flash_on</mat-icon>
+        Automate
+      </button>
+    </div>
+  </div>
+
+  <app-table id="leads" [lastpage]="endpage" (Siguiente)="siguiente()" (Anterior)="anterior()" (buscarchange)="buscar($event)"  (All)="All()" (rowClicked)="onRowClicked($event)" [pagination]="true" [data]="datatable"></app-table>
+</div>

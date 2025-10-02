@@ -1,0 +1,151 @@
+@if (data.length > 0) {
+
+@if(id !== ''){
+<div class="modal fade" id="configureModal"  tabindex="-1" aria-labelledby="configureModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="configureModalLabel">Configuracion</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="my-2 flex flex-column">
+          <div cdkDropList (cdkDropListDropped)="drop($event)" class="list-group">
+  <div *ngFor="let col of columnOrder; let i = index" cdkDrag class="list-group-item d-flex justify-content-between align-items-center">
+    <div>
+      <input type="checkbox" [checked]="isVisible(col)" (change)="toggleColumn(col)" />
+      {{ col | titlecase }}
+    </div>
+    <span class="text-muted" style="cursor: grab;">☰</span>
+  </div>
+</div>
+
+
+</div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+
+
+
+  <div class="table-responsive">
+
+
+<div class="d-flex align-items-end gap-2 flex-nowrap overflow-auto py-2">
+
+    @if(multiSelect){
+
+  <button class="btn btn-outline-primary btn-sm" (click)="selectAllRows()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M3 14.5q-.2 0-.35-.15T2.5 14t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m0-4q-.2 0-.35-.15T2.5 10t.15-.35T3 9.5t.35.15t.15.35t-.15.35t-.35.15M6 19q-.425 0-.712-.288T5 18t.288-.712T6 17t.713.288T7 18t-.288.713T6 19m0-4q-.425 0-.712-.288T5 14t.288-.712T6 13t.713.288T7 14t-.288.713T6 15m0-4q-.425 0-.712-.288T5 10t.288-.712T6 9t.713.288T7 10t-.288.713T6 11m0-4q-.425 0-.712-.288T5 6t.288-.712T6 5t.713.288T7 6t-.288.713T6 7m4 8.5q-.625 0-1.062-.437T8.5 14t.438-1.062T10 12.5t1.063.438T11.5 14t-.437 1.063T10 15.5m0-4q-.625 0-1.062-.437T8.5 10t.438-1.062T10 8.5t1.063.438T11.5 10t-.437 1.063T10 11.5m0 7.5q-.425 0-.712-.288T9 18t.288-.712T10 17t.713.288T11 18t-.288.713T10 19m0-12q-.425 0-.712-.288T9 6t.288-.712T10 5t.713.288T11 6t-.288.713T10 7m0 14.5q-.2 0-.35-.15T9.5 21t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m0-18q-.2 0-.35-.15T9.5 3t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m4 12q-.625 0-1.062-.437T12.5 14t.438-1.062T14 12.5t1.063.438T15.5 14t-.437 1.063T14 15.5m0-4q-.625 0-1.062-.437T12.5 10t.438-1.062T14 8.5t1.063.438T15.5 10t-.437 1.063T14 11.5m0 7.5q-.425 0-.712-.288T13 18t.288-.712T14 17t.713.288T15 18t-.288.713T14 19m0-12q-.425 0-.712-.288T13 6t.288-.712T14 5t.713.288T15 6t-.288.713T14 7m0 14.5q-.2 0-.35-.15T13.5 21t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m0-18q-.2 0-.35-.15T13.5 3t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15M18 19q-.425 0-.712-.288T17 18t.288-.712T18 17t.713.288T19 18t-.288.713T18 19m0-4q-.425 0-.712-.288T17 14t.288-.712T18 13t.713.288T19 14t-.288.713T18 15m0-4q-.425 0-.712-.288T17 10t.288-.712T18 9t.713.288T19 10t-.288.713T18 11m0-4q-.425 0-.712-.288T17 6t.288-.712T18 5t.713.288T19 6t-.288.713T18 7m3 7.5q-.2 0-.35-.15T20.5 14t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m0-4q-.2 0-.35-.15T20.5 10t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15"/></svg>
+  </button>
+  <button class="btn btn-outline-danger btn-sm" (click)="clearSelection()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="m19.1 21.9l-17-17q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l17 17q.275.275.275.7t-.275.7t-.7.275t-.7-.275m-9.1-.4q-.2 0-.35-.15T9.5 21t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m4 0q-.2 0-.35-.15T13.5 21t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15M6 19q-.425 0-.712-.288T5 18t.288-.712T6 17t.713.288T7 18t-.288.713T6 19m4 0q-.425 0-.712-.288T9 18t.288-.712T10 17t.713.288T11 18t-.288.713T10 19m4 0q-.425 0-.712-.288T13 18t.288-.712T14 17t.713.288T15 18t-.288.713T14 19m-4-3.5q-.65 0-1.075-.425T8.5 14t.425-1.075T10 12.5t1.075.425T11.5 14t-.425 1.075T10 15.5M6 15q-.425 0-.712-.288T5 14t.288-.712T6 13t.713.288T7 14t-.288.713T6 15m11.8-.025l-.775-.775q-.1-.5.213-.85T18 13q.425 0 .713.288T19 14q0 .45-.35.763t-.85.212M3 14.5q-.2 0-.35-.15T2.5 14t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m18 0q-.2 0-.35-.15T20.5 14t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m-6.7-3.05L12.55 9.7q.125-.525.5-.862T14 8.5q.65 0 1.075.425T15.5 10q0 .575-.35.963t-.85.487M6 11q-.425 0-.712-.287T5 10t.288-.712T6 9t.713.288T7 10t-.288.713T6 11m12 0q-.425 0-.712-.288T17 10t.288-.712T18 9t.713.288T19 10t-.288.713T18 11m-15-.5q-.2 0-.35-.15T2.5 10t.15-.35T3 9.5t.35.15t.15.35t-.15.35t-.35.15m18 0q-.2 0-.35-.15T20.5 10t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15M14 7q-.425 0-.712-.288T13 6t.288-.712T14 5t.713.288T15 6t-.288.713T14 7m-4.175-.025l-.8-.8q-.075-.5.225-.837T10 5q.425 0 .712.287T11 6q0 .45-.337.75t-.838.225M18 7q-.425 0-.712-.288T17 6t.288-.712T18 5t.713.288T19 6t-.288.713T18 7m-8-3.5q-.2 0-.35-.15T9.5 3t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15m4 0q-.2 0-.35-.15T13.5 3t.15-.35t.35-.15t.35.15t.15.35t-.15.35t-.35.15"/></svg>
+  </button>
+}
+
+    @if(pagination){
+  <p class="mb-0 me-2 fw-bold text-nowrap">Buscar</p>
+  <input (keydown.enter)="buscar()" [(ngModel)]="searchTerm" type="text" 
+        placeholder="Buscar..." class="form-control form-control-sm h-fit-content" />
+  
+  <div class="d-flex align-items-center gap-1 flex-shrink-0">
+    <button class="btn btn-outline-primary btn-sm text-nowrap" [disabled]="page<=1" (click)="anterior()">Anterior</button>
+    <span class="mx-2 text-nowrap">{{page}}/{{lastpage}}</span>
+    <button class="btn btn-outline-primary btn-sm text-nowrap" [disabled]="lastpage<page +1" (click)="siguiente()">Siguiente</button>
+    <button class="btn btn-outline-secondary btn-sm text-nowrap" (click)="toggleAll()">All</button>
+  </div>
+  
+  @for (filter of filters; track $index) {
+    <div class="flex-shrink-0 d-flex flex-column" style="min-width: 150px;">
+      <label class="fw-bold small text-nowrap">{{ filter.label }}</label>
+      <select [(ngModel)]="filter.value" class="form-select form-select-sm">
+        <option value="">- Seleccione -</option>
+        @for (opt of filter.options; track opt.id) {
+          <option [value]="opt.id">{{ opt.description }}</option>
+        }
+      </select>
+    </div>
+  }
+  
+  @if(filters.length > 0){
+    <div class="flex-shrink-0">
+      <button class="btn btn-primary btn-sm text-nowrap" (click)="applyFilters()">Buscar</button>
+    </div>
+  }
+ 
+  @if(id !== ''){
+    <div class="ms-auto flex-shrink-0">
+      <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#configureModal">Configure</button>
+    </div>
+  }
+}
+</div>
+
+
+
+
+    <!-- Tabla -->
+    <!-- Tabla -->
+<table class="table text-center table-white rounded-3 shadow-sm">
+  <thead>
+    <tr>
+      @for (item of columns; track $index) {
+        @if (isVisible(item)) {
+          <th (click)="sortData(item)" scope="col" class="fw-bold" style="cursor: pointer;">
+            <span class="d-inline-flex align-items-center">
+              {{ item | titlecase }}
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor"
+                   class="bi bi-arrow-down-up ms-1" viewBox="0 0 16 16">
+                <path fill-rule="evenodd"
+                      d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 
+                         3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 
+                         0 0 0-.708 0l-4 4a.5.5 0 1 0 
+                         .708.708L11 2.707V14.5a.5.5 
+                         0 0 0 .5.5m-7-14a.5.5 0 0 1 
+                         .5.5v11.793l3.146-3.147a.5.5 
+                         0 0 1 .708.708l-4 4a.5.5 
+                         0 0 1-.708 0l-4-4a.5.5 
+                         0 0 1 .708-.708L4 
+                         13.293V1.5a.5.5 0 0 1 .5-.5"/>
+              </svg>
+            </span>
+          </th>
+        }
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of data; let i = $index; track i) {
+      <tr (click)="clickrow(row, $index)">
+        @for (col of columns; track $index) {
+          @if (isVisible(col)) {
+            <td style="cursor: pointer;" 
+                [ngClass]="{
+                  'bg-secondary text-white': 
+                    multiSelect ? selectedRows.includes(i) : selectedRow === i
+                }">
+              <ng-container *ngIf="isImage(row[col]); else textContent">
+                <img [src]="getImageUrl(row[col])" alt="Imagen" style="max-width: 50px; max-height: 50px; object-fit: cover;" />
+              </ng-container>
+              <ng-template #textContent>
+                {{ row[col] }}
+              </ng-template>
+            </td>
+          }
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+
+  </div>
+}@else {
+  <p>No data available.</p>
+}

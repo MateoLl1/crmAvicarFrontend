@@ -1,0 +1,25 @@
+
+<app-showpricing (Aplicarprecio)="aplicarprecio($event)" (Aplicardescuento)="aplicardescuento($event)"></app-showpricing>
+<app-editpricing  (actualizar)="getitems({})" [item]="selecionados[0]"></app-editpricing>
+<div>
+<div class="d-flex flex-row-reverse btn-toolbar-compact ">
+  <div class="d-flex flex-align-items-center gap-2 m-2 btn-toolbar-compact">
+  <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="openmodalshowpricing()" >
+    <mat-icon>add</mat-icon>
+    <span>añadir descuento o nivel de precio</span>
+  </button>
+    <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="openmodalshoweditpricingitem()" >
+    <mat-icon>add</mat-icon>
+    <span>Editar niveles/descuentos del item</span>
+  </button>
+
+  
+</div>
+
+</div>
+</div>
+
+    <!-- <app-table   (All)="All()" id="pricelevel" (filtersselected)="filtersselected($event)" [filters]="filters"   [pagination]="true"  (rowClicked)="click($event)" [multiSelect]="true"  [data]="data"></app-table> -->
+      <app-table [multiSelect]="true" (filtersselected)="filtersselected($event)" [filters]="filters" id="pricingtable" (buscarchange)="buscar($event)"  (Anterior)="anterior($event)" (All)="allbuton($event)" (Siguiente)="siguiente($event)"  [lastpage]="endpage" [data]="data" [pagination]="true"  (rowClicked)="click($event)" ></app-table>
+
+

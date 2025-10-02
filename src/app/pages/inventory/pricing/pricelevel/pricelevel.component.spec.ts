@@ -1,0 +1,23 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { PricelevelComponent } from './pricelevel.component';
+
+describe('PricelevelComponent', () => {
+  let component: PricelevelComponent;
+  let fixture: ComponentFixture<PricelevelComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [PricelevelComponent]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(PricelevelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

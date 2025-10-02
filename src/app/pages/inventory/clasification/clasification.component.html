@@ -1,0 +1,6 @@
+<app-createclasification  (formSubmit)="formsubmit($event)" [group]="selected" ></app-createclasification>
+<div class="d-flex flex-row-reverse ">
+
+    <app-action-tool-bar (delete)="delete()" (new)="new()" (edit)="edit()"></app-action-tool-bar>
+</div>
+<app-table  (rowClicked)="rowclicked($event)" [data]="data"></app-table>

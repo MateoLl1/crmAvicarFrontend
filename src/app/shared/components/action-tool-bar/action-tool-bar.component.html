@@ -1,0 +1,55 @@
+<div class="d-flex flex-align-items-center gap-2 m-2 btn-toolbar-compact">
+ 
+
+  @if(Actions){
+
+  <div class="btn-group btn btn-danger m-0 p-0" [class.show]="openDropdown">
+  <button type="button" 
+          class="btn  m-0 p-0 d-flex align-items-center gap-2" 
+          (click)="toggleDropdown()">
+          <mat-icon class="text-light" style="font-size: 24px;">more_vert</mat-icon>
+    <span class="pr-2 text-light">Actions</span>
+  </button>
+
+  <ul class="dropdown-menu  shadow p-2" [class.show]="openDropdown" style="min-width: 200px; margin-top: 3rem;">
+    
+    <li class="pb-2">
+      <button type="button" class="btn w-100 d-flex align-items-center justify-content-center gap-2" (click)="onimport()">
+        <mat-icon class="text-danger">description</mat-icon>
+        <span>Importar Excel</span>
+      </button>
+    </li>
+    
+    <li class="pb-2">
+      <button type="button" class="btn   w-100 d-flex align-items-center justify-content-center gap-2" (click)="print()">
+        <mat-icon class="text-success">description</mat-icon>
+        <span>Exportar Excel</span>
+      </button>
+    </li>
+
+  </ul>
+</div>
+
+  }
+
+  <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="onNew()">
+    <mat-icon>add</mat-icon>
+    <span>New</span>
+  </button>
+
+  <button type="button" class="btn btn-edit flex-fill d-flex align-items-center justify-content-center gap-2" (click)="onEdit()">
+    <mat-icon>edit</mat-icon>
+    <span>Edit</span>
+  </button>
+
+  <button type="button" class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2" (click)="onDelete()">
+    <mat-icon>delete_outline</mat-icon>
+    <span>Delete</span>
+  </button>
+
+  
+
+
+
+
+</div>

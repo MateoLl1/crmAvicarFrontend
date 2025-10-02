@@ -76,11 +76,17 @@
     },
     "COMMERCIAL_SALES": {
       "LABEL": "Comercial / Vendas",
+      "PRODUCTS_CLASIFICATION": "Classificação",
+      "PRODUCTS_GROUP": "Conjunto",
+      "PRODUCTS_SUBGROUP": "Subgrupo",
       "PRODUCTS_SERVICES_REGISTRATION": "Cadastro de produtos e serviços",
+      "TYPE_TAXES": "Tipo de Impostos",
+      "TAXES": "Impostos",
       "QUOTER_PROFORMA": "Orçamento / Proforma",
       "INVOICE_PAYMENT": "Cobrança de fatura",
       "CREDIT_NOTE": "Nota de crédito",
       "COMMISSIONS_LEVEL": "Nível de comissões",
+      "PRICE_LEVELS": "Níveis de Preços",
       "INTERNAL_CHAT": "Chat interno",
       "GROUPS_CREATION": "Criação de grupos"
     },

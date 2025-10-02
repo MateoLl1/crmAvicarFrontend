@@ -1,0 +1,47 @@
+<app-editpricing  [editable]="false" (actualizar)="GetItems({})" [item]="itemdata"></app-editpricing>
+
+<div>
+
+  <input type="file"   style="display: none;" accept=".xlsx, .xls, .csv" #fileInput class="form-control" (change)="handleFileInput($event)" />
+</div>
+
+
+
+<app-createitem    [itemData]="itemdata"></app-createitem>
+  <app-view-custom-files  ></app-view-custom-files>
+
+
+<div class="d-flex flex-row-reverse btn-toolbar-compact ">
+  
+<div class="">
+      <app-action-tool-bar [Actions]="true" (import)="fileInput.click()" [datatoexport]="datatable" (new)="new()" (edit)="edit() " (print)="print()" (delete)="delete()"></app-action-tool-bar>
+      
+    </div>
+    <div class="flex-align-items-center gap-2 mt-2 ">
+       <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="viewcustomfiles()">
+    <mat-icon>input</mat-icon>
+    <span>Configurar campos </span>
+  </button>
+  
+ 
+     
+</div>
+ <div class="flex-align-items-center gap-2 mt-2 mx-2 ">
+      
+
+    </div>
+
+ <div class="flex-align-items-center gap-2 mt-2 mx-2 ">
+  <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="openmodalshoweditpricingitem()" >
+  <mat-icon>add</mat-icon>
+  <span>ver informacion</span>
+  </button>
+</div>
+    
+  
+</div>
+
+    <div class="p-5 ">
+
+      <app-table (filtersselected)="filtersselected($event)" [filters]="filters" id="items" (buscarchange)="buscar($event)"  (Anterior)="anterior($event)" (All)="allbuton($event)" (Siguiente)="siguiente($event)"  [lastpage]="endpage" [data]="datatable" [pagination]="true"  (rowClicked)="rowselected($event)" ></app-table>
+    </div>

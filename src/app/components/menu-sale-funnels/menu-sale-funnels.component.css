@@ -1,0 +1,129 @@
+
+mat-icon {
+  opacity: 0.5;
+}
+
+mat-icon:hover{
+  opacity: 1;
+}
+
+.add-funnel-btn:hover{
+  opacity: 1;
+}
+
+.accordion-auto {
+  width: fit-content;   /* se ajusta al contenido */
+  max-width: 100%;
+}
+
+.selected-button {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+/* tabla */
+
+.cdk-drag-preview {
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 8px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0;
+}
+
+
+/* Accordion botón abierto */
+.accordion-button:not(.collapsed) {
+  background-color: #f2f2f2; /* gris suave */
+  color: #000; /* texto negro o el que uses */
+  box-shadow: none; /* quita la sombra por defecto */
+}
+
+/* Efecto de foco */
+.accordion-button:focus {
+  box-shadow: none; /* elimina el glow azul al hacer click/tab */
+}
+
+/* Botón cerrado */
+.accordion-button {
+  background-color: #fff; /* fondo blanco cuando está cerrado */
+  color: #000;
+}
+
+.accordion-overlay {
+  position: fixed;       /* Flota sobre todo el contenido */
+  overflow-y: auto;
+  z-index: 1050;          /* Encima de otros elementos */
+  background-color: #fff; /* Fondo visible */
+
+}
+
+/* new container */
+.container {
+  height: 100vh;
+  width: 260px;
+  position: absolute;
+  z-index: 999;
+  background-color: #ffffff;
+  overflow-y: auto;
+}
+
+.custom-input {
+  border: 1px solid #ccc;        /* contorno gris por defecto */
+  border-radius: 6px;            /* borde más suave */
+  padding: 0.4rem 0.6rem;        /* espacio interno */
+  background-color: #f8f9fa;     /* gris claro de fondo */
+  transition: all 0.2s;          /* transición suave al enfocar */
+}
+
+.custom-input:focus {
+  outline: none;                  /* elimina el borde azul por defecto */
+  border-color: #0d6efd;          /* azul de Bootstrap */
+  box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.25); /* glow azul suave */
+  background-color: #fff;         /* fondo blanco al enfocar */
+}
+
+.icon-grid mat-icon {
+  font-size: 28px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* El contenedor de drop list */
+.cdk-drop-list {
+  display: block;
+  min-height: 10px;
+}
+
+/* Elemento que se está arrastrando */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: 4px;
+  box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+  background: white;
+  padding: 8px;
+}
+
+/* Lugar donde cae el ítem */
+.cdk-drag-placeholder {
+  opacity: 0;
+}
+
+/* Animación de movimiento */
+.cdk-drag-animating {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.name-item{
+  cursor: pointer;
+}

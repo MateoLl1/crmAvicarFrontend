@@ -1,0 +1,97 @@
+.card {
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  border: none;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 300px;
+}
+
+.add-btn{
+  border: none;
+  text-align: center;
+  font-weight: bold;
+  padding: 0.5rem 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+tr[draggable="true"] {
+  cursor: move;
+}
+
+.side-panel {
+  padding: 30px;
+  flex: 0 0 20%;
+  height: 100vh;
+  background: #f8f9fa;
+  border-left: 1px solid #ddd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stage-name {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.example-palette-button {
+  display: flex;
+  align-items: center;  /* centra el icono verticalmente */
+  justify-content: center;
+}
+
+.stage-column {
+  min-width: 250px;
+  background: #f4f5f7;
+  border-radius: 8px;
+  padding-bottom: 8px;
+}
+
+.trello-card {
+  background: #fff;
+  border-radius: 6px;
+  padding: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  cursor: auto;
+  transition: transform 0.1s ease-in-out;
+}
+
+/*.trello-card {*/
+/*  cursor: grab;*/
+/*}*/
+.trello-card:hover {
+  transform: scale(1.02);
+  background: #fefefe;
+}
+
+
+
+.card-icon {
+  min-width: 180px;
+  min-height: 180px;
+  transition: transform 0.3s ease;
+}
+
+.icon {
+  width: 100px;
+  height: 100px;
+  transition: transform 0.3s ease; /* suaviza el movimiento */
+}
+
+.card-icon:hover .icon {
+  transform: translateY(-10px) scale(1.1);
+  filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.3));
+}
+
+

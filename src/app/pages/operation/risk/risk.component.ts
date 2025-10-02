@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { RiskModel } from '../../../models/model.index';
+import { RiskModel } from '../../../models/risk.model';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RiskService } from '../../../services/risk.service';
 import { CommonModule } from '@angular/common';

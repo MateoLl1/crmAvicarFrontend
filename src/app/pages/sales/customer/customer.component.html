@@ -1,0 +1,26 @@
+  <app-view-custom-files description="customers"></app-view-custom-files>
+<app-createcustomer [itemData]="itemdata" (formSubmit)="onFormSubmit($event)"></app-createcustomer>
+<div>
+
+  <input type="file"   style="display: none;" accept=".xlsx, .xls, .csv" #fileInput class="form-control" (change)="handleFileInput($event)" />
+</div>
+
+<div class="d-flex flex-row-reverse btn-toolbar-compact ">
+  
+<div class="">
+      <app-action-tool-bar (import)="fileInput.click()" [Actions]="true" [datatoexport]="datatable" (new)="new()" (edit)="edit()" (delete)="delete()" ></app-action-tool-bar>
+      
+    </div>
+    <div class="flex-align-items-center gap-2 mt-2 ">
+       <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"  (click)="viewcustomfiles()">
+    <mat-icon>input</mat-icon>
+    <span>Configurar campos </span>
+  </button>
+
+ 
+     
+</div>
+</div>
+
+<app-table id="customers"  [lastpage]="endpage" (Siguiente)="siguiente()" (Anterior)="anterior()" (buscarchange)="buscar($event)"  (All)="All()" (rowClicked)="onRowClicked($event)" [pagination]="true" [data]="datatable"></app-table>
+

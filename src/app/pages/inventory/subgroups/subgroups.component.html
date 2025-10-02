@@ -1,0 +1,8 @@
+<app-createsubgroup  (formSubmit)="submitform($event)" [subgroup]="selectedsub"  ></app-createsubgroup>
+
+<div class="d-flex flex-row-reverse ">
+      <app-action-tool-bar (delete)="delete()" (new)="newsub()" (edit)="editsub()"></app-action-tool-bar>
+    
+</div>
+
+<app-table  [lastpage]="lastpage" [pagination]="true" (buscarchange)="buscar($event)" (Siguiente)="siguente($event)" (Anterior)="anterior($event)" (All)="toggleAll()"   (rowClicked)="rowclickedsub($event)" [data]="subtada" ></app-table>
