@@ -52,7 +52,7 @@ ngOnInit() {
   }
 
   const savedOrderStr = localStorage.getItem(`columnOrder_${this.id}`);
-  const currentColumns = this.data.length > 0 ? Object.keys(this.data[0]) : [];
+  const currentColumns = this.data?.length > 0 ? Object.keys(this.data[0]) : [];
 
   let columnOrder: string[] = [];
 

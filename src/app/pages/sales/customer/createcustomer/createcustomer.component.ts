@@ -219,15 +219,25 @@ if(data.city){
 });
 
         },
-        error: () => {
-          Swal.fire({
-            position: 'center',
-            icon: 'error',
-            title: 'Error al guardar',
-            showConfirmButton: false,
-            timer: 1500,
-          });
-        }
+      error: (err) => {
+  console.error(err); // para depurar en consola
+
+  // extraer mensaje del backend
+  const mensaje =
+    err?.error?.message ||
+    (err?.error?.errors
+      ? Object.values(err.error.errors).flat().join(', ')
+      : 'Error desconocido');
+
+  Swal.fire({
+    position: 'center',
+    icon: 'error',
+    title: 'Error al guardar',
+    text: mensaje, 
+    showConfirmButton: true,
+  });
+}
+
       });
     }
   }
@@ -240,9 +250,9 @@ if(data.city){
 addPhone(phoneData: any = null) {
   const phoneGroup = this.fb.group({
     phonecode: [phoneData?.phonecode || '+593', Validators.required],
-    name: [phoneData?.name || '', Validators.required],
-    email: [phoneData?.email || '', [Validators.required, Validators.email]],
-    phone: [phoneData?.phone || '', [Validators.required, Validators.minLength(1), Validators.pattern(/^\d+$/) ]],
+    name: [phoneData?.name || '', ],
+    email: [phoneData?.email || '', [ Validators.email]],
+    phone: [phoneData?.phone || '', [ Validators.required, Validators.minLength(1), Validators.pattern(/^\d+$/) ]],
   });
   this.phones.push(phoneGroup);
 }

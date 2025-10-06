@@ -187,6 +187,7 @@ export class ItemsComponent implements OnInit {
             clasification:
               item.subgroup?.group?.clasification?.description ?? null,
             group: item.subgroup?.group?.description ?? null,
+            photo: item.photo ?? null,
             subgroup: item.subgroup?.description ?? null,
             id: item.id ?? null,
              category: item.category?.description ?? null,

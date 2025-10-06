@@ -1,0 +1,484 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { ItemsService } from '../../../services/items.service';
+import { CommonModule } from '@angular/common';
+import { PricingService } from '../../../services/pricing.service';
+import { FormsModule } from '@angular/forms';
+import { ClasificationService } from '../../../services/clasification.service';
+import { CreatecustomerComponent } from "../customer/createcustomer/createcustomer.component";
+import { CustomersService } from '../../../services/customers.service';
+import * as bootstrap from 'bootstrap';
+import { PointofsaleService } from '../../../services/pointofsale.service';
+import Swal from 'sweetalert2';
+import { MakepayComponent } from "./makepay/makepay.component";
+import { environments } from '../../../environments/environment.development';
+
+@Component({
+  selector: 'app-pointofsale',
+  standalone: true,
+  imports: [CommonModule, FormsModule, CreatecustomerComponent, MakepayComponent],
+  templateUrl: './pointofsale.component.html',
+  styleUrl: './pointofsale.component.css'
+})
+export class PointofsaleComponent implements OnInit {
+ private itemsS = inject(PricingService)
+ private clasificationS = inject(ClasificationService)
+ private CustomerS = inject(CustomersService)
+ private pointofsaleS = inject(PointofsaleService)
+ customerfinded:any 
+ findcustomer = ''
+ createcustomer = {}
+ items:any[]=[]
+ itemsAgregados:any[] = []
+ clasification:any[] = []
+ proforma = false;
+ sale:any={
+  id: null,
+  number: null,
+  date: null,
+  employed: null,
+  client: null,
+  detailsales: [],
+  subtotal: null,
+  discount: null,
+  tax: null,
+  total: null
+ }
+  facture:{id:number|null , number:string|null} = {id:null , number:null};
+
+ cliente = {
+  
+ }
+ buscar = ''
+  ngOnInit(): void {
+    this.getClasification()
+    this.getitems()
+  }
+getitems(){
+ this.itemsS.getdiscountitems({search: this.buscar} ).subscribe((data:any)=>{
+      console.log(data);
+      this.items = data.data;
+      this.items.forEach(item => {
+        const hoy = new Date();
+
+   item.itempricelevel = (item.itempricelevel ?? []).filter((n: any) => {
+      if(n.pricelevel.state === 0) return false;
+    const tipo = n.pricelevel?.type ?? 1;
+    if (tipo === 1) return true; 
+    if (tipo === 2) {
+      // Tipo 2 con fecha
+      const start = n.pricelevel?.dateinit ? new Date(n.pricelevel.dateinit) : null;
+      const end = n.pricelevel?.dateend ? new Date(n.pricelevel.dateend) : null;
+      return (!start || hoy >= start) && (!end || hoy <= end);
+    } 
+    if(tipo === 3) return true;
+    if(tipo === 4) return true;
+    return false;
+  });
+
+  item.discount_item = (item.discount_item ?? []).filter((di: any) => {
+    if(di.discount.state === 0) return false;
+    const tipo = di.discount?.type ?? 1;
+    if (tipo === 1) return true; 
+    if (tipo === 2) {
+      // Tipo 2 con fecha
+      const start = di.discount.dateinit ? new Date(di.discount.dateinit) : null;
+      const end = di.discount.dateend ? new Date(di.discount.dateend) : null;
+      return (!start || hoy >= start) && (!end || hoy <= end);
+    }
+    return false;
+  });
+      });
+    })
+}
+
+  buscaritem(){
+    this.getitems()
+  }
+  getimage(item: any) {
+    return item.photo ? `${environments.apiBaseUrl}/${item.photo}` : 'nan.png';
+  }
+
+  getcustomer(){
+    this.CustomerS.getcustomers({search: this.findcustomer}).subscribe((data:any)=>{
+      if(data.data.length == 0) {
+        this.openCreateCustomer();
+        return;
+      }
+      this.customerfinded = data.data[0];
+      this.closeCreateCustomer()
+    })
+  }
+  openCreateCustomer() {
+      const modalElement = document.getElementById('customermodal');
+  
+      if (modalElement) {
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+      }
+    }
+    closeCreateCustomer() {
+      const modalElement = document.getElementById('customermodal');
+  
+      if (modalElement) {
+        const modal = bootstrap.Modal.getInstance(modalElement);
+        if (modal) {
+          modal.hide();
+        }
+      }
+    }
+  
+
+getClasification(){
+  this.clasificationS.getAll().subscribe((data:any)=>{
+    this.clasification = data;
+  })
+}
+agregaritem(item: any) {
+  const encontrado = this.itemsAgregados.find(i => i.id === item.id);
+  if (encontrado) {
+    encontrado.amount += item.amount;
+    this.recalcularItem(encontrado);
+    return;
+  }
+
+  const price = parseFloat(item.price ?? 0);
+  const taxPercent = parseFloat(item.taxes?.percent ?? 0);
+  const hoy = new Date();
+  item.amount = item.amount ?? 1;
+
+  item.discount_item = (item.discount_item ?? []).filter((di:any) => {
+    if(di.discount.state === 0) return false;
+    const tipo = di.discount?.type ?? 1;
+    if (tipo === 1) return true;
+    if (tipo === 2) {
+      const start = di.discount.dateinit ? new Date(di.discount.dateinit) : null;
+      const end = di.discount.dateend ? new Date(di.discount.dateend) : null;
+      return (!start || hoy >= start) && (!end || hoy <= end);
+    }
+    return false;
+  });
+
+  item.discount_item.forEach((di:any) => {
+    const p = parseFloat(di.discount?.percent ?? 0);
+    di.discount.percent = p;
+    di.discount.percentOriginal = p;
+    di.discount.description = di.discount.description ?? '';
+  });
+
+  item.itempricelevel = (item.itempricelevel ?? []).map((n:any) => ({
+    ...n,
+    percent: n.pricelevel?.percent,
+    value: n.value,
+    asc_desc: n.pricelevel?.asc_desc,
+    type: n.pricelevel?.type,
+    cuantity: n.pricelevel?.cuantity,
+    dateinit: n.pricelevel?.dateinit,
+    dateend: n.pricelevel?.dateend,
+    aplicap: n.aplicap
+  }));
+
+  const itemProcesado: any = {
+    ...item,
+    priceOriginal: price,
+    priceWithLevel: price,
+    taxPercent,
+    subtotal: 0,
+    discountApplied: 0,
+    taxValue: 0,
+    total: 0
+  };
+
+  this.recalcularItem(itemProcesado);
+  this.itemsAgregados.push(itemProcesado);
+}
+
+
+
+recalcularItem(item: any) {
+  const priceOriginal = parseFloat(item.priceOriginal ?? 0);
+  const amount = item.amount ?? 1;
+  const taxPercent = parseFloat(item.taxPercent ?? 0);
+  const hoy = new Date();
+
+  let priceWithLevel = priceOriginal;
+
+  //  niveles de precio 
+  (item.itempricelevel ?? []).forEach((n: any) => {
+    if (!n.aplicap) return;
+
+    const tipo = n.type ?? 1;
+    const percent = parseFloat(n.percent ?? 0);
+    const cuantity = n.cuantity;
+
+    // Tipo 1 – porcentaje simple
+    if (tipo === 1 && percent > 0) {
+      priceWithLevel = n.asc_desc
+        ? priceWithLevel * (1 + percent / 100)
+        : priceWithLevel * (1 - percent / 100);
+    }
+
+    // Tipo 2 – porcentaje con fecha
+    if (tipo === 2) {
+      const start = n.dateinit ? new Date(n.dateinit) : null;
+      const end = n.dateend ? new Date(n.dateend) : null;
+
+      if ((!start || hoy >= start) && (!end || hoy <= end)) {
+        if (percent > 0) {
+          priceWithLevel = n.asc_desc
+            ? priceWithLevel * (1 + percent / 100)
+            : priceWithLevel * (1 - percent / 100);
+        } else if (n.value !== null) {
+          priceWithLevel = n.value;
+        }
+      }
+    }
+
+    // Tipo 3 – manual
+    if (tipo === 3 && n.value !== null) {
+      priceWithLevel = n.aplicap ? n.value : parseFloat(item.costo ?? 0);
+    }
+
+    // Tipo 4 – mixto tipo 1 typo 3
+    if (tipo === 4 && cuantity !== null && amount >= cuantity) {
+      const bloques = Math.floor(amount / cuantity);
+      const sobrantes = amount % cuantity;
+
+      if (percent !== null && percent > 0) {
+        const precioConDescuento = priceWithLevel * (1 - percent / 100);
+        priceWithLevel =
+          (precioConDescuento * cuantity * bloques + priceWithLevel * sobrantes) /
+          amount;
+      } else if (n.value !== null) {
+        const precioNivel = n.aplicap ? n.value : parseFloat(item.costo ?? 0);
+        priceWithLevel =
+          (precioNivel * cuantity * bloques + priceWithLevel * sobrantes) / amount;
+      }
+    }
+  });
+
+  item.priceWithLevel = priceWithLevel;
+
+  const subtotalBase = priceWithLevel * amount;
+
+  //  Aplicar descuentos 
+  let discountAppliedTotal = 0;
+  (item.discount_item ?? []).forEach((di: any) => {
+    const percent = parseFloat(di.discount?.percent ?? 0);
+    const percentOriginal = parseFloat(di.discount?.percentOriginal ?? percent);
+    const finalPercent = Math.min(percent, percentOriginal);
+
+    discountAppliedTotal += (subtotalBase * finalPercent) / 100;
+  });
+// sybtotal
+  const subtotalConDescuento = subtotalBase - discountAppliedTotal;
+
+  // tax
+  const taxValue = subtotalConDescuento * (taxPercent / 100);
+
+  // tatal pa 
+  item.subtotal = subtotalConDescuento; 
+  item.discountApplied = discountAppliedTotal;
+  item.taxValue = taxValue;
+  item.total = subtotalConDescuento + taxValue;
+}
+
+deleteItem(index: number) {
+  this.itemsAgregados.splice(index, 1);
+}
+
+
+
+
+
+ async guardar() {
+  const now = new Date();
+  let venta = {
+    idtax: null, // si no manejas un impuesto global, puedes dejarlo null
+    idclient: this.customerfinded?.id ?? null,
+    idemployeds: 1, // partr de loguear al  usuaeio falta 
+    date: now.toISOString().split('T')[0], 
+    time: now.toTimeString().split(' ')[0], 
+    subtotal: this.total().subtotal.toFixed(2),
+    discount: 0, 
+    total: this.total().total.toFixed(2),
+    tax: this.total().totaliva.toFixed(2),
+    state: "1", 
+    memo: null, 
+    
+    
+    detailsales: this.itemsAgregados.map(item => ({
+      iditem: item.id,
+      
+      quantity: item.amount,
+      unitprice: item.price,
+
+      totalprice: item.subtotal.toFixed(2),
+      finalprice: item.total.toFixed(2),
+      unitcost: (item.priceWithLevel ?? item.price).toFixed(2), // si no tienes costo real, usa price falta testear
+      totalcost: ((item.priceWithLevel ?? item.price) * item.amount).toFixed(2),
+      discount: item.discount_item?.[0]?.discount?.percent ?? 0,
+      discountpercent: item.discount_item?.[0]?.discount?.percent ?? 0
+    }))
+  };
+  if(this.proforma){
+    await this.pointofsaleS.createProforma(venta).subscribe({
+      next: (data:any) => {
+  
+         this.sale = data;
+        this.facture = { ...this.facture, id: data.id, number: data.number };
+        Swal.fire('Proforma creada con exito', '', 'success');
+      },
+      error: (error:any) => {
+        console.error('Error al guardar la venta:', error);
+        Swal.fire('Error', 'No se pudo guardar la venta. Intenta nuevamente.', 'error');
+      }
+    });
+    
+  }else{
+
+    await this.pointofsaleS.createSale(venta).subscribe({
+      next: (data:any) => {
+  
+         this.sale = data;
+        this.facture = { ...this.facture, id: data.id, number: data.number };
+        this.openMakePay()
+      },
+      error: (error:any) => {
+        console.error('Error al guardar la venta:', error);
+        Swal.fire('Error', 'No se pudo guardar la venta. Intenta nuevamente.', 'error');
+      }
+    });
+  }
+
+}
+ 
+
+ clean(){
+  this.itemsAgregados = []
+  this.customerfinded = null;
+  this.findcustomer = ''
+  this.sale = {
+    id: null,
+    number: null,
+    date: null,
+    employed: null,
+    client: null,
+    detailsales: [],
+    subtotal: null,
+    discount: null,
+    tax: null,
+    total: null
+   }
+   this.facture = {id:null , number:null};
+ }
+  
+  total(){
+    let total = 0;
+    this.itemsAgregados.forEach((item:any) => {
+      total += item.total;
+    });
+    let subtotal = 0;
+    this.itemsAgregados.forEach((item:any) => {
+      subtotal += item.subtotal;
+    });
+    let totaliva = 0;
+    this.itemsAgregados.forEach((item:any) => {
+      totaliva += item.taxValue;
+    });
+    return {total , subtotal , totaliva};
+  }
+
+  openMakePay() {
+      const modalElement = document.getElementById('makepaymodal');
+  
+      if (modalElement) {
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+      }
+    }
+    closeMakePay() {
+      const modalElement = document.getElementById('makepaymodal');
+  
+      if (modalElement) {
+        const modal = bootstrap.Modal.getInstance(modalElement);
+        if (modal) {
+          modal.hide();
+        }
+      }
+    }
+
+ imprimirFactura(tipo: 'ticket' | 'a4', sale: any) {
+  let contenido: string;
+
+  if (tipo === 'ticket') {
+    contenido = document.getElementById('ticket')?.innerHTML || '';
+  } else {
+    contenido = document.getElementById('a4')?.innerHTML || '';
+  }
+
+  const ventana = window.open('', '_blank', 'width=800,height=600');
+
+  ventana!.document.open();
+  ventana!.document.write(`
+    <html>
+      <head>
+        <title>Factura</title>
+        <style>
+          /* Estilo global */
+          body {
+            margin: 0;
+            font-family: monospace;
+            font-size: 12px;
+            -webkit-print-color-adjust: exact;
+          }
+
+          /* Ajustes por tipo */
+          .ticket {
+            width: 58mm;
+            max-width: 58mm;
+            padding: 5px;
+          }
+
+          .a4 {
+            width: 210mm;
+            padding: 15mm;
+          }
+
+          @media print {
+            @page {
+              size: ${tipo === 'ticket' ? '58mm auto' : 'A4'};
+              margin: 0;
+            }
+          }
+        </style>
+      </head>
+      <body class="${tipo}" onload="window.print(); window.close();">
+        <div class="${tipo}">
+          ${contenido}
+        </div>
+      </body>
+    </html>
+  `);
+  ventana!.document.close();
+}
+
+   pagosrealizados(peyments:any[]){
+
+     this.pointofsaleS.createpayments(peyments).subscribe(
+       
+       {
+         next:(value)=> {
+        Swal.fire('Exito', 'Los pagos se han registrado correctamente.', 'success');
+
+        this.closeMakePay();
+      }, error:(value) => {
+        Swal.fire('Error', 'No se pudieron registrar los pagos.', 'error');
+      }
+    }
+
+   )
+
+   
+}
+
+}

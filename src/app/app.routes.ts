@@ -32,6 +32,8 @@ import { TypetaxesComponent } from './pages/inventory/typetaxes/typetaxes.compon
 import { PricingComponent } from './pages/inventory/pricing/pricing.component';
 import { CustomerComponent } from './pages/sales/customer/customer.component';
 import { EmployersComponent } from './pages/humanresources/employers/employers.component';
+import { PointofsaleComponent } from './pages/sales/pointofsale/pointofsale.component';
+import { ViewsalesComponent } from './pages/sales/pointofsale/viewsales/viewsales.component';
 
 export const routes: Routes = [
   {
@@ -49,6 +51,9 @@ export const routes: Routes = [
 
 //customer
 {path:'sales/customers',component:CustomerComponent},
+// punto de venta 
+{path:'sales/pointofsale',component:ViewsalesComponent},
+{path:'sales/pointofsale/post',component:PointofsaleComponent},
 
 
    // employers

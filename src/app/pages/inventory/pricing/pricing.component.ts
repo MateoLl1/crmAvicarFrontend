@@ -72,7 +72,7 @@ export class PricingComponent {
     });
   }
   filtersselected(e: any) {
-    this.getitems({ all: this.all, filtro: e });
+    this.getitems({search: this.search, all: this.all, filtro: e });
   }
 
   private pricingS = inject(PricingService);
@@ -408,7 +408,8 @@ aplicarprecio($event: any) {
 
 
 buscar(event: any) {
-    this.getitems({ search: event, filtro:this.filters });
+  this.search = event;
+    this.getitems({ search: event });
   }
  
   allbuton(event: any) {
