@@ -10,7 +10,6 @@ import {environments} from '../../environments/environment.development';
 })
 export class AmountService {
 
-
   constructor(private http: HttpClient) {}
   private readonly baseUrl = `${environments.apiBaseUrl}/api/company`;
 

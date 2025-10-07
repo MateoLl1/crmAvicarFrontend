@@ -4,13 +4,14 @@ import {catchError, map, Observable} from 'rxjs';
 import {ApiResponse} from '../models/api-response.model';
 import {CollaboratorModel} from '../models/model.index';
 import {Handle} from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CollaboratorService {
 
-  private baseUrl = 'http://localhost:8000/api/collaborators';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/collaborators`;
 
   constructor(private http: HttpClient) {}
 

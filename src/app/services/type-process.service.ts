@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { TypeProcessModel } from '../models/model.index'; // 👈 tu modelo
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TypeProcessService {
 
-  private baseUrl = 'http://localhost:8000/api/type-processes'; // 👈 ruta adaptada
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/type-processes`;
 
   constructor(private http: HttpClient) {}
 

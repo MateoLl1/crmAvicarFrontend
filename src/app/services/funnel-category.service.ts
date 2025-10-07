@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { FunnelCategoryModel } from '../models/funnel-category.model';
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FunnelCategoryService {
 
-  private baseUrl = 'http://localhost:8000/api/funnel-categories';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/funnel-categories`;
 
   constructor(private http: HttpClient) {}
 

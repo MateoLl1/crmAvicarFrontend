@@ -5,13 +5,14 @@ import { ApiResponse } from '../models/api-response.model';
 import { SaleFunnelModel } from '../models/sale-funnel.model';
 import { Handle } from '../exceptions/handler';
 import {FunnelStageModel} from '../models/funnel-stage.model';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SaleFunnelService {
 
-  private baseUrl = 'http://localhost:8000/api/sale-funnels';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/sale-funnels`;
 
   constructor(private http: HttpClient) {}
 

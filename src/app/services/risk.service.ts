@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { RiskModel } from '../models/risk.model';
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RiskService {
 
-  private baseUrl = 'http://localhost:8000/api/risks';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/risks`;
 
   constructor(private http: HttpClient) {}
 
