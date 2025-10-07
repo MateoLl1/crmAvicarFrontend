@@ -60,7 +60,7 @@ export class MakepayComponent implements OnInit, OnChanges {
     const paymentGroup = this.fb.group({
       money: [0, [Validators.required,  Validators.max(this.total)]],
       idtypepay: [1, Validators.required],
-      idfinancialplatform: [null, Validators.required],
+      idfinancialplatform: [null, ],
       time: [new Date(), Validators.required],
       date: [new Date(), Validators.required],
     });

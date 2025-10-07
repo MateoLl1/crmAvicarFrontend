@@ -5,6 +5,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import {  DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { environments } from '../../../environments/environment.development';
+import * as bootstrap from 'bootstrap';
 @Component({
   selector: 'app-table',
   standalone: true,
@@ -168,6 +169,13 @@ moveColumn(oldIndex: number, newIndex: number) {
 selectAllRows() {
   this.selectedRows = this.data.map((_, i) => i);
   this.rowClicked.emit(this.selectedRows.map(i => this.data[i]));
+}
+openconfiguremodal(){
+  const modalElement = document.getElementById('configureModal');
+    if (modalElement) {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
+    }
 }
 
 clearSelection() {

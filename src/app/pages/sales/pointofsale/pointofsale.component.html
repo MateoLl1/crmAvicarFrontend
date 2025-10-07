@@ -1,113 +1,232 @@
-<app-createcustomer [itemData]="{idnumber:findcustomer}" (formSubmit)="getcustomer()"    ></app-createcustomer>
-<app-makepay  [itemData]="facture" [total]="total().total" (formSubmit)="pagosrealizados($event)"></app-makepay>
+<app-createcustomer
+  [itemData]="{ idnumber: findcustomer }"
+  (formSubmit)="getcustomer()"
+></app-createcustomer>
+<app-makepay
+  [itemData]="facture"
+  [total]="total().total"
+  (formSubmit)="pagosrealizados($event)"
+></app-makepay>
 <div class="row m-2">
   <div class="col-md-7">
-    <div class="container p-2 shadow-lg  rounded ">
-      @for(item of clasification; track $index) {
-      <button class="btn btn-primary m-1">{{ item.description }}</button>
-      }
+    <div
+      class="container d-flex flex-nowrap align-items-start overflow-x-auto p-2 shadow-lg rounded"
+    >
+      @for(item of clasification; track $index) { @if(item.state === 1){
+
+      <button
+        class="btn m-1 flex-shrink-0"
+        (click)="clasificationSelectedChange(item.id)"
+        [ngClass]="{
+          'btn-primary': clasificacionSelected !== item.id,
+          'btn-secondary': clasificacionSelected === item.id
+        }"
+      >
+        {{ item.description }}
+      </button>
+      } }
     </div>
-    <div class="m-1 rounded shadow-lg p-2  d-flex row-md-12">
-        <div class="col-md-11 px-2">
 
-            <input
-              class="form-control border-0 border-bottom rounded-0 "
-              placeholder="Buscar producto"
-              type="text"
-              [(ngModel)]="buscar"
-              (blur)="buscaritem()"
-            />
-        </div>
-        <div class="col-md-2 px-2">
-
-            <button class="btn btn-dark " (click)="buscaritem()">
-                <svg xmlns="http://www.w3.org/2000/svg"  class="h-25 " width="20"  viewBox="0 0 24 24"><rect width="24" height="24" fill="none"/><path fill="currentColor" d="M11.5 14q-1.05 0-1.775-.725T9 11.5t.725-1.775T11.5 9t1.775.725T14 11.5t-.725 1.775T11.5 14M4 20q-.825 0-1.412-.587T2 18V6q0-.825.588-1.412T4 4h16q.825 0 1.413.588T22 6v12q0 .525-.25.963t-.675.712L15.3 13.9q.35-.525.525-1.125T16 11.5q0-1.875-1.312-3.187T11.5 7T8.313 8.313T7 11.5t1.313 3.188T11.5 16q.65 0 1.263-.175T13.9 15.3l4.7 4.7z"/></svg>
-            </button>
-        </div>
-    </div>
-    <div class=" overflow-y-auto shadow-lg rounded" style="max-height: 80dvh">
-
-        @for (item of items; track $index) {
-        <div class="card border-2 d-flex flex-row m-1 shadow" style="cursor: pointer;  " (click)="agregaritem(item)">
-          <div
-            class="rounded-2 m-2"
-            style="width: 100px; height: 100px; overflow: hidden"
+    <div class="m-1 bg-white rounded shadow-lg p-2 d-flex row-md-12">
+      <div class="col-md-11 px-2">
+        <input
+          class="form-control border-0 border-bottom rounded-0"
+          placeholder="Buscar producto"
+          type="text"
+          [(ngModel)]="buscar"
+          (blur)="buscaritem()"
+        />
+      </div>
+      <div class="col-md-2 px-2">
+        <button class="btn btn-dark" (click)="buscaritem()">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-25"
+            width="20"
+            viewBox="0 0 24 24"
           >
-         
-            <img
-              [src]="getimage(item)"
-              alt="asdasd"
-              width="100px"
-              height="100px"
-            /> 
-          </div>
-          <div class="w-100 p-0">
-            <h3>{{ item.name }}</h3>
-            <div class="d-flex flex-row justify-content-between">
-              <div class="align-content-start">
-                <p>Precio: {{ item.price | currency }}</p>
-                <p> {{ item.description }}</p>
-              </div>
-              <div
-              [ngClass]="{ 'text-danger , border-1': item.discount_item.length > 0 || item.itempricelevel.length > 0 }"
-                class="d-flex justify-content-center align-items-center  mx-2 rounded-2"
-                style="height: 50px"
-              >
-                <p class="px-2 m-0">
-                  @for(disc of item.discount_item; track $index) {
-                  {{ disc.discount.description }}
-                  }
-                    @for(disc of item.itempricelevel; track $index) {
-                    
-                    {{ disc.pricelevel.description }}
-                    }
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-        }
-    </div>
-  </div>
- <div class="col-md-5 border-left-1  shadow-lg rounded d-flex flex-column justify-content-between" style="min-height: 90vh;">
- <div >
-<div class="d-flex justify-content-between align-items-center">
-
-  <h3>{{ proforma ? 'Proforma' : 'Venta' }}</h3>
-  <button class="btn-danger btn" (click)="proforma = !proforma"> {{ proforma ? 'Crear Venta' : 'Crear Proforma' }}</button>
-</div>
-     <hr />
- </div>
-    <div class="d-flex flex-row h-auto ">
-      <div class=" ">
-        <p
-          class="justify-content-center align-content-center"
-          style="height: 40px"
-        >
-          Cliente:
-        </p>
-      </div>
-      <div class=" ">
-        <input class="form-control" [(ngModel)]="findcustomer"  placeholder="Buscar cliente" type="text" />
-      </div>
-
-      <div class="m-0">
-        <button class="btn btn-secondary" (click)="getcustomer()">
-          Buscar
+            <rect width="24" height="24" fill="none" />
+            <path
+              fill="currentColor"
+              d="M11.5 14q-1.05 0-1.775-.725T9 11.5t.725-1.775T11.5 9t1.775.725T14 11.5t-.725 1.775T11.5 14M4 20q-.825 0-1.412-.587T2 18V6q0-.825.588-1.412T4 4h16q.825 0 1.413.588T22 6v12q0 .525-.25.963t-.675.712L15.3 13.9q.35-.525.525-1.125T16 11.5q0-1.875-1.312-3.187T11.5 7T8.313 8.313T7 11.5t1.313 3.188T11.5 16q.65 0 1.263-.175T13.9 15.3l4.7 4.7z"
+            />
+          </svg>
         </button>
       </div>
     </div>
-    <div>
-      <h4>Datos del cliente</h4>
-      @if(customerfinded){
-      <p>Nombre: {{ customerfinded?.name + " " + customerfinded?.lastname }}</p>
-      <p>Documento: {{ customerfinded?.idnumber }}</p>
-      <p>Teléfono: {{ customerfinded?.phones?.[0]?.number }}</p>
+    <div class="overflow-y-auto shadow-lg rounded" style="max-height: 80dvh">
+      @for (item of items; track $index) {
+      <div
+        class="card border-2 d-flex flex-row m-1 shadow"
+        style="cursor: pointer"
+        (click)="agregaritem(item)"
+      >
+        <div
+          class="rounded-2 m-2"
+          style="width: 100px; height: 100px; overflow: hidden"
+        >
+          <img
+            [src]="getimage(item)"
+            alt="asdasd"
+            width="100px"
+            height="100px"
+          />
+        </div>
+        <div class="w-100 p-0">
+          <h3>{{ item.name }}</h3>
+          <div class="d-flex flex-row justify-content-between">
+            <div class="align-content-start">
+              <p>Precio: {{ item.price | currency }}</p>
+              <p>{{ item.description }}</p>
+            </div>
+            <div
+              [ngClass]="{
+                'text-danger , border-1':
+                  item.discount_item.length > 0 ||
+                  item.itempricelevel.length > 0
+              }"
+              class="d-flex justify-content-center align-items-center mx-2 rounded-2"
+              style="height: 50px"
+            >
+              <p class="px-2 m-0">
+                @for(disc of item.discount_item; track $index) {
+                {{ disc.discount.description }}
+                } @for(disc of item.itempricelevel; track $index) {
+
+                {{ disc.pricelevel.description }}
+                }
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
       }
+    </div>
+  </div>
+  <div
+    class="col-md-5 border-left-1 shadow-lg rounded d-flex flex-column justify-content-between"
+    style="min-height: 90vh"
+  >
+    <div>
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <h3 class="my-2 ">{{ proforma ? "Proforma" : "Venta" }}</h3>
+          <div class="btn-group btn btn-danger m-0 p-0">
+            <button
+              type="button b"
+              class="btn btn-dark m-0 p-0 d-flex align-items-center gap-2"
+              (click)="openDropdown = !openDropdown"
+            >
+              <mat-icon class="text-light" style="font-size: 24px"
+                >more_vert</mat-icon
+              >
+              <span class="pr-2 text-light">Config</span>
+            </button>
+            <ul
+              class="dropdown-menu p-1 shadow"
+              [class.show]="openDropdown"
+              style="min-width: 150px; margin-top: 3rem"
+            >
+              <li class="pb-2">
+                <button
+                (click)="openCategoryModal()"
+                  type="button"
+                  class="btn w-100 d-flex align-items-center justify-content-center gap-2"
+                >
+                  <mat-icon class="text-danger">description</mat-icon>
+                  <span>Categorias</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <button
+          class="btn-danger btn"
+          [disabled]="sale.id"
+          (click)="proforma = !proforma"
+        >
+          {{ proforma ? "Crear Venta" : "Crear Proforma" }}
+        </button>
+      </div>
+      <hr />
+    </div>
+    @if(!proforma){
+
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <div class="d-flex flex-row h-auto">
+        <div class=" ">
+          <p
+            class="justify-content-center align-content-center"
+            style="height: 40px"
+          >
+            Cliente:
+          </p>
+        </div>
+        <div class=" ">
+          <input
+            class="form-control"
+            [(ngModel)]="findcustomer"
+            placeholder="Buscar cliente"
+            type="text"
+          />
+        </div>
+
+        <div class="m-0">
+          <button class="btn btn-secondary" (click)="getcustomer()">
+            Buscar
+          </button>
+        </div>
+      </div>
+      <div class="d-flex flex-row h-auto">
+        <div class=" ">
+          <p
+            class="justify-content-center align-content-center"
+            style="height: 40px"
+          >
+            proforma:
+          </p>
+        </div>
+        <div class=" ">
+          <input
+            class="form-control"
+            [(ngModel)]="findproforma"
+            placeholder="Buscar proforma"
+            type="text"
+          />
+        </div>
+
+        <div class="m-0">
+          <button class="btn btn-secondary" (click)="getproforma()">
+            Buscar
+          </button>
+        </div>
+      </div>
+    </div>
+    }
+    <div class="flex-row d-flex justify-content-between align-items-start mb-2">
+      <div>
+        @if(customerfinded){
+        <h4>Datos del cliente</h4>
+        <p>
+          Nombre: {{ customerfinded?.name + " " + customerfinded?.lastname }}
+        </p>
+        <p>Documento: {{ customerfinded?.idnumber }}</p>
+        <p>Teléfono: {{ customerfinded?.phones?.[0]?.number }}</p>
+        }@else {
+        <h4>Consumidor final</h4>
+        }
+      </div>
+      <div>
+        @if(idcuote){
+
+        <h4>proforma</h4>
+        <p>numero de proforma: {{ sale.number }}</p>
+        }
+      </div>
     </div>
 
     <hr />
-    <div class=" mb-3 h-50 ">
+    <div class="mb-3 h-50">
       <p>Items</p>
       <table
         class="overflow-y-auto table"
@@ -125,67 +244,79 @@
             <th>Tax</th>
             <th>Total</th>
             <th>delete</th>
-
           </tr>
         </thead>
         <tbody>
-   @for (item of itemsAgregados; track $index) {
-  <tr>
-    <td>{{ item.name }}</td>
-    <td>
-      <input
-        type="number"
-        [id]="'item' + $index"
-        class="form-control p-0 m-0"
-        style="width: 50px"
-        [(ngModel)]="item.amount"
-        (ngModelChange)="recalcularItem(item)"
-      />
-    </td>
-    <td>{{ item.price | currency }}</td>
-    <td>
-      @for(di of item.discount_item; track $index) {
-        {{ di.discount?.description }}<br>
-      }
-      @for(di of item.itempricelevel; track $index) {
-        {{ di.pricelevel?.description }}<br>
-      }
-    </td>
-    <td>{{ item.priceWithLevel | currency }}</td>
+          @for (item of itemsAgregados; track $index) {
+          <tr>
+            <td>{{ item.name }}</td>
+            <td>
+              <input
+                type="number"
+                [id]="'item' + $index"
+                class="form-control p-0 m-0"
+                style="width: 50px"
+                [disabled]="sale.id"
+                [(ngModel)]="item.amount"
+                (ngModelChange)="recalcularItem(item)"
+              />
+            </td>
+            <td>{{ item.price | currency }}</td>
+            <td>
+              @for(di of item.discount_item; track $index) {
+              {{ di.discount?.description }}<br />
+              } @for(di of item.itempricelevel; track $index) {
+              {{ di.pricelevel?.description }}<br />
+              }
+            </td>
+            <td>{{ item.priceWithLevel | currency }}</td>
 
-    <td>{{ item.subtotal | currency }}</td>
-    <td>
-      @for(di of item.discount_item; track $index) {
-        <input
-          type="number"
-          [id]="'item' + $index + 'discount' "
-          class="form-control p-0 m-0"
-          style="width: 60px"
-          min="0"
-          [max]="di.discount?.percentOriginal ?? 0"
-          [(ngModel)]="di.discount.percent"
-          (ngModelChange)="recalcularItem(item)"
-        />
-      }
-    </td>
-    <td>{{ item.taxValue | currency }}</td>
-    <td>{{ item.total | currency }}</td>
-    <td>
-      <button class="btn btn-danger" (click)="deleteItem($index)">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-          <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6Z"/>
-          <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1v1ZM4.1184l.82-.821h6.122l.819.82H4.1184ZM12.9814,4l-.181,9c-.03,.467-.434,1-.819,1H4c-.385,0-.789-.533-.819-1L3,4H12.9814Z"/>
-        </svg>
-      </button>
-    </td>
-
-  </tr>
-}
-
-
+            <td>{{ item.subtotal | currency }}</td>
+            <td>
+              @for(di of item.discount_item; track $index) {
+              <input
+                type="number"
+                [id]="'item' + $index + 'discount'"
+                class="form-control p-0 m-0"
+                style="width: 60px"
+                [disabled]="sale.id"
+                min="0"
+                [max]="di.discount?.percentOriginal ?? 0"
+                [(ngModel)]="di.discount.percent"
+                (ngModelChange)="recalcularItem(item)"
+              />
+              }
+            </td>
+            <td>{{ item.taxValue | currency }}</td>
+            <td>{{ item.total | currency }}</td>
+            <td>
+              <button
+                class="btn btn-danger"
+                [disabled]="sale.id"
+                (click)="deleteItem($index)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  class="bi bi-trash"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6Z"
+                  />
+                  <path
+                    d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1v1ZM4.1184l.82-.821h6.122l.819.82H4.1184ZM12.9814,4l-.181,9c-.03,.467-.434,1-.819,1H4c-.385,0-.789-.533-.819-1L3,4H12.9814Z"
+                  />
+                </svg>
+              </button>
+            </td>
+          </tr>
+          }
         </tbody>
       </table>
-      <hr>
+      <hr />
       <div class="d-flex flex-column align-items-end">
         <p>sub total {{ total().subtotal | currency }}</p>
         <p>Total IVA {{ total().totaliva | currency }}</p>
@@ -195,143 +326,242 @@
 
     <div class="col-md-12 d-flex justify-content-center p-2 m-2">
       <button class="btn btn-secondary btn-lg m-2" (click)="clean()">
-        <svg xmlns="http://www.w3.org/2000/svg" class="p-0 m-0" width="30" height="30" viewBox="0 0 24 24"><path fill="currentColor" d="m19 22.289l-.688-.689l2.055-2.1H15.5v-1h4.867l-2.056-2.1l.689-.688L22.288 19zM5.616 20q-.691 0-1.153-.462T4 18.384V5.616q0-.691.463-1.153T5.616 4h12.769q.69 0 1.153.463T20 5.616v7.811q-.236-.06-.49-.09t-.516-.03q-2.365 0-4.026 1.661T13.308 19q0 .263.03.513t.089.487zm5.884-3.5h1v-4h4v-1h-4v-4h-1v4h-4v1h4z"/></svg>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="p-0 m-0"
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+        >
+          <path
+            fill="currentColor"
+            d="m19 22.289l-.688-.689l2.055-2.1H15.5v-1h4.867l-2.056-2.1l.689-.688L22.288 19zM5.616 20q-.691 0-1.153-.462T4 18.384V5.616q0-.691.463-1.153T5.616 4h12.769q.69 0 1.153.463T20 5.616v7.811q-.236-.06-.49-.09t-.516-.03q-2.365 0-4.026 1.661T13.308 19q0 .263.03.513t.089.487zm5.884-3.5h1v-4h4v-1h-4v-4h-1v4h-4v1h4z"
+          />
+        </svg>
       </button>
       @if(sale.id){
-        <button class="btn btn-info btn-lg m-2" (click)="imprimirFactura( proforma? 'a4': 'ticket', this.facture)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24"><path fill="currentColor" d="M17 7.846H7v-3.23h10zm.616 4.27q.425 0 .712-.288t.288-.712t-.288-.713t-.712-.288t-.713.288t-.287.713t.287.712t.713.288M16 19v-4.538H8V19zm1 1H7v-4H3.577v-5.384q0-.85.577-1.425t1.423-.576h12.846q.85 0 1.425.576t.575 1.424V16H17z"/></svg>
-        </button>
+      <button
+        class="btn btn-info btn-lg m-2"
+        (click)="imprimirFactura(proforma ? 'a4' : 'ticket', this.facture)"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+        >
+          <path
+            fill="currentColor"
+            d="M17 7.846H7v-3.23h10zm.616 4.27q.425 0 .712-.288t.288-.712t-.288-.713t-.712-.288t-.713.288t-.287.713t.287.712t.713.288M16 19v-4.538H8V19zm1 1H7v-4H3.577v-5.384q0-.85.577-1.425t1.423-.576h12.846q.85 0 1.425.576t.575 1.424V16H17z"
+          />
+        </svg>
+      </button>
+      <button class="btn btn-info btn-lg m-2" (click)="openMakePay()">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+        >
+          <path
+            fill="currentColor"
+            d="M12 11q-1.25 0-2.125-.875T9 8t.875-2.125T12 5t2.125.875T15 8t-.875 2.125T12 11m-9 3V2h18v12zm4-2h10q0-.825.588-1.412T19 10V6q-.825 0-1.412-.587T17 4H7q0 .825-.587 1.413T5 6v4q.825 0 1.413.588T7 12m-2 0V4zm7 10l4-4l-1.4-1.4l-1.6 1.6V15h-2v3.2l-1.6-1.6L8 18z"
+          />
+        </svg>
+      </button>
       }@else {
-        
-        <button class="btn btn-success btn-lg m-2" [disabled]="itemsAgregados.length === 0" (click)="guardar()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24"><rect width="24" height="24" fill="none"/><path fill="currentColor" d="M20 7.423V20H4V4h12.577zm-8.004 9.115q.831 0 1.417-.582T14 14.543t-.582-1.418t-1.413-.586t-1.419.581T10 14.535t.582 1.418t1.414.587M6.769 9.77h7.423v-3H6.77z"/></svg>
-        </button>
+
+      <button
+        class="btn btn-success btn-lg m-2"
+        [disabled]="itemsAgregados.length === 0"
+        (click)="guardar()"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+        >
+          <rect width="24" height="24" fill="none" />
+          <path
+            fill="currentColor"
+            d="M20 7.423V20H4V4h12.577zm-8.004 9.115q.831 0 1.417-.582T14 14.543t-.582-1.418t-1.413-.586t-1.419.581T10 14.535t.582 1.418t1.414.587M6.769 9.77h7.423v-3H6.77z"
+          />
+        </svg>
+      </button>
       }
-    
     </div>
   </div>
 </div>
 <div>
+  <!-- ========================== -->
+  <!-- FACTURA TICKET -->
+  <!-- ========================== -->
+  <div id="ticket" style="display: none">
+    <div class="ticket">
+      <h3 style="text-align: center; margin-bottom: 5px">MI EMPRESA S.A.</h3>
+      <p style="text-align: center; margin: 0">RUC: 1234567890</p>
+      <p style="text-align: center; margin: 0">Dirección: Calle Falsa 123</p>
+      <p style="text-align: center; margin: 0">Tel: 0999999999</p>
+      <hr />
 
- <!-- ========================== -->
-<!-- FACTURA TICKET -->
-<!-- ========================== -->
-<div id="ticket" style="display: none">
-  <div class="ticket">
-    <h3 style="text-align: center; margin-bottom: 5px;">MI EMPRESA S.A.</h3>
-    <p style="text-align: center; margin: 0;">RUC: 1234567890</p>
-    <p style="text-align: center; margin: 0;">Dirección: Calle Falsa 123</p>
-    <p style="text-align: center; margin: 0;">Tel: 0999999999</p>
-    <hr />
+      <p><strong>Factura Nº:</strong> {{ sale.number }}</p>
+      <p><strong>Fecha:</strong> {{ sale.date | date : "shortDate" }}</p>
+      <p><strong>Vendedor:</strong> {{ sale.employed?.name }}</p>
+      <p>
+        <strong>Cliente:</strong> {{ sale.client?.name || "Consumidor final" }}
+      </p>
+      <hr />
 
-    <p><strong>Factura Nº:</strong> {{ sale.number }}</p>
-    <p><strong>Fecha:</strong> {{ sale.date | date: 'shortDate' }}</p>
-    <p><strong>Vendedor:</strong> {{ sale.employed?.name }}</p>
-    <p><strong>Cliente:</strong> {{ sale.client?.name || 'Consumidor final' }}</p>
-    <hr />
+      <table style="width: 100%; font-size: 12px">
+        <thead>
+          <tr>
+            <th style="text-align: left">Item</th>
+            <th style="text-align: right">Cant</th>
+            <th style="text-align: right">P.Unit</th>
+            <th style="text-align: right">IVA</th>
+            <th style="text-align: right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of sale.detailsales">
+            <td>{{ d.item?.name || "Item #" + d.iditem }}</td>
+            <td style="text-align: right">{{ d.quantity }}</td>
+            <td style="text-align: right">
+              {{ d.unitprice | number : "1.2-2" }}
+            </td>
+            <td style="text-align: right">
+              {{ d.tax || 0 | number : "1.2-2" }}
+            </td>
+            <td style="text-align: right">
+              {{ d.totalprice | number : "1.2-2" }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-    <table style="width: 100%; font-size: 12px;">
-      <thead>
+      <hr />
+      <table style="width: 100%; font-size: 12px">
         <tr>
-          <th style="text-align:left;">Item</th>
-          <th style="text-align:right;">Cant</th>
-          <th style="text-align:right;">P.Unit</th>
-          <th style="text-align:right;">IVA</th>
-          <th style="text-align:right;">Total</th>
+          <td>Subtotal:</td>
+          <td style="text-align: right">
+            {{ sale.subtotal | number : "1.2-2" }}
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let d of sale.detailsales">
-          <td>{{ d.item?.name || ('Item #' + d.iditem) }}</td>
-          <td style="text-align:right;">{{ d.quantity }}</td>
-          <td style="text-align:right;">{{ d.unitprice | number:'1.2-2' }}</td>
-          <td style="text-align:right;">{{ d.tax || 0 | number:'1.2-2' }}</td>
-          <td style="text-align:right;">{{ d.totalprice | number:'1.2-2' }}</td>
+        <tr>
+          <td>Descuento:</td>
+          <td style="text-align: right">
+            {{ sale.discount | number : "1.2-2" }}
+          </td>
         </tr>
-      </tbody>
-    </table>
+        <tr>
+          <td>IVA:</td>
+          <td style="text-align: right">{{ sale.tax | number : "1.2-2" }}</td>
+        </tr>
+        <tr>
+          <td><strong>Total:</strong></td>
+          <td style="text-align: right">
+            <strong>{{ sale.total | number : "1.2-2" }}</strong>
+          </td>
+        </tr>
+      </table>
+      <hr />
+      <p style="text-align: center">¡Gracias por su compra!</p>
+    </div>
+  </div>
 
-    <hr />
-    <table style="width: 100%; font-size: 12px;">
-      <tr>
-        <td>Subtotal:</td>
-        <td style="text-align:right;">{{ sale.subtotal | number:'1.2-2' }}</td>
-      </tr>
-      <tr>
-        <td>Descuento:</td>
-        <td style="text-align:right;">{{ sale.discount | number:'1.2-2' }}</td>
-      </tr>
-      <tr>
-        <td>IVA:</td>
-        <td style="text-align:right;">{{ sale.tax | number:'1.2-2' }}</td>
-      </tr>
-      <tr>
-        <td><strong>Total:</strong></td>
-        <td style="text-align:right;"><strong>{{ sale.total | number:'1.2-2' }}</strong></td>
-      </tr>
-    </table>
-    <hr />
-    <p style="text-align:center;">¡Gracias por su compra!</p>
+  <!-- ========================== -->
+  <!-- FACTURA A4 -->
+  <!-- ========================== -->
+  <div id="a4" style="display: none">
+    <div class="a4">
+      <h2 style="text-align: center">MI EMPRESA S.A.</h2>
+      <p style="text-align: center">RUC: 1234567890</p>
+      <p style="text-align: center">
+        Dirección: Calle Falsa 123 - Tel: 0999999999
+      </p>
+      <hr />
+
+      <p><strong>Proforma Nº:</strong> {{ sale.number }}</p>
+      <p><strong>Fecha:</strong> {{ sale.date | date : "shortDate" }}</p>
+      <p><strong>Vendedor:</strong> {{ sale.employed?.name }}</p>
+      <p>
+        <strong>Cliente:</strong> {{ sale.client?.name || "Consumidor final" }}
+      </p>
+      <table style="width: 100%; font-size: 12px">
+        <thead>
+          <tr>
+            <th style="text-align: left">Item</th>
+            <th style="text-align: right">Cant</th>
+            <th style="text-align: right">P.Unit</th>
+            <th style="text-align: right">IVA</th>
+            <th style="text-align: right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of sale.detailquote">
+            <td>{{ d.item?.name || "Item #" + d.iditem }}</td>
+            <td style="text-align: right">{{ d.quantity }}</td>
+            <td style="text-align: right">
+              {{ d.unitprice | number : "1.2-2" }}
+            </td>
+            <td style="text-align: right">
+              {{ d.tax || 0 | number : "1.2-2" }}
+            </td>
+            <td style="text-align: right">
+              {{ d.totalprice | number : "1.2-2" }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table style="width: 100%; margin-top: 20px">
+        <tr>
+          <td style="text-align: right">Subtotal:</td>
+          <td style="text-align: right">
+            {{ sale.subtotal | number : "1.2-2" }}
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: right">Descuento:</td>
+          <td style="text-align: right">
+            {{ sale.discount | number : "1.2-2" }}
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: right">IVA:</td>
+          <td style="text-align: right">{{ sale.tax | number : "1.2-2" }}</td>
+        </tr>
+        <tr>
+          <td style="text-align: right"><strong>Total:</strong></td>
+          <td style="text-align: right">
+            <strong>{{ sale.total | number : "1.2-2" }}</strong>
+          </td>
+        </tr>
+      </table>
+    </div>
   </div>
 </div>
 
-<!-- ========================== -->
-<!-- FACTURA A4 -->
-<!-- ========================== -->
-<div id="a4" style="display: none;">
-  <div class="a4">
-    <h2 style="text-align:center;">MI EMPRESA S.A.</h2>
-    <p style="text-align:center;">RUC: 1234567890</p>
-    <p style="text-align:center;">Dirección: Calle Falsa 123 - Tel: 0999999999</p>
-    <hr />
 
-    <p><strong>Proforma Nº:</strong> {{ sale.number }}</p>
-    <p><strong>Fecha:</strong> {{ sale.date | date: 'shortDate' }}</p>
-    <p><strong>Vendedor:</strong> {{ sale.employed?.name }}</p>
-    <p><strong>Cliente:</strong> {{ sale.client?.name || 'Consumidor final' }}</p>
 
-    <table style="width:100%; border-collapse: collapse; margin-top: 15px;">
-      <thead>
-        <tr>
-          <th style="border-bottom:1px solid #000; text-align:left;">Item</th>
-          <th style="border-bottom:1px solid #000; text-align:right;">Cantidad</th>
-          <th style="border-bottom:1px solid #000; text-align:right;">Precio Unit.</th>
-          <th style="border-bottom:1px solid #000; text-align:right;">IVA</th>
-          <th style="border-bottom:1px solid #000; text-align:right;">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let d of sale.detailsales">
-          <td>{{ d.item?.name || ('Item #' + d.iditem) }}</td>
-          <td style="text-align:right;">{{ d.quantity }}</td>
-          <td style="text-align:right;">{{ d.unitprice | number:'1.2-2' }}</td>
-          <td style="text-align:right;">{{ d.tax || 0 | number:'1.2-2' }}</td>
-          <td style="text-align:right;">{{ d.totalprice | number:'1.2-2' }}</td>
-        </tr>
-      </tbody>
-    </table>
+<div class="modal fade" id="categorymodal" tabindex="-1" aria-labelledby="categorymodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+         Categorías
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
 
-    <table style="width: 100%; margin-top: 20px;">
-      <tr>
-        <td style="text-align:right;">Subtotal:</td>
-        <td style="text-align:right;">{{ sale.subtotal | number:'1.2-2' }}</td>
-      </tr>
-      <tr>
-        <td style="text-align:right;">Descuento:</td>
-        <td style="text-align:right;">{{ sale.discount | number:'1.2-2' }}</td>
-      </tr>
-      <tr>
-        <td style="text-align:right;">IVA:</td>
-        <td style="text-align:right;">{{ sale.tax | number:'1.2-2' }}</td>
-      </tr>
-      <tr>
-        <td style="text-align:right;"><strong>Total:</strong></td>
-        <td style="text-align:right;"><strong>{{ sale.total | number:'1.2-2' }}</strong></td>
-      </tr>
-    </table>
+      <div class="modal-body">
+       
+        <app-clasification></app-clasification>
 
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
   </div>
-</div>
-
 </div>
 

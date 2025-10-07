@@ -3,3 +3,6 @@
   transition: 0.5s;
   
 }
+.dropdown-menu.show {
+  z-index: 2000 !important;
+}

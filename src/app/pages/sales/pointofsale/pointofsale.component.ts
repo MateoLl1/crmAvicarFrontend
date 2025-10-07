@@ -1,5 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { ItemsService } from '../../../services/items.service';
+import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PricingService } from '../../../services/pricing.service';
 import { FormsModule } from '@angular/forms';
@@ -11,11 +10,13 @@ import { PointofsaleService } from '../../../services/pointofsale.service';
 import Swal from 'sweetalert2';
 import { MakepayComponent } from "./makepay/makepay.component";
 import { environments } from '../../../environments/environment.development';
+import { MatIcon } from "@angular/material/icon";
+import { ClasificationComponent } from "../../inventory/clasification/clasification.component";
 
 @Component({
   selector: 'app-pointofsale',
   standalone: true,
-  imports: [CommonModule, FormsModule, CreatecustomerComponent, MakepayComponent],
+  imports: [CommonModule, FormsModule, CreatecustomerComponent, MakepayComponent, MatIcon, ClasificationComponent],
   templateUrl: './pointofsale.component.html',
   styleUrl: './pointofsale.component.css'
 })
@@ -25,7 +26,10 @@ export class PointofsaleComponent implements OnInit {
  private CustomerS = inject(CustomersService)
  private pointofsaleS = inject(PointofsaleService)
  customerfinded:any 
+ openDropdown = false;
  findcustomer = ''
+ findproforma = ''
+ clasificacionSelected = null;
  createcustomer = {}
  items:any[]=[]
  itemsAgregados:any[] = []
@@ -53,8 +57,17 @@ export class PointofsaleComponent implements OnInit {
     this.getClasification()
     this.getitems()
   }
+openCategoryModal() {
+   this.openDropdown = false;
+    const modalElement = document.getElementById('categorymodal');
+  
+    if (modalElement) {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
+    }
+  }
 getitems(){
- this.itemsS.getdiscountitems({search: this.buscar} ).subscribe((data:any)=>{
+ this.itemsS.getdiscountitems({search: this.buscar , filtros: {clasification: this.clasificacionSelected} } ).subscribe((data:any)=>{
       console.log(data);
       this.items = data.data;
       this.items.forEach(item => {
@@ -91,12 +104,59 @@ getitems(){
     })
 }
 
+  clasificationSelectedChange(id:any){
+    this.clasificacionSelected = id;
+    this.getitems()
+  }
+
   buscaritem(){
     this.getitems()
   }
   getimage(item: any) {
     return item.photo ? `${environments.apiBaseUrl}/${item.photo}` : 'nan.png';
   }
+idcuote = null;
+getproforma() {
+  this.pointofsaleS.getProforma(this.findproforma).subscribe((data: any) => {
+    if (!data[0]) {
+      Swal.fire('No se encontró la proforma', '', 'info');
+      return;
+    }
+
+    this.proforma = false;
+    const {id, ...todo} = data[0];
+    this.idcuote = id;
+    this.sale = todo;
+    this.itemsAgregados = [];
+
+    data[0].detailquote.forEach((item: any) => {
+      const nuevoItem = {
+        ...item,
+        amount: item.quantity,
+        name: item.item.name,
+        
+        price: item.unitprice,
+        unitprice: item.unitprice,
+        
+        priceOriginal: parseFloat(item.unitprice ?? 0),  // unitprice del backend
+        priceWithLevel: parseFloat(item.unitprice ?? 0),
+        subtotal: parseFloat(item.totalprice ?? 0),
+        total: parseFloat(item.finalprice ?? 0),
+        taxPercent: 0,
+        taxValue: 0,
+        discountApplied: parseFloat(item.discount ?? 0),
+        discount_item: [
+          { discount: { percent: parseFloat(item.discount ?? 0), percentOriginal: parseFloat(item.discount ?? 0), description: '' } }
+        ]
+      };
+
+      this.itemsAgregados.push(nuevoItem);
+    });
+
+    console.log('Items agregados desde proforma:', this.itemsAgregados);
+  });
+}
+
 
   getcustomer(){
     this.CustomerS.getcustomers({search: this.findcustomer}).subscribe((data:any)=>{
@@ -134,63 +194,70 @@ getClasification(){
   })
 }
 agregaritem(item: any) {
+  if(this.sale.id){
+    Swal.fire('No se pueden agregar más items a una venta ya guardada', '', 'warning');
+    return;
+  }
   const encontrado = this.itemsAgregados.find(i => i.id === item.id);
+
+  const stockDisponible = item.amount ?? 1; 
+  const cantidadAAgregar = 1; 
+
   if (encontrado) {
-    encontrado.amount += item.amount;
+    if (encontrado.amount + cantidadAAgregar > stockDisponible) {
+      Swal.fire('No hay suficiente stock', '', 'warning');
+      return;
+    }
+    encontrado.amount += cantidadAAgregar;
     this.recalcularItem(encontrado);
     return;
   }
 
-  const price = parseFloat(item.price ?? 0);
-  const taxPercent = parseFloat(item.taxes?.percent ?? 0);
-  const hoy = new Date();
-  item.amount = item.amount ?? 1;
+  const nuevoItem = {
+    ...item,
+    amount: Math.min(cantidadAAgregar, stockDisponible),
+    priceOriginal: parseFloat(item.price ?? 0),
+    priceWithLevel: parseFloat(item.price ?? 0),
+    taxPercent: parseFloat(item.taxes?.percent ?? 0),
+    subtotal: 0,
+    discountApplied: 0,
+    taxValue: 0,
+    discount_item: (item.discount_item ?? []).filter((di:any) => {
+      if(di.discount.state === 0) return false;
+      const tipo = di.discount?.type ?? 1;
+      if (tipo === 1) return true;
+      if (tipo === 2) {
+        const hoy = new Date();
+        const start = di.discount.dateinit ? new Date(di.discount.dateinit) : null;
+        const end = di.discount.dateend ? new Date(di.discount.dateend) : null;
+        return (!start || hoy >= start) && (!end || hoy <= end);
+      }
+      return false;
+    }),
+    itempricelevel: (item.itempricelevel ?? []).map((n:any) => ({
+      ...n,
+      percent: n.pricelevel?.percent,
+      value: n.value,
+      asc_desc: n.pricelevel?.asc_desc,
+      type: n.pricelevel?.type,
+      cuantity: n.pricelevel?.cuantity,
+      dateinit: n.pricelevel?.dateinit,
+      dateend: n.pricelevel?.dateend,
+      aplicap: n.aplicap
+    }))
+  };
 
-  item.discount_item = (item.discount_item ?? []).filter((di:any) => {
-    if(di.discount.state === 0) return false;
-    const tipo = di.discount?.type ?? 1;
-    if (tipo === 1) return true;
-    if (tipo === 2) {
-      const start = di.discount.dateinit ? new Date(di.discount.dateinit) : null;
-      const end = di.discount.dateend ? new Date(di.discount.dateend) : null;
-      return (!start || hoy >= start) && (!end || hoy <= end);
-    }
-    return false;
-  });
-
-  item.discount_item.forEach((di:any) => {
+  nuevoItem.discount_item.forEach((di:any) => {
     const p = parseFloat(di.discount?.percent ?? 0);
     di.discount.percent = p;
     di.discount.percentOriginal = p;
     di.discount.description = di.discount.description ?? '';
   });
 
-  item.itempricelevel = (item.itempricelevel ?? []).map((n:any) => ({
-    ...n,
-    percent: n.pricelevel?.percent,
-    value: n.value,
-    asc_desc: n.pricelevel?.asc_desc,
-    type: n.pricelevel?.type,
-    cuantity: n.pricelevel?.cuantity,
-    dateinit: n.pricelevel?.dateinit,
-    dateend: n.pricelevel?.dateend,
-    aplicap: n.aplicap
-  }));
-
-  const itemProcesado: any = {
-    ...item,
-    priceOriginal: price,
-    priceWithLevel: price,
-    taxPercent,
-    subtotal: 0,
-    discountApplied: 0,
-    taxValue: 0,
-    total: 0
-  };
-
-  this.recalcularItem(itemProcesado);
-  this.itemsAgregados.push(itemProcesado);
+  this.recalcularItem(nuevoItem);
+  this.itemsAgregados.push(nuevoItem);
 }
+
 
 
 
@@ -202,7 +269,6 @@ recalcularItem(item: any) {
 
   let priceWithLevel = priceOriginal;
 
-  //  niveles de precio 
   (item.itempricelevel ?? []).forEach((n: any) => {
     if (!n.aplicap) return;
 
@@ -269,31 +335,31 @@ recalcularItem(item: any) {
 
     discountAppliedTotal += (subtotalBase * finalPercent) / 100;
   });
-// sybtotal
   const subtotalConDescuento = subtotalBase - discountAppliedTotal;
-
-  // tax
   const taxValue = subtotalConDescuento * (taxPercent / 100);
-
-  // tatal pa 
   item.subtotal = subtotalConDescuento; 
   item.discountApplied = discountAppliedTotal;
   item.taxValue = taxValue;
   item.total = subtotalConDescuento + taxValue;
 }
+@HostListener('document:click', ['$event'])
+onClickOutside(event: MouseEvent) {
+  const target = event.target as HTMLElement;
+  if (!target.closest('.btn-group')) {
+    this.openDropdown = false;
+  }}
+
+
+
 
 deleteItem(index: number) {
   this.itemsAgregados.splice(index, 1);
 }
-
-
-
-
-
  async guardar() {
   const now = new Date();
   let venta = {
-    idtax: null, // si no manejas un impuesto global, puedes dejarlo null
+    idtax: null, 
+    idquote: this.idcuote, 
     idclient: this.customerfinded?.id ?? null,
     idemployeds: 1, // partr de loguear al  usuaeio falta 
     date: now.toISOString().split('T')[0], 
@@ -354,6 +420,10 @@ deleteItem(index: number) {
  
 
  clean(){
+  this.idcuote = null;
+  this.proforma = false;
+  this.findproforma = ''
+  this.buscar = ''
   this.itemsAgregados = []
   this.customerfinded = null;
   this.findcustomer = ''
@@ -408,6 +478,12 @@ deleteItem(index: number) {
     }
 
  imprimirFactura(tipo: 'ticket' | 'a4', sale: any) {
+  // aun sin testear impresion , no tengo impresora jaj
+  // configuracion firefox print.always_print_silent imprime directo sin dialogo
+  // print.show_print_progress imprime el dialogo de impresion  firefox antiguo pero por si acaso 
+  // --kiosk-printing para lo demas navegadores
+  this.facture = { ...this.facture, id: sale.id, number: sale.number };
+  this.sale = sale;
   let contenido: string;
 
   if (tipo === 'ticket') {

@@ -25,4 +25,7 @@ export class PointofsaleService {
    createpayments(data:any){
  return  this.http.post(environments.apiBaseUrl + '/api/sales/pointofsale/payment', data);
 }
+getProforma(id:any) {
+  return  this.http.get(environments.apiBaseUrl + '/api/sales/pointofsale/proformas/'+id);
+}
 }
