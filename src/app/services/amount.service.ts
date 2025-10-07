@@ -3,15 +3,16 @@ import {HttpClient} from '@angular/common/http';
 import {catchError, map, Observable} from 'rxjs';
 import {AmountModel, ApiResponse} from '../models/model.index';
 import {Handle} from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AmountService {
 
-  private baseUrl = 'http://localhost:8000/api/amounts';
 
   constructor(private http: HttpClient) {}
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/company`;
 
   getAll(
     page: number = 1,
