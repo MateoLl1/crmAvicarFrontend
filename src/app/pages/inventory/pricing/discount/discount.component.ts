@@ -55,11 +55,20 @@ openmodal(){
  aplicardescuento($event:any){
   this.descuentoselecionado = $event;
  }
+ selecteddiscount: any = null;
  new(){
-   this.descuentoselecionado = [];
+    this.selecteddiscount = {
+      id: null,
+      description: '',
+      percent: 0,
+      dateinit: null,
+      dateend: null,
+      state: 1
+    };
    this.openmodal();
  }
  edit() {
+  this.selecteddiscount = this.descuentoselecionado[0]
      if (this.descuentoselecionado.length != 1) {
        Swal.fire({
          icon: 'error',

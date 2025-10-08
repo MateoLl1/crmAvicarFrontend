@@ -26,7 +26,7 @@ export class MakepayComponent implements OnInit, OnChanges {
     this.customerform = this.fb.group({
       idsale: [null, Validators.required],
       number: [null],
-      payments: this.fb.array([]), // <-- FormArray para varios pagos
+      payments: this.fb.array([]),
     });
   }
 
@@ -39,6 +39,10 @@ export class MakepayComponent implements OnInit, OnChanges {
       this.financialplatforms = data;
     });
   }
+  clearpayments(){
+    this.payments.clear();
+    this.addPayment()
+  }
 
   ngOnChanges(): void {
     if (this.itemData.id) {
@@ -47,7 +51,7 @@ export class MakepayComponent implements OnInit, OnChanges {
         number: this.itemData.number,
       });
       if (this.total>0) {
-        this.addPayment(); // agrega al menos un pago por defecto
+        this.addPayment(); 
       }
     }
   }
@@ -84,7 +88,6 @@ export class MakepayComponent implements OnInit, OnChanges {
      }else{
 
       this.formSubmit.emit(this.customerform.value)
-      // limpair 
       this.customerform.reset();
       this.payments.clear();
      }

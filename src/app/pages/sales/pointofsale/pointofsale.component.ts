@@ -49,6 +49,9 @@ export class PointofsaleComponent implements OnInit {
  }
   facture:{id:number|null , number:string|null} = {id:null , number:null};
 
+ selectedItem: any = null;
+ selectedItemIndex: number = -1;
+
  cliente = {
   
  }
@@ -130,24 +133,32 @@ getproforma() {
     this.itemsAgregados = [];
 
     data[0].detailquote.forEach((item: any) => {
+      const originalPrice = parseFloat(item.unitprice ?? 0); // Precio original del producto
+      const totalDiscount = parseFloat(item.discount ?? 0); // Descuento total aplicado
+      const quantity = parseFloat(item.quantity ?? 1);
+      
+      // Calcular el precio con descuento aplicado
+      const discountPerUnit = totalDiscount / quantity;
+      const priceWithDiscount = originalPrice - discountPerUnit;
+
       const nuevoItem = {
         ...item,
-        amount: item.quantity,
+        amount: quantity,
         name: item.item.name,
         
-        price: item.unitprice,
+        price: originalPrice, 
         unitprice: item.unitprice,
         
-        priceOriginal: parseFloat(item.unitprice ?? 0),  // unitprice del backend
-        priceWithLevel: parseFloat(item.unitprice ?? 0),
+        priceOriginal: originalPrice,
+        priceWithLevel: priceWithDiscount, 
         subtotal: parseFloat(item.totalprice ?? 0),
         total: parseFloat(item.finalprice ?? 0),
         taxPercent: 0,
         taxValue: 0,
-        discountApplied: parseFloat(item.discount ?? 0),
-        discount_item: [
-          { discount: { percent: parseFloat(item.discount ?? 0), percentOriginal: parseFloat(item.discount ?? 0), description: '' } }
-        ]
+        discountApplied: totalDiscount, // Descuento total aplicado
+        fromProforma: true, 
+        discount_item: [],
+        itempricelevel: []
       };
 
       this.itemsAgregados.push(nuevoItem);
@@ -193,21 +204,27 @@ getClasification(){
     this.clasification = data;
   })
 }
-agregaritem(item: any) {
-  if(this.sale.id){
+agregaritem(item: any, newitem?: boolean) {
+  if (this.sale.id) {
     Swal.fire('No se pueden agregar más items a una venta ya guardada', '', 'warning');
     return;
   }
-  const encontrado = this.itemsAgregados.find(i => i.id === item.id);
 
   const stockDisponible = item.amount ?? 1; 
-  const cantidadAAgregar = 1; 
+  const cantidadAAgregar = 1;
 
-  if (encontrado) {
-    if (encontrado.amount + cantidadAAgregar > stockDisponible) {
-      Swal.fire('No hay suficiente stock', '', 'warning');
-      return;
-    }
+  const totalAgregado = this.itemsAgregados
+    .filter(i => i.id === item.id)
+    .reduce((sum, i) => sum + i.amount, 0);
+
+  if (totalAgregado + cantidadAAgregar > stockDisponible) {
+    Swal.fire('No hay suficiente stock disponible', '', 'warning');
+    return;
+  }
+
+  const encontrado = this.itemsAgregados.find(i => i.id === item.id);
+
+  if (!newitem && encontrado) {
     encontrado.amount += cantidadAAgregar;
     this.recalcularItem(encontrado);
     return;
@@ -222,19 +239,24 @@ agregaritem(item: any) {
     subtotal: 0,
     discountApplied: 0,
     taxValue: 0,
-    discount_item: (item.discount_item ?? []).filter((di:any) => {
-      if(di.discount.state === 0) return false;
+
+    discount_item: (item.discount_item ?? []).filter((di: any) => {
+      if (di.discount.state === 0) return false;
       const tipo = di.discount?.type ?? 1;
+
       if (tipo === 1) return true;
-      if (tipo === 2) {
+
+      if (tipo === 2) { 
         const hoy = new Date();
         const start = di.discount.dateinit ? new Date(di.discount.dateinit) : null;
         const end = di.discount.dateend ? new Date(di.discount.dateend) : null;
         return (!start || hoy >= start) && (!end || hoy <= end);
       }
+
       return false;
     }),
-    itempricelevel: (item.itempricelevel ?? []).map((n:any) => ({
+
+    itempricelevel: (item.itempricelevel ?? []).map((n: any) => ({
       ...n,
       percent: n.pricelevel?.percent,
       value: n.value,
@@ -243,20 +265,23 @@ agregaritem(item: any) {
       cuantity: n.pricelevel?.cuantity,
       dateinit: n.pricelevel?.dateinit,
       dateend: n.pricelevel?.dateend,
-      aplicap: n.aplicap
+      aplicap: false 
     }))
   };
 
-  nuevoItem.discount_item.forEach((di:any) => {
+  nuevoItem.discount_item.forEach((di: any) => {
     const p = parseFloat(di.discount?.percent ?? 0);
     di.discount.percent = p;
     di.discount.percentOriginal = p;
     di.discount.description = di.discount.description ?? '';
+    di.aplicap = false; 
   });
 
   this.recalcularItem(nuevoItem);
+
   this.itemsAgregados.push(nuevoItem);
 }
+
 
 
 
@@ -276,14 +301,12 @@ recalcularItem(item: any) {
     const percent = parseFloat(n.percent ?? 0);
     const cuantity = n.cuantity;
 
-    // Tipo 1 – porcentaje simple
     if (tipo === 1 && percent > 0) {
       priceWithLevel = n.asc_desc
         ? priceWithLevel * (1 + percent / 100)
         : priceWithLevel * (1 - percent / 100);
     }
 
-    // Tipo 2 – porcentaje con fecha
     if (tipo === 2) {
       const start = n.dateinit ? new Date(n.dateinit) : null;
       const end = n.dateend ? new Date(n.dateend) : null;
@@ -329,6 +352,8 @@ recalcularItem(item: any) {
   //  Aplicar descuentos 
   let discountAppliedTotal = 0;
   (item.discount_item ?? []).forEach((di: any) => {
+    if (!di.aplicap) return; // Solo aplicar descuentos marcados como aplicables
+    
     const percent = parseFloat(di.discount?.percent ?? 0);
     const percentOriginal = parseFloat(di.discount?.percentOriginal ?? percent);
     const finalPercent = Math.min(percent, percentOriginal);
@@ -353,6 +378,14 @@ onClickOutside(event: MouseEvent) {
 
 
 deleteItem(index: number) {
+  const item = this.itemsAgregados[index];
+  
+  // No permitir eliminar items que vienen de proforma
+  if (this.idcuote && item.fromProforma) {
+    Swal.fire('No se pueden eliminar items de la proforma', 'Los items que vienen de la proforma no se pueden eliminar, solo se pueden agregar nuevos items.', 'warning');
+    return;
+  }
+  
   this.itemsAgregados.splice(index, 1);
 }
  async guardar() {
@@ -365,7 +398,10 @@ deleteItem(index: number) {
     date: now.toISOString().split('T')[0], 
     time: now.toTimeString().split(' ')[0], 
     subtotal: this.total().subtotal.toFixed(2),
-    discount: 0, 
+    discount: this.itemsAgregados.reduce((total, item) => {
+      const itemDiscount = (item.price - item.priceWithLevel) * item.amount + (item.discountApplied || 0);
+      return total + itemDiscount;
+    }, 0).toFixed(2),
     total: this.total().total.toFixed(2),
     tax: this.total().totaliva.toFixed(2),
     state: "1", 
@@ -376,14 +412,16 @@ deleteItem(index: number) {
       iditem: item.id,
       
       quantity: item.amount,
-      unitprice: item.price,
+      unitprice: item.price, // Precio original del producto
 
       totalprice: item.subtotal.toFixed(2),
       finalprice: item.total.toFixed(2),
-      unitcost: (item.priceWithLevel ?? item.price).toFixed(2), // si no tienes costo real, usa price falta testear
+      unitcost: (item.priceWithLevel ?? item.price).toFixed(2),
       totalcost: ((item.priceWithLevel ?? item.price) * item.amount).toFixed(2),
-      discount: item.discount_item?.[0]?.discount?.percent ?? 0,
-      discountpercent: item.discount_item?.[0]?.discount?.percent ?? 0
+      
+      discount: ((item.price - item.priceWithLevel) * item.amount + (item.discountApplied || 0)).toFixed(2),
+      discountpercent: item.price > 0 ? 
+        (((item.price - item.priceWithLevel) * item.amount + (item.discountApplied || 0)) / (item.price * item.amount) * 100).toFixed(2) : 0
     }))
   };
   if(this.proforma){
@@ -478,12 +516,13 @@ deleteItem(index: number) {
     }
 
  imprimirFactura(tipo: 'ticket' | 'a4', sale: any) {
+   this.facture = { ...this.facture, id: sale.id, number: sale.number };
+  // this.sale = sale;
+   console.log(this.facture)
   // aun sin testear impresion , no tengo impresora jaj
   // configuracion firefox print.always_print_silent imprime directo sin dialogo
   // print.show_print_progress imprime el dialogo de impresion  firefox antiguo pero por si acaso 
   // --kiosk-printing para lo demas navegadores
-  this.facture = { ...this.facture, id: sale.id, number: sale.number };
-  this.sale = sale;
   let contenido: string;
 
   if (tipo === 'ticket') {
@@ -555,6 +594,105 @@ deleteItem(index: number) {
    )
 
    
+}
+
+openDiscountPriceLevelModal(item: any, index: number) {
+  this.selectedItem = JSON.parse(JSON.stringify(item));
+  this.selectedItemIndex = index;
+  
+  this.selectedItem.discount_item?.forEach((di: any) => {
+    if (di.selected === undefined) di.selected = false; 
+  });
+  
+  this.selectedItem.itempricelevel?.forEach((pl: any) => {
+    if (pl.aplicap === undefined) pl.aplicap = false;
+  });
+
+  const modalElement = document.getElementById('discountPriceLevelModal');
+  if (modalElement) {
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
+  }
+}
+
+onDiscountChange(discount: any) {
+  if (!discount.selected) {
+    discount.discount.percent = discount.discount.percentOriginal;
+  }
+  this.updatePreviewPrices();
+}
+
+onDiscountPercentChange() {
+  this.updatePreviewPrices();
+}
+
+onPriceLevelChange(priceLevel: any) {
+  this.updatePreviewPrices();
+}
+
+updatePreviewPrices() {
+  if (!this.selectedItem) return;
+  
+  const priceOriginal = parseFloat(this.selectedItem.priceOriginal ?? 0);
+  let priceWithLevel = priceOriginal;
+  
+  this.selectedItem.itempricelevel?.forEach((pl: any) => {
+    if (!pl.aplicap) return;
+    
+    const tipo = pl.type ?? 1;
+    const percent = parseFloat(pl.percent ?? 0);
+    
+    if (tipo === 1 && percent > 0) {
+      priceWithLevel = pl.asc_desc
+        ? priceWithLevel * (1 + percent / 100)
+        : priceWithLevel * (1 - percent / 100);
+    } else if (tipo === 3 && pl.value) {
+      priceWithLevel = pl.value;
+    }
+  });
+  
+  this.selectedItem.priceWithLevel = priceWithLevel;
+}
+
+calculatePreviewPrice(): number {
+  if (!this.selectedItem) return 0;
+  
+  let finalPrice = this.selectedItem.priceWithLevel || this.selectedItem.priceOriginal || 0;
+  
+  this.selectedItem.discount_item?.forEach((di: any) => {
+    if (di.aplicap && di.discount?.percent > 0) {
+      const discountAmount = finalPrice * (di.discount.percent / 100);
+      finalPrice -= discountAmount;
+    }
+  });
+  
+  return finalPrice;
+}
+
+applyDiscountsAndPriceLevels() {
+  if (!this.selectedItem || this.selectedItemIndex < 0) return;
+  
+  const originalItem = this.itemsAgregados[this.selectedItemIndex];
+  
+  originalItem.discount_item?.forEach((di: any, index: number) => {
+    const selectedDiscount = this.selectedItem.discount_item?.[index];
+    if (selectedDiscount) {
+      di.aplicap = selectedDiscount.aplicap;
+      di.discount.percent = selectedDiscount.discount.percent;
+    }
+  });
+  
+  originalItem.itempricelevel?.forEach((pl: any, index: number) => {
+    const selectedPriceLevel = this.selectedItem.itempricelevel?.[index];
+    if (selectedPriceLevel) {
+      pl.aplicap = selectedPriceLevel.aplicap;
+    }
+  });
+  
+  this.recalcularItem(originalItem);
+  
+  this.selectedItem = null;
+  this.selectedItemIndex = -1;
 }
 
 }

@@ -46,6 +46,17 @@ export class TableComponent implements OnInit {
 
   hiddenColumns: Set<string> = new Set();
 
+  ngOnChanges() {
+    // nueva data deseleciona todo
+    if(this.multiSelect){
+      this.selectedRows = [];
+      this.rowClicked.emit([]);
+    }else{
+      this.selectedRow = null;
+      this.rowClicked.emit(null);
+    }
+  }
+
 ngOnInit() {
   const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
   if (savedHidden) {
