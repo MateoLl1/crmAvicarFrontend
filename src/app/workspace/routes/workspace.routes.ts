@@ -16,6 +16,9 @@ import { TypetaxesComponent } from "../../pages/inventory/typetaxes/typetaxes.co
 import { TaxesComponent } from "../../pages/inventory/taxes/taxes.component";
 import { PricingComponent } from "../../pages/inventory/pricing/pricing.component";
 import { MenuSaleFunnelsComponent } from "../../components/menu-sale-funnels/menu-sale-funnels.component";
+import {SchedulePageComponent} from '../pages/schedule-page/schedule-page.component';
+import {AssignComponent} from '../pages/schedule-page/assig/assign.component';
+import {CreateComponent} from '../pages/schedule-page/create/create.component';
 
 export const workspaceRoutes: Routes = [
   {
@@ -39,9 +42,11 @@ export const workspaceRoutes: Routes = [
       { path: 'taxes', component: TaxesComponent},
       {path:'pricelevels',component:PricingComponent},
 
+      {path: 'schedules', component: SchedulePageComponent,},
+      { path: 'schedules/create', component: CreateComponent },
+      { path: 'schedules/assign', component: AssignComponent },
+
       {path:'salesfunnel',component:MenuSaleFunnelsComponent},
-      {path:'salesfunnel',component:MenuSaleFunnelsComponent},
-      
 
       { path: '**', redirectTo: 'dashboard' }
     ]

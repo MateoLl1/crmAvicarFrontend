@@ -25,7 +25,7 @@ export class SideMenuService {
           { label: 'SIDEMENU.HOME.PERMISSIONS', icon: 'admin_panel_settings', route: '/home/inicio/permisos' },
           { label: 'SIDEMENU.HOME.TABLES', icon: 'table_chart', route: '/home/inicio/tablas' },
           { label: 'SIDEMENU.HOME.EMPLOYEES', icon: 'groups', route: '/home/employeds' },
-          { label: 'SIDEMENU.HOME.SCHEDULES', icon: 'schedule', route: '/home/inicio/horarios' },
+          { label: 'SIDEMENU.HOME.SCHEDULES', icon: 'schedule', route: '/home/schedules' },
           { label: 'SIDEMENU.HOME.SECURITY_AUDIT', icon: 'fact_check', route: '/home/inicio/seguridad-auditoria' },
           { label: 'SIDEMENU.HOME.LANGUAGE', icon: 'translate', route: '/home/inicio/idioma' },
           { label: 'SIDEMENU.HOME.INCIDENT_MANAGER', icon: 'bug_report', route: '/home/inicio/gestor-incidencias' },

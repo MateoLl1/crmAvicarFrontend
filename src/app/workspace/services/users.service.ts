@@ -59,4 +59,8 @@ export class UsersService {
   deleteUser(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`);
   }
+
+  // getUsers(page: number = 1, perPage: number = 10): Observable<PaginatedResponse<User>> {
+  //   return this.http.get<PaginatedResponse<User>>(`${this.apiUrl}?page=${page}&per_page=${perPage}`);
+  // }
 }
