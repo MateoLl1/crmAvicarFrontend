@@ -1,4 +1,4 @@
-import {Component, ElementRef, OnInit, signal, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, ElementRef, OnInit, signal, ViewChild} from '@angular/core';
 import {NgForOf, NgIf} from '@angular/common';
 import {ScheduleDetailService} from '../../../../services/schedule-detail.service';
 import {ScheduleClassificationModel, ScheduleDetailModel} from '../../../../models/model.index';
@@ -45,7 +45,8 @@ export class ScheduleDetailComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private scheduleDetailService: ScheduleDetailService,
-    private scheduleClassificationService: ScheduleClassificationService
+    private scheduleClassificationService: ScheduleClassificationService,
+    private cdr: ChangeDetectorRef
 
   ) {}
 
@@ -90,6 +91,9 @@ export class ScheduleDetailComponent implements OnInit {
       this.modalInstance.hide();
     }
 
+    document.body.classList.remove('modal-open');
+    document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+
     this.scheduleForm().reset({
       id: null,
       schedule_id: this.id,
@@ -106,6 +110,7 @@ export class ScheduleDetailComponent implements OnInit {
   }
 
   getScheduleDetails(scheduleId: number) {
+
     this.scheduleDetailService.getBySchedule(scheduleId).subscribe({
       next: response => {
         this.scheduleDetails = response.data || [];
@@ -117,6 +122,7 @@ export class ScheduleDetailComponent implements OnInit {
           acc[detail.day].push(detail);
           return acc;
         }, {} as { [key: number]: ScheduleDetailModel[] });
+        this.cdr.detectChanges();
       },
       error: err => console.error(err)
     });

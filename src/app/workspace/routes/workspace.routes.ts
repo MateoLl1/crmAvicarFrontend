@@ -19,6 +19,7 @@ import { MenuSaleFunnelsComponent } from "../../components/menu-sale-funnels/men
 import {SchedulePageComponent} from '../pages/schedule-page/schedule-page.component';
 import {AssignComponent} from '../pages/schedule-page/assig/assign.component';
 import {CreateComponent} from '../pages/schedule-page/create/create.component';
+import {ScheduleDetailComponent} from '../../pages/process/schedules/schedule-detail/schedule-detail.component';
 
 export const workspaceRoutes: Routes = [
   {
@@ -45,6 +46,7 @@ export const workspaceRoutes: Routes = [
       {path: 'schedules', component: SchedulePageComponent,},
       { path: 'schedules/create', component: CreateComponent },
       { path: 'schedules/assign', component: AssignComponent },
+      { path: 'schedules/create/:id', component: ScheduleDetailComponent },
 
       {path:'salesfunnel',component:MenuSaleFunnelsComponent},
 

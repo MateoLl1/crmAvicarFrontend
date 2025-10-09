@@ -1,8 +1,8 @@
-import {Component, signal} from '@angular/core';
+import {ChangeDetectorRef, Component, signal} from '@angular/core';
 import {ScheduleModel} from '../../../../models/schedule.model';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ScheduleService} from '../../../../services/schedule.service';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {saveAs} from 'file-saver';
 import {MatIcon} from '@angular/material/icon';
 import {NgForOf, NgIf} from '@angular/common';
@@ -44,8 +44,11 @@ export class CreateComponent {
 
   constructor(
     private scheduleService: ScheduleService,
-    private router: Router
-  ) {}
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private route: ActivatedRoute
+
+) {}
 
   ngOnInit() {
     this.getSchedules(1);
@@ -74,6 +77,8 @@ export class CreateComponent {
         this.lastPage = response.meta?.last_page || 1;
         this.total = response.meta?.total || 0;
         this.totalAll = response.meta?.total_all || 0;
+        this.cdr.detectChanges();
+
       },
       error: err => console.log(err)
     });
@@ -193,6 +198,6 @@ export class CreateComponent {
 
   scheduleDetail(id: number): void {
     if (!id) return;
-    this.router.navigate([`/process/schedules/${id}`]);
+    this.router.navigate([id], { relativeTo: this.route });
   }
 }

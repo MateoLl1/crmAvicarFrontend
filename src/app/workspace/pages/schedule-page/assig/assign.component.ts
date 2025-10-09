@@ -224,11 +224,11 @@ export class AssignComponent {
       this.formUser().reset();
     }
     else if (mode === 'edit' && this.selectedUser) {
-      // 👇 Asegúrate de rellenar todos los campos necesarios
+
       this.formUser().patchValue({
-        id: this.selectedUser.assignment_id, // el id de la fila en schedule_user
-        user_id: this.selectedUser.user_id,  // el usuario relacionado
-        schedule_id: this.selectedUser.schedule_id, // el horario asignado
+        id: this.selectedUser.assignment_id,
+        user_id: this.selectedUser.user_id,
+        schedule_id: this.selectedUser.schedule_id,
       });
     }
 
