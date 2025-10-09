@@ -1,0 +1,135 @@
+.days-container {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.day-btn {
+  border: none;
+  border-radius: 9999px;
+  padding: 8px 20px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.day-btn:hover {
+  background-color: #f5f5f5;
+}
+
+.day-btn.selected {
+  background-color: #8BC34A;
+  color: white;
+  border-color: #8BC34A;
+}
+
+.card-day {
+  min-width: 220px;
+}
+
+/* Board */
+.trello-board {
+  overflow-x: initial;
+  padding-bottom: 1rem;
+}
+
+/* Column */
+.trello-column {
+  min-width: 220px;
+  background: #f4f5f7;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+.trello-column-header {
+  padding: 10px;
+  font-weight: bold;
+  background: #e4e6eb;
+  border-radius: 8px 8px 0 0;
+  text-align: center;
+}
+
+.trello-column-body {
+  padding: 10px;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+
+.trello-card {
+  background: #fff;
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  cursor: grab;
+  transition: transform 0.1s ease;
+}
+
+.trello-card:hover {
+  transform: scale(1.02);
+}
+
+/* Days select buttons */
+.days-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/*.day-btn {*/
+/*  border: 1px solid #ccc;*/
+/*  border-radius: 4px;*/
+/*  background: #f8f9fa;*/
+/*  padding: 5px 10px;*/
+/*  cursor: pointer;*/
+/*  transition: all 0.2s ease;*/
+/*}*/
+
+/*.day-btn.selected {*/
+/*  background: #0d6efd;*/
+/*  color: white;*/
+/*  border-color: #0d6efd;*/
+/*}*/
+
+
+.trello-card p,
+.trello-card small,
+.trello-card strong,
+.trello-card .mb-1,
+.trello-card .description {
+  cursor: text;
+}
+
+.trello-column,
+.trello-column-header,
+.trello-column-body {
+  cursor: default; /* flecha */
+}
+
+.trello-column-header {
+  cursor: default;
+}
+
+.trello-card mat-icon,
+.trello-card .mat-icon,
+.trello-card .icon-btn {
+  cursor: pointer;
+}
+
+.trello-card .icon-container {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.trello-card mat-icon:hover,
+.trello-card .mat-icon:hover {
+  transform: translateY(-2px);
+  transition: transform 0.12s ease;
+}
+
+.trello-card {
+  cursor: default;
+}

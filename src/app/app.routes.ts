@@ -32,6 +32,8 @@ import { TypetaxesComponent } from './pages/inventory/typetaxes/typetaxes.compon
 import { PricingComponent } from './pages/inventory/pricing/pricing.component';
 import { CustomerComponent } from './pages/sales/customer/customer.component';
 import { EmployersComponent } from './pages/humanresources/employers/employers.component';
+import {ScheduleListComponent} from './pages/process/schedules/schedule-list/schedule-list.component';
+import {ScheduleDetailComponent} from './pages/process/schedules/schedule-detail/schedule-detail.component';
 
 export const routes: Routes = [
 
@@ -76,7 +78,6 @@ export const routes: Routes = [
   { path: 'administration/process-managers', component: ProcessManagersComponent },
   { path: 'administration/type-processes', component: TypeProcessesComponent },
   { path: 'administration/jobs', component: JobsComponent },
-
   { path: 'operation/amounts', component: AmountsComponent },
   { path: 'operation/frequencies', component: FrequenciesComponent },
   { path: 'operation/id-types', component: IdTypesComponent },
@@ -94,6 +95,9 @@ export const routes: Routes = [
 
   { path: 'sale-funnel/sale-funnels/:id', component: SaleFunnelsComponent },
   { path: 'sale-funnel/sale-funnels/:id/leads', component: LeadsComponent },
+
+  { path: 'process/schedules', component: ScheduleListComponent },
+  { path: 'process/schedules/:id', component: ScheduleDetailComponent },
 
 
   { path: '', pathMatch: 'full', redirectTo: 'auth' },
