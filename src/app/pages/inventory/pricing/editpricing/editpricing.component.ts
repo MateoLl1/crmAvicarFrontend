@@ -38,7 +38,7 @@ export class EditpricingComponent {
 
   ngOnInit(): void {
     
-
+ if(!this.item) return; 
 this.pricingS.getdiscountitem(this.item?.id).subscribe((e: any) => {
     this.discountdata = e.map((e:any)=>{
  return {

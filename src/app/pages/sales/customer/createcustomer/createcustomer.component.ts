@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import { TemplateitemsService } from '../../../../services/templateitems.service';
 import { SelecfilterComponent } from "../../../../shared/components/selecfilter/selecfilter.component";
 import { CustomersService } from '../../../../services/customers.service';
+import { IdTypeService } from '../../../../services/id-type.service';
 
 @Component({
   selector: 'app-createcustomer',
@@ -17,10 +18,14 @@ export class CreatecustomerComponent {
   @Input() itemData: any | null = null; 
   @Output() formSubmit = new EventEmitter<any>();
   private customersS = inject(CustomersService)
+  private typeidS=inject(IdTypeService)
   cities : any[] = [];
   states : any[] = [];
   countries : any[] = [];
   phonecodes : any[] = []
+  idtypes : any[] = []
+  showExtra = false;
+
 
   customerform: FormGroup;
   templates: any[] = []; 
@@ -31,17 +36,18 @@ export class CreatecustomerComponent {
     this.customerform = this.fb.group({
       id: [null],
       name: ['', Validators.required],
+      idtype:[1, Validators.required],
       lastname: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      address: ['',[Validators.required, Validators.minLength(1) , ]],
+      address: ['',[, Validators.minLength(1) , ]],
       phones: this.fb.array([]),
-      zipcode: ['', [Validators.required]],
+      zipcode: ['', []],
       idnumber: ['', [Validators.required]],
       state: [1],
       customFields: this.fb.array([]),
-      country: ['', [Validators.required]],
-      province: ['', [Validators.required]],
-      city: ['', [Validators.required]],
+      country: ['', []],
+      province: ['', []],
+      city: ['', []],
       description: ['', [Validators.maxLength(500)]],
 
     });
@@ -53,7 +59,7 @@ isInvalid(controlName: string): boolean {
 
 
   ngOnInit(): void {
-
+this.getidtype()
     this.customersS.getCountries().subscribe((res: any) => {
       this.countries = res;
       console.log(this.countries);
@@ -83,6 +89,12 @@ isInvalid(controlName: string): boolean {
     });
   }
 
+  getidtype(){
+   this.typeidS.getAll().subscribe((res:any)=>{
+    this.idtypes=res.data;
+
+  });
+}
 
 onCountrySelected(e:any){
  this.customerform.patchValue({country: e.name});
@@ -136,6 +148,7 @@ onCitySelected(e:any){
     this.customerform.reset({
       id: null,
       name: '',
+      idtype: 4,
       lastname: '',
       email: '',
       address: '',
@@ -172,7 +185,7 @@ if(data.city){
     this.customerform.patchValue({
       id: data.id || null,
       name: data.name || '',
-      
+      idtype: data.idtype	 || 4,
       lastname: data.lastname || '',
       email: data.email || '',
       address: data.address || '',

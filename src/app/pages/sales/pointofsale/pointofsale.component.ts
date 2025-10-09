@@ -25,6 +25,12 @@ export class PointofsaleComponent implements OnInit {
  private clasificationS = inject(ClasificationService)
  private CustomerS = inject(CustomersService)
  private pointofsaleS = inject(PointofsaleService)
+
+ roundToTwo(num: number | string | null | undefined): string {
+   const numValue = parseFloat(String(num || 0));
+   if (isNaN(numValue)) return "0.00";
+   return (Math.round((numValue + Number.EPSILON) * 100) / 100).toFixed(2);
+ }
  customerfinded:any 
  openDropdown = false;
  findcustomer = ''
@@ -55,6 +61,7 @@ export class PointofsaleComponent implements OnInit {
  cliente = {
   
  }
+ memo = ''
  buscar = ''
   ngOnInit(): void {
     this.getClasification()
@@ -74,18 +81,33 @@ getitems(){
       console.log(data);
       this.items = data.data;
       this.items.forEach(item => {
-        const hoy = new Date();
+      const hoy = new Date();
 
    item.itempricelevel = (item.itempricelevel ?? []).filter((n: any) => {
       if(n.pricelevel.state === 0) return false;
     const tipo = n.pricelevel?.type ?? 1;
     if (tipo === 1) return true; 
-    if (tipo === 2) {
-      // Tipo 2 con fecha
-      const start = n.pricelevel?.dateinit ? new Date(n.pricelevel.dateinit) : null;
-      const end = n.pricelevel?.dateend ? new Date(n.pricelevel.dateend) : null;
-      return (!start || hoy >= start) && (!end || hoy <= end);
-    } 
+if (tipo === 2) {
+  const hoy = new Date();
+  const start = n.pricelevel?.dateinit ? new Date(n.pricelevel.dateinit) : null;
+  const end = n.pricelevel?.dateend ? new Date(n.pricelevel.dateend) : null;
+
+  const soloFecha = (d: Date | null) =>
+    d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()) : null;
+
+  const hoyF = soloFecha(hoy);
+  const startF = soloFecha(start);
+  const endF = soloFecha(end);
+
+  if (!hoyF) return false;
+  return (
+    (!startF || hoyF >= startF) &&
+    (!endF || hoyF <= new Date(endF.getTime() + 24 * 60 * 60 * 1000))
+  );
+}
+
+
+
     if(tipo === 3) return true;
     if(tipo === 4) return true;
     return false;
@@ -137,7 +159,7 @@ getproforma() {
       const totalDiscount = parseFloat(item.discount ?? 0); // Descuento total aplicado
       const quantity = parseFloat(item.quantity ?? 1);
       
-      // Calcular el precio con descuento aplicado
+      // Calculo el precio con descuento aplicado
       const discountPerUnit = totalDiscount / quantity;
       const priceWithDiscount = originalPrice - discountPerUnit;
 
@@ -155,7 +177,7 @@ getproforma() {
         total: parseFloat(item.finalprice ?? 0),
         taxPercent: 0,
         taxValue: 0,
-        discountApplied: totalDiscount, // Descuento total aplicado
+        discountApplied: totalDiscount,
         fromProforma: true, 
         discount_item: [],
         itempricelevel: []
@@ -295,16 +317,30 @@ recalcularItem(item: any) {
   let priceWithLevel = priceOriginal;
 
   (item.itempricelevel ?? []).forEach((n: any) => {
+    // Solo procesar niveles de precio que están marcados como aplicables
     if (!n.aplicap) return;
+    
+    console.log('Procesando nivel de precio:', {
+      tipo: n.type,
+      aplicap: n.aplicap,
+      percent: n.percent,
+      value: n.value,
+      cuantity: n.cuantity,
+      asc_desc: n.asc_desc
+    });
 
     const tipo = n.type ?? 1;
     const percent = parseFloat(n.percent ?? 0);
     const cuantity = n.cuantity;
 
     if (tipo === 1 && percent > 0) {
-      priceWithLevel = n.asc_desc
-        ? priceWithLevel * (1 + percent / 100)
-        : priceWithLevel * (1 - percent / 100);
+      if (n.aplicap) {
+        priceWithLevel = n.asc_desc
+          ? priceWithLevel * (1 + percent / 100)
+          : priceWithLevel * (1 - percent / 100);
+      } else {
+        priceWithLevel = parseFloat(item.costo ?? 0);
+      }
     }
 
     if (tipo === 2) {
@@ -324,7 +360,14 @@ recalcularItem(item: any) {
 
     // Tipo 3 – manual
     if (tipo === 3 && n.value !== null) {
-      priceWithLevel = n.aplicap ? n.value : parseFloat(item.costo ?? 0);
+      priceWithLevel = parseFloat(n.value);
+      // if (n.aplicap) {
+      //   // Si aplicap es true, el valor se aplica al precio de venta
+      // } else {
+      //   // Si aplicap es false, el valor se aplica al costo y se usa como nuevo precio
+      //   item.costoModificado = parseFloat(n.value);
+      //   priceWithLevel = parseFloat(item.costo ?? 0); // El precio se reemplaza por el costo original
+      // }
     }
 
     // Tipo 4 – mixto tipo 1 typo 3
@@ -333,12 +376,18 @@ recalcularItem(item: any) {
       const sobrantes = amount % cuantity;
 
       if (percent !== null && percent > 0) {
-        const precioConDescuento = priceWithLevel * (1 - percent / 100);
-        priceWithLevel =
-          (precioConDescuento * cuantity * bloques + priceWithLevel * sobrantes) /
-          amount;
+        if (n.aplicap) {
+          const precioConDescuento = priceWithLevel * (1 - percent / 100);
+          priceWithLevel =
+            (precioConDescuento * cuantity * bloques + priceWithLevel * sobrantes) /
+            amount;
+        } else {
+          const costoOriginal = parseFloat(item.costo ?? 0);
+          priceWithLevel =
+            (costoOriginal * cuantity * bloques + priceWithLevel * sobrantes) / amount;
+        }
       } else if (n.value !== null) {
-        const precioNivel = n.aplicap ? n.value : parseFloat(item.costo ?? 0);
+        const precioNivel = parseFloat(n.value);
         priceWithLevel =
           (precioNivel * cuantity * bloques + priceWithLevel * sobrantes) / amount;
       }
@@ -352,7 +401,7 @@ recalcularItem(item: any) {
   //  Aplicar descuentos 
   let discountAppliedTotal = 0;
   (item.discount_item ?? []).forEach((di: any) => {
-    if (!di.aplicap) return; // Solo aplicar descuentos marcados como aplicables
+    if (!di.aplicap) return; 
     
     const percent = parseFloat(di.discount?.percent ?? 0);
     const percentOriginal = parseFloat(di.discount?.percentOriginal ?? percent);
@@ -390,6 +439,35 @@ deleteItem(index: number) {
 }
  async guardar() {
   const now = new Date();
+  
+  // Debug: Vamos a ver los valores exactos antes de enviar
+  console.log('=== DEBUG VALORES ANTES DE GUARDAR ===');
+  this.itemsAgregados.forEach((item, index) => {
+    console.log(`Item ${index + 1}:`, {
+      name: item.name,
+      price: item.price,
+      priceOriginal: item.priceOriginal,
+      priceWithLevel: item.priceWithLevel,
+      costo: item.costo,
+      costoModificado: item.costoModificado,
+      amount: item.amount,
+      subtotal: item.subtotal,
+      taxValue: item.taxValue,
+      total: item.total,
+      finalprice_toFixed: this.roundToTwo(item.total)
+    });
+  });
+  
+  const totalesCalculados = this.total();
+  console.log('Totales calculados por total():', {
+    subtotal: totalesCalculados.subtotal,
+    totaliva: totalesCalculados.totaliva,
+    total: totalesCalculados.total,
+    subtotal_toFixed: totalesCalculados.subtotal.toFixed(2),
+    totaliva_toFixed: totalesCalculados.totaliva.toFixed(2),
+    total_toFixed: totalesCalculados.total.toFixed(2)
+  });
+  
   let venta = {
     idtax: null, 
     idquote: this.idcuote, 
@@ -397,33 +475,76 @@ deleteItem(index: number) {
     idemployeds: 1, // partr de loguear al  usuaeio falta 
     date: now.toISOString().split('T')[0], 
     time: now.toTimeString().split(' ')[0], 
-    subtotal: this.total().subtotal.toFixed(2),
-    discount: this.itemsAgregados.reduce((total, item) => {
-      const itemDiscount = (item.price - item.priceWithLevel) * item.amount + (item.discountApplied || 0);
-      return total + itemDiscount;
-    }, 0).toFixed(2),
-    total: this.total().total.toFixed(2),
-    tax: this.total().totaliva.toFixed(2),
+    subtotal: this.roundToTwo(this.total().subtotal),
+    discount: this.roundToTwo(this.itemsAgregados.reduce((total, item) => {
+      // Solo contar como descuento cuando el precio final es menor que el precio base
+      const basePrice = item.priceWithLevel > item.price ? item.priceWithLevel : item.price;
+      const finalPrice = item.priceWithLevel;
+      const priceDifference = basePrice - finalPrice;
+      const itemDiscount = priceDifference > 0 ? priceDifference * item.amount : 0;
+      const totalItemDiscount = itemDiscount + (item.discountApplied || 0);
+      return total + (totalItemDiscount >= 0 ? totalItemDiscount : 0);
+    }, 0)),
+    total: this.roundToTwo(this.total().total),
+    tax: this.roundToTwo(this.total().totaliva),
     state: "1", 
-    memo: null, 
+    memo: this.memo, 
     
     
     detailsales: this.itemsAgregados.map(item => ({
       iditem: item.id,
       
       quantity: item.amount,
-      unitprice: item.price, // Precio original del producto
+      // Si el precio con nivel es mayor que el precio original, usar el precio con nivel como unitprice
+      unitprice: this.roundToTwo(
+        (item.priceWithLevel > (item.price || 0)) ? 
+        item.priceWithLevel : 
+        (item.price || item.priceOriginal || item.priceWithLevel || 0)
+      ),
 
-      totalprice: item.subtotal.toFixed(2),
-      finalprice: item.total.toFixed(2),
-      unitcost: (item.priceWithLevel ?? item.price).toFixed(2),
-      totalcost: ((item.priceWithLevel ?? item.price) * item.amount).toFixed(2),
+      totalprice: this.roundToTwo(item.subtotal),
+      finalprice: this.roundToTwo(item.total),
+      unitcost: this.roundToTwo(
+        item.costoModificado ?? 
+        item.costo ?? 
+        item.priceWithLevel ?? 
+        item.price ?? 
+        item.priceOriginal ?? 
+        0
+      ),
+      totalcost: this.roundToTwo((
+        (item.costoModificado ?? 
+         item.costo ?? 
+         item.priceWithLevel ?? 
+         item.price ?? 
+         item.priceOriginal ?? 
+         0) * item.amount
+      )),
       
-      discount: ((item.price - item.priceWithLevel) * item.amount + (item.discountApplied || 0)).toFixed(2),
-      discountpercent: item.price > 0 ? 
-        (((item.price - item.priceWithLevel) * item.amount + (item.discountApplied || 0)) / (item.price * item.amount) * 100).toFixed(2) : 0
+      discount: (() => {
+        const basePrice = item.priceWithLevel > item.price ? item.priceWithLevel : item.price;
+        const finalPrice = item.priceWithLevel;
+        const priceDifference = basePrice - finalPrice;
+        const itemDiscount = priceDifference > 0 ? priceDifference * item.amount : 0;
+        const totalItemDiscount = itemDiscount + (item.discountApplied || 0);
+        return totalItemDiscount >= 0 ? this.roundToTwo(totalItemDiscount) : "0.00";
+      })(),
+      discountpercent: (() => {
+        const basePrice = item.priceWithLevel > item.price ? item.priceWithLevel : item.price;
+        if (basePrice <= 0) return "0.00";
+        const finalPrice = item.priceWithLevel;
+        const priceDifference = basePrice - finalPrice;
+        const itemDiscount = priceDifference > 0 ? priceDifference * item.amount : 0;
+        const totalItemDiscount = itemDiscount + (item.discountApplied || 0);
+        if (totalItemDiscount <= 0) return "0.00";
+        const percentage = (totalItemDiscount / (basePrice * item.amount)) * 100;
+        return this.roundToTwo(percentage);
+      })()
     }))
   };
+  
+  console.log(JSON.stringify(venta, null, 2));
+  
   if(this.proforma){
     await this.pointofsaleS.createProforma(venta).subscribe({
       next: (data:any) => {

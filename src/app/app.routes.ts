@@ -34,6 +34,7 @@ import { CustomerComponent } from './pages/sales/customer/customer.component';
 import { EmployersComponent } from './pages/humanresources/employers/employers.component';
 import { PointofsaleComponent } from './pages/sales/pointofsale/pointofsale.component';
 import { ViewsalesComponent } from './pages/sales/pointofsale/viewsales/viewsales.component';
+import { ViewproformaComponent } from './pages/sales/pointofsale/viewproforma/viewproforma.component';
 
 export const routes: Routes = [
   {
@@ -52,7 +53,8 @@ export const routes: Routes = [
 //customer
 {path:'sales/customers',component:CustomerComponent},
 // punto de venta 
-{path:'sales/pointofsale',component:ViewsalesComponent},
+{path:'sales/facturas',component:ViewsalesComponent},
+{path:'sales/proformas',component:ViewproformaComponent},
 {path:'sales/pointofsale/post',component:PointofsaleComponent},
 
 

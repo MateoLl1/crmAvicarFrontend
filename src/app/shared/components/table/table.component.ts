@@ -15,6 +15,7 @@ import * as bootstrap from 'bootstrap';
 })
 export class TableComponent implements OnInit {
   @Input() id = '';
+  @Input() init: string = '';
   @Input() pagination: boolean = false;
   @Input() lastpage: number = 0;
   @Input() data: any[] = [];
@@ -47,7 +48,20 @@ export class TableComponent implements OnInit {
   hiddenColumns: Set<string> = new Set();
 
   ngOnChanges() {
-    // nueva data deseleciona todo
+     const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
+  if (!savedHidden) {
+    if(!this.init) return;
+    const initialColumns = this.init.split(',').map(col => col.trim());
+    if (this.data?.length > 0) {
+      const allColumns = Object.keys(this.data[0]);
+      allColumns.forEach(col => {
+        if (!initialColumns.includes(col)) {
+          this.hiddenColumns.add(col);
+        }
+      });
+    }
+  }
+
     if(this.multiSelect){
       this.selectedRows = [];
       this.rowClicked.emit([]);
@@ -59,11 +73,11 @@ export class TableComponent implements OnInit {
 
 ngOnInit() {
   const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
+  const savedOrderStr = localStorage.getItem(`columnOrder_${this.id}`);
   if (savedHidden) {
     this.hiddenColumns = new Set(JSON.parse(savedHidden));
   }
 
-  const savedOrderStr = localStorage.getItem(`columnOrder_${this.id}`);
   const currentColumns = this.data?.length > 0 ? Object.keys(this.data[0]) : [];
 
   let columnOrder: string[] = [];

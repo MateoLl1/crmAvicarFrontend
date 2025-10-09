@@ -101,14 +101,12 @@ archivoSeleccionado: File | undefined;
             ...c,
             idnumber: String(c.idnumber ?? '') 
           }));
-          console.log({ validRows, invalidRows });
 
           this.customerS.importarExel({ customers: validRows }).subscribe({
             next: (value) => {
               this.get(
                 
               );
-              console.log(value);
               if (invalidRows.length > 0) {
                 const htmlContent = invalidRows
                   .map((row: any) => {
@@ -217,12 +215,12 @@ get(){
           });
           const telefonos = item.phones
   .map((p: any) => `${p.code} ${p.number}`) .join(', ');
-  console.log(telefonos);
 
           return {
            
            id: item.id,
            idnumber: item.idnumber || '',
+           idtype: item.idtype ,
         name: item.name,
         lastname: item.lastname,
         email: item.email,
@@ -246,6 +244,7 @@ get(){
  new(){
    this.itemdata = {
       id: null,
+      idtype: 4,
       name: '',
       lastname: '',
       email: '',

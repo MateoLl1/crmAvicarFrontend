@@ -16,6 +16,9 @@ export class PointofsaleService {
  getSales() {
      return  this.http.get(environments.apiBaseUrl + '/api/sales/pointofsale/pos');
   }
+  getProformas() {
+    return  this.http.get(environments.apiBaseUrl + '/api/sales/pointofsale/proformas');
+ }
   getTypePayments() {
     return  this.http.get(environments.apiBaseUrl + '/api/sales/typepayments');
  }
