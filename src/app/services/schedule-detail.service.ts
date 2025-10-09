@@ -4,14 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { ScheduleDetailModel } from '../models/model.index';
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ScheduleDetailService {
 
-  private baseUrl = 'http://localhost:8000/api/schedule-details';
-
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/schedule-details`;
   constructor(private http: HttpClient) {}
 
   // Listado con paginación, orden y búsqueda

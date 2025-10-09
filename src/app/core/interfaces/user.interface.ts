@@ -32,6 +32,15 @@ export interface User {
   tenant?: string,
 }
 
+export interface UserWithSchedule extends User {
+  schedule_description?: string;
+  assignment_id?: number;
+  user_id?: number;
+  schedule_id?: number;
+  tolerance?: number;
+  assigned_at?: string;
+}
+
 export interface UserRegisterPayload {
   name: string;
   email: string;
@@ -46,5 +55,3 @@ export interface UserRegisterResponse {
   company: Company;
   token: string;
 }
-
-

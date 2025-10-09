@@ -4,18 +4,19 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { ScheduleModel } from '../models/model.index';
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ScheduleService {
 
-  private baseUrl = 'http://localhost:8000/api/schedules';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/schedules`;
 
   constructor(private http: HttpClient) {}
 
   // Listado con paginación, orden y búsqueda
-  getAll(
+    getAll(
     page: number = 1,
     perPage: number,
     sortBy: string = 'id',
@@ -30,6 +31,7 @@ export class ScheduleService {
     return this.http.get<ApiResponse<ScheduleModel[]>>(`${this.baseUrl}${params}`)
       .pipe(catchError(Handle.render));
   }
+
 
   // Mostrar uno
   show(id: number): Observable<ScheduleModel> {
@@ -63,6 +65,7 @@ export class ScheduleService {
 
   // Eliminar
   delete(id: number): Observable<void> {
+    console.log(`${this.baseUrl}/${id}`)
     return this.http
       .delete<ApiResponse<null>>(`${this.baseUrl}/${id}`)
       .pipe(
@@ -99,5 +102,25 @@ export class ScheduleService {
     return this.http.get(`${this.baseUrl}/export/pdf`, {
       responseType: 'blob'
     }).pipe(catchError(Handle.render));
+  }
+
+  ItemSelected(): Observable<ApiResponse<ScheduleModel[]>> {
+    return this.http.get<ApiResponse<ScheduleModel[]>>(`${this.baseUrl}/schedules-all`)
+      .pipe(catchError(Handle.render));
+  }
+
+  assignSchedule(userId: number, payload: { schedule_id: number; tolerance?: number; state?: string }): Observable<any> {
+    return this.http.post(`${this.baseUrl}/${userId}/assign-schedule`, payload)
+      .pipe(catchError(Handle.render));
+  }
+
+  updateAssignedSchedule(userId: number, scheduleId: number, payload: { tolerance?: number; state?: string }): Observable<any> {
+    return this.http.put(`${this.baseUrl}/${userId}/${scheduleId}/update-schedule`, payload)
+      .pipe(catchError(Handle.render));
+  }
+
+  deleteAssignedSchedule(id: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/assignments/${id}`)
+      .pipe(catchError(Handle.render));
   }
 }

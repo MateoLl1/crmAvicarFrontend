@@ -99,6 +99,9 @@ export class ScheduleListComponent implements OnInit {
   }
 
   deleteSchedule(id: number): void {
+    console.log('555555555555555555555')
+
+    console.log(id)
     this.scheduleService.delete(id).subscribe({
       next: () => {
         this.showForm = false;
