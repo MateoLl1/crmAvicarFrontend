@@ -110,7 +110,6 @@ export class ScheduleDetailComponent implements OnInit {
   }
 
   getScheduleDetails(scheduleId: number) {
-
     this.scheduleDetailService.getBySchedule(scheduleId).subscribe({
       next: response => {
         this.scheduleDetails = response.data || [];
@@ -140,9 +139,7 @@ export class ScheduleDetailComponent implements OnInit {
   getScheduleDetail(id: any) {
     this.scheduleDetailService.show(id).subscribe({
       next: (detail: ScheduleDetailModel) => {
-        console.log(detail);
         this.scheduleDetail = detail;
-
         this.scheduleForm().patchValue({
           id: detail.id,
           schedule_id: detail.schedule_id ?? this.id,
