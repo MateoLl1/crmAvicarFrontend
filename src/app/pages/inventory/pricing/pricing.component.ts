@@ -46,7 +46,6 @@ export class PricingComponent {
       ],
     });
     this.clasificaS.getAll().subscribe((e: any) => {
-      console.log(e);
       this.filters.push({
         field: 'clasification',
         label: 'clasificacion',
@@ -72,7 +71,7 @@ export class PricingComponent {
     });
   }
   filtersselected(e: any) {
-    this.getitems({ all: this.all, filtro: e });
+    this.getitems({search: this.search, all: this.all, filtro: e });
   }
 
   private pricingS = inject(PricingService);
@@ -133,9 +132,7 @@ getitems(
         const priceBase = parseFloat(item.price);
         const costoBase = parseFloat(item.costo);
 
-        // ======================
-        // DESCUENTOS
-        // ======================
+        //DESC
         let descuentosAplicados: string[] = [];
         let descuentosNoAplicados: string[] = [];
         let descuentoPorcentajeTotal = 0;
@@ -161,9 +158,7 @@ getitems(
         const descuentoTotal = (priceBase * descuentoPorcentajeTotal) / 100;
         const precioConDescuentos = priceBase - descuentoTotal;
 
-        // ======================
-        // PRICE LEVELS
-        // ======================
+       //P_lvl
         let priceLevelAplicados: string[] = [];
         let priceLevelNoAplicados: string[] = [];
         let priceLevelTotal = 0;
@@ -183,7 +178,7 @@ getitems(
           }
 
         if (pl.cuantity > 0) {
-  aplica = true; // con tener cuantity ya basta
+  aplica = true; 
 }
 
           if (aplica && pl.state === 1) {
@@ -290,9 +285,9 @@ getitems(
 
 
   selecionados: any = [];
+  selecteddata: any = null;
   click($event?: any) {
     this.selecionados = $event;
-    console.log($event);
   }
 
 aplicarprecio($event: any) {
@@ -303,7 +298,6 @@ aplicarprecio($event: any) {
   }).then((result) => {
     if (result.isConfirmed) {
       try {
-        // Crear un array de observables para todos los items y pricelevels
         const requests = $event.flatMap((pricelevel: any) =>
           this.selecionados.map((item: any) => {
             const payload = {
@@ -312,12 +306,10 @@ aplicarprecio($event: any) {
               value: pricelevel.value,
               aplicap: pricelevel.aplicap,
             };
-            console.log(payload);
             return this.pricingS.createpricelevelitem(payload);
           })
         );
 
-        // Ejecutar todos los requests en paralelo y esperar a que terminen
         forkJoin(requests).subscribe({
           next: () => {
             Swal.fire('Nivel de precio aplicado!', '', 'success');
@@ -351,7 +343,6 @@ aplicarprecio($event: any) {
                 iditems: items.id,
                 iddiscount: descount.id,
               };
-              console.log(payload);
               this.pricingS.creatediscountitem(payload).subscribe({
                 next: () => {},
               });
@@ -366,7 +357,6 @@ aplicarprecio($event: any) {
       }
     });
 
-    console.log({ ...$event, ...this.selecionados });
   }
 
   closemodalshowpricing() {
@@ -408,7 +398,8 @@ aplicarprecio($event: any) {
 
 
 buscar(event: any) {
-    this.getitems({ search: event, filtro:this.filters });
+  this.search = event;
+    this.getitems({ search: event });
   }
  
   allbuton(event: any) {

@@ -20,11 +20,12 @@ export class ClasificationComponent  implements OnInit{
     })
   }
   data : any[] = []
+  selectedtable:any
   selected:any = {description: "", id: "", state: "" }
   private clasificaS = inject(ClasificationService)
 
   rowclicked(event:any){
-    this.selected = event
+    this.selectedtable = event
   }
   formsubmit(event:any){
 
@@ -41,11 +42,13 @@ export class ClasificationComponent  implements OnInit{
      this.closemodal()
   })}
     edit(){
+      this.selected = this.selectedtable
 if(this.selected.id){
   this.openmodal()
 }
     }
     delete(){
+      this.selected = this.selectedtable
       if(this.selected.id){
       this.clasificaS.delete(this.selected.id).subscribe((e)=>{
         Swal.fire({
@@ -59,7 +62,7 @@ if(this.selected.id){
       }
     }
   new(){
-  this.selected = {description: "", id: "", state: "" }
+  this.selected = {description: "", id: "", state: "1" }
 this.openmodal()
 }
     openmodal(){

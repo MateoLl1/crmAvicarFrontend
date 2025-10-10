@@ -81,7 +81,6 @@ export class ItemsComponent implements OnInit {
       ],
     });
     this.clasificaS.getAll().subscribe((e: any) => {
-      console.log(e);
       this.filters.push({
         field: 'clasification',
         label: 'clasificacion',
@@ -187,6 +186,7 @@ export class ItemsComponent implements OnInit {
             clasification:
               item.subgroup?.group?.clasification?.description ?? null,
             group: item.subgroup?.group?.description ?? null,
+            photo: item.photo ?? null,
             subgroup: item.subgroup?.description ?? null,
             id: item.id ?? null,
              category: item.category?.description ?? null,
@@ -216,13 +216,11 @@ export class ItemsComponent implements OnInit {
        });
      } else {
        // item modal c abre
-       var myModal = new bootstrap.Modal(
-         document.getElementById('editpricingmodal')!,
-         {
-           keyboard: false,
-         }
-       );
-       myModal.show();
+        const modalElement = document.getElementById('editpricingmodal');
+        if (modalElement) {
+          const modal = new bootstrap.Modal(modalElement);
+          modal.show();
+        }
      }
    }
   formS() {
@@ -233,7 +231,6 @@ export class ItemsComponent implements OnInit {
     this.GetItems({ search: event });
   }
   filtersselected(e: any) {
-    console.log(e);
     this.GetItems({ all: this.all, filtro:e });
   }
   allbuton(event: any) {
@@ -387,7 +384,6 @@ export class ItemsComponent implements OnInit {
               page: this.page,
               search: this.scherch,
             });
-            console.log(value);
             if (invalidRows.length > 0) {
               const htmlContent = invalidRows
                 .map((row: any) => {

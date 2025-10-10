@@ -1,0 +1,73 @@
+<div class="modal fade" id="makepaymodal" tabindex="-1" aria-labelledby="makepaymodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          Pago de la factura #{{ customerform.get('number')?.value }}
+        </h5>
+        <button type="button" class="btn-close"(click)="clearpayments()" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="customerform" (ngSubmit)="onSubmit()">
+          <div formArrayName="payments">
+            <div *ngFor="let payment of payments.controls; let i=index" [formGroupName]="i" class="border p-3 mb-3 rounded">
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <label class="form-label fw-bold">Pago</label>
+                  <input type="number" step="0.01" min="0" [max]="total" class="form-control" formControlName="money" />
+                  <div *ngIf="isInvalid(payment.get('money'))" class="text-danger small">
+                    Pago requerido o inválido
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label fw-bold">Tipo de pago</label>
+                  <select class="form-select" formControlName="idtypepay">
+                    <option value="" disabled>Seleccione</option>
+                    <option *ngFor="let type of typepayments" [value]="type.id">{{ type.description	 }}</option>
+                  </select>
+                  <div *ngIf="isInvalid(payment.get('idtypepay'))" class="text-danger small">
+                    Obligatorio
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label fw-bold">Plataforma</label>
+                  <select class="form-select" formControlName="idfinancialplatform">
+                    <option value="" disabled>Seleccione</option>
+                    <option *ngFor="let fp of financialplatforms" [value]="fp.id">{{ fp.description	 }}</option>
+                  </select>
+                  <div *ngIf="isInvalid(payment.get('idfinancialplatform'))" class="text-danger small">
+                    Obligatorio
+                  </div>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                  <button type="button" class="btn btn-danger" (click)="removePayment(i)" *ngIf="payments.length > 1">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <button type="button" class="btn btn-secondary" (click)="addPayment()">Agregar pago</button>
+          </div>
+
+          <div class="mb-2">
+            Total a pagar: {{ total | currency:'USD':'symbol':'1.2-2' }}
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="clearpayments()" data-bs-dismiss="modal">Cerrar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="customerform.invalid">
+              Guardar pagos
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

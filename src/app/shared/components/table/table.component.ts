@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import {  DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { environments } from '../../../../environments/environment.development';
-
+import * as bootstrap from 'bootstrap';
+import { environments } from '../../../../environments/environment';
 @Component({
   selector: 'app-table',
   standalone: true,
@@ -15,6 +15,7 @@ import { environments } from '../../../../environments/environment.development';
 })
 export class TableComponent implements OnInit {
   @Input() id = '';
+  @Input() init: string = '';
   @Input() pagination: boolean = false;
   @Input() lastpage: number = 0;
   @Input() data: any[] = [];
@@ -46,14 +47,38 @@ export class TableComponent implements OnInit {
 
   hiddenColumns: Set<string> = new Set();
 
+  ngOnChanges() {
+     const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
+  if (!savedHidden) {
+    if(!this.init) return;
+    const initialColumns = this.init.split(',').map(col => col.trim());
+    if (this.data?.length > 0) {
+      const allColumns = Object.keys(this.data[0]);
+      allColumns.forEach(col => {
+        if (!initialColumns.includes(col)) {
+          this.hiddenColumns.add(col);
+        }
+      });
+    }
+  }
+
+    if(this.multiSelect){
+      this.selectedRows = [];
+      this.rowClicked.emit([]);
+    }else{
+      this.selectedRow = null;
+      this.rowClicked.emit(null);
+    }
+  }
+
 ngOnInit() {
   const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
+  const savedOrderStr = localStorage.getItem(`columnOrder_${this.id}`);
   if (savedHidden) {
     this.hiddenColumns = new Set(JSON.parse(savedHidden));
   }
 
-  const savedOrderStr = localStorage.getItem(`columnOrder_${this.id}`);
-  const currentColumns = this.data.length > 0 ? Object.keys(this.data[0]) : [];
+  const currentColumns = this.data?.length > 0 ? Object.keys(this.data[0]) : [];
 
   let columnOrder: string[] = [];
 
@@ -169,6 +194,13 @@ moveColumn(oldIndex: number, newIndex: number) {
 selectAllRows() {
   this.selectedRows = this.data.map((_, i) => i);
   this.rowClicked.emit(this.selectedRows.map(i => this.data[i]));
+}
+openconfiguremodal(){
+  const modalElement = document.getElementById('configureModal');
+    if (modalElement) {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
+    }
 }
 
 clearSelection() {

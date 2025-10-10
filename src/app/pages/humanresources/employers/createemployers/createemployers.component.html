@@ -139,7 +139,7 @@
 
 
             
-            <div class="col-md-auto">
+            <div class="col-md-12">
               <div formArrayName="phones">
                 @for (phone of phones.controls; track phone; let i = $index) {
                 <div
@@ -170,48 +170,51 @@
 
                     }
                   </div>
-                  <div class="col-md-3">
-                    <input
-                      type="text"
-                      class="form-control"
-                      formControlName="name"
-                      placeholder="Nombre Relacion"
-                    />
-                    @if (phone.get('name')?.invalid &&
-                    (phone.get('name')?.dirty || phone.get('name')?.touched))
-                    {
-                    <div class="text-danger small">
-                      El nombre es requerido
+                  @if(i != 0 ){
+
+                    <div class="col-md-3">
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="name"
+                        placeholder="Nombre Relacion"
+                      />
+                      @if (phone.get('name')?.invalid &&
+                      (phone.get('name')?.dirty || phone.get('name')?.touched))
+                      {
+                      <div class="text-danger small">
+                        El nombre es requerido
+                      </div>
+  
+                      }
                     </div>
-
-                    }
-                  </div>
-                  <div class="col-md-3">
-                    <input
-                      type="email"
-                      class="form-control"
-                      formControlName="email"
-                      placeholder="Correo"
-                    />
-                    @if (phone.get('email')?.invalid &&
-                    (phone.get('email')?.dirty || phone.get('email')?.touched))
-                    {
-                    <div class="text-danger small">
-                      El correo es inválido
+                    <div class="col-md-3">
+                      <input
+                        type="email"
+                        class="form-control"
+                        formControlName="email"
+                        placeholder="Correo"
+                      />
+                      @if (phone.get('email')?.invalid &&
+                      (phone.get('email')?.dirty || phone.get('email')?.touched))
+                      {
+                      <div class="text-danger small">
+                        El correo es inválido
+                      </div>
+  
+                      }
                     </div>
+                    <div class="col-md-1">
+                      <button
+                        type="button"
+                        class="btn btn-danger"
+                        (click)="removePhone(i)"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  }
 
-                    }
-                  </div>
-
-                  <div class="col-md-1">
-                    <button
-                      type="button"
-                      class="btn btn-danger"
-                      (click)="removePhone(i)"
-                    >
-                      Eliminar
-                    </button>
-                  </div>
                 </div>
                 }
               </div>

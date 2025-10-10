@@ -1,4 +1,4 @@
-@if (data.length > 0) {
+@if (data ) {
 
 @if(id !== ''){
 <div class="modal fade" id="configureModal"  tabindex="-1" aria-labelledby="configureModalLabel" aria-hidden="true">
@@ -80,11 +80,11 @@
     </div>
   }
  
-  @if(id !== ''){
-    <div class="ms-auto flex-shrink-0">
-      <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#configureModal">Configure</button>
-    </div>
-  }
+}
+@if(id !== ''){
+  <div class="ms-auto flex-shrink-0">
+    <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" (click)="openconfiguremodal()">Configure</button>
+  </div>
 }
 </div>
 

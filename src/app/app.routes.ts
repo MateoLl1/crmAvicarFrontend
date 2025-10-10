@@ -32,6 +32,9 @@ import { TypetaxesComponent } from './pages/inventory/typetaxes/typetaxes.compon
 import { PricingComponent } from './pages/inventory/pricing/pricing.component';
 import { CustomerComponent } from './pages/sales/customer/customer.component';
 import { EmployersComponent } from './pages/humanresources/employers/employers.component';
+import { PointofsaleComponent } from './pages/sales/pointofsale/pointofsale.component';
+import { ViewsalesComponent } from './pages/sales/pointofsale/viewsales/viewsales.component';
+import { ViewproformaComponent } from './pages/sales/pointofsale/viewproforma/viewproforma.component';
 
 export const routes: Routes = [
 
@@ -57,6 +60,26 @@ export const routes: Routes = [
   //customer
   {path:'sales/customers',component:CustomerComponent},
   // employers
+   {path:"human_resources/employers",component:EmployersComponent},
+  // items
+   {path:"inventory/items",component:ItemsComponent},
+   {path:"inventory/groups",component:GroupsComponent},
+   {path:"inventory/subgroups",component:SubgroupsComponent},
+   {path:"inventory/clasification",component:ClasificationComponent},
+   {path:'inventory/taxes',component:TaxesComponent},
+   {path:'inventory/typetaxes',component:TypetaxesComponent},
+   // price level y discount
+   {path:'inventory/pricing',component:PricingComponent},
+
+//customer
+{path:'sales/customers',component:CustomerComponent},
+// punto de venta 
+{path:'sales/facturas',component:ViewsalesComponent},
+{path:'sales/proformas',component:ViewproformaComponent},
+{path:'sales/pointofsale/post',component:PointofsaleComponent},
+
+
+   // employers
    {path:"human_resources/employers",component:EmployersComponent},
   // items
    {path:"inventory/items",component:ItemsComponent},

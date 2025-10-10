@@ -153,7 +153,7 @@ export class EmployersComponent implements OnInit {
 
   rowclicked(e: any) {
     this.employeds.find((item) => {
-      if (item.id === e.id) {
+      if (item.id === e?.id) {
         this.itemselected = item;
         return item;
       }

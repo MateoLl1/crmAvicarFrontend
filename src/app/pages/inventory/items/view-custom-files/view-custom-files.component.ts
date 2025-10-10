@@ -41,11 +41,13 @@ export class ViewCustomFilesComponent implements OnInit, OnChanges {
   loadData() {
     this.templateiS.getall(this.description).subscribe((res: any) => {
       const data = res[0];
+      if(data){
 
-      this.productForm.patchValue({
-        id: data.id,
-        description: data.description || this.description, 
-      });
+        this.productForm.patchValue({
+          id: data.id,
+          description: data.description || this.description, 
+        });
+      }
 
       this.customFields.clear();
       if (data?.customfields) {
