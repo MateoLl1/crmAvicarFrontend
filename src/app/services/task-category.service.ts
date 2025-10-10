@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { TaskCategoryModel } from '../models/model.index'; // 👈 tu modelo
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TaskCategoryService {
 
-  private baseUrl = 'http://localhost:8000/api/task-categories'; // 👈 ruta adaptada
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/task-categories`;
 
   constructor(private http: HttpClient) {}
 

@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { FrequencyModel } from '../models/model.index'; // 👈 importa tu modelo Frequency
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FrequencyService {
 
-  private baseUrl = 'http://localhost:8000/api/frequencies'; // 👈 cambia la ruta base
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/frequencies`;
 
   constructor(private http: HttpClient) {}
 

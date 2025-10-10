@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { JobModel } from '../models/model.index'; // 👈 usamos JobModel
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class JobService {
 
-  private baseUrl = 'http://localhost:8000/api/jobs'; // 👈 endpoint adaptado
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/jobs`;
 
   constructor(private http: HttpClient) {}
 

@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import {FunnelStageModel, NoteModel} from '../models/model.index';
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NoteService {
 
-  private baseUrl = 'http://localhost:8000/api/notes';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/notes`;
 
   constructor(private http: HttpClient) {}
 

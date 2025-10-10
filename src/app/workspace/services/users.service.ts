@@ -59,4 +59,9 @@ export class UsersService {
   deleteUser(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`);
   }
+
+  private apiUrlSchedule = `${environments.apiBaseUrl}/api`;
+  getUsersWithSchedules(page: number = 1, perPage: number = 10): Observable<PaginatedResponse<User>> {
+    return this.http.get<PaginatedResponse<User>>(`${this.apiUrlSchedule}/with-schedules?page=${page}&per_page=${perPage}`);
+  }
 }

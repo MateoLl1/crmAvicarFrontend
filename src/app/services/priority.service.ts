@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { PriorityModel } from '../models/model.index';
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PriorityService {
 
-  private baseUrl = 'http://localhost:8000/api/priorities';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/priorities`;
 
   constructor(private http: HttpClient) {}
 

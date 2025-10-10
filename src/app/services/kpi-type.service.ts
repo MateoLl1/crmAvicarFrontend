@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { KpiTypeModel } from '../models/model.index';
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class KpiTypeService {
 
-  private baseUrl = 'http://localhost:8000/api/kpi-types';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/kpi-types`;
 
   constructor(private http: HttpClient) {}
 

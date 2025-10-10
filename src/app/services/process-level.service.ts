@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { ProcessLevelModel } from '../models/model.index'; // 👈 importa tu modelo
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProcessLevelService {
 
-  private baseUrl = 'http://localhost:8000/api/process-levels';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/process-levels`;
 
   constructor(private http: HttpClient) {}
 

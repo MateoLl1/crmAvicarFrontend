@@ -4,13 +4,14 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { LeadModel } from '../models/lead.model';
 import { Handle } from '../exceptions/handler';
+import {environments} from '../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LeadService {
 
-  private baseUrl = 'http://localhost:8000/api/leads';
+  private readonly baseUrl = `${environments.apiBaseUrl}/api/leads`;
 
   constructor(private http: HttpClient) {}
 

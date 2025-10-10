@@ -26,7 +26,7 @@
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
     "@types/xlsx": "^0.0.35",
-    "bootstrap": "^5.3.7",
+    "bootstrap": "^5.3.8",
     "bootstrap-select": "^1.13.18",
     "express": "^4.18.2",
     "file-saver": "^2.0.5",
