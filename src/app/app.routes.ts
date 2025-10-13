@@ -60,38 +60,7 @@ export const routes: Routes = [
 
 
   //customer
-  {path:'sales/customers',component:CustomerComponent},
-  // employers
-   {path:"human_resources/employers",component:EmployersComponent},
-  // items
-   {path:"inventory/items",component:ItemsComponent},
-   {path:"inventory/groups",component:GroupsComponent},
-   {path:"inventory/subgroups",component:SubgroupsComponent},
-   {path:"inventory/clasification",component:ClasificationComponent},
-   {path:'inventory/taxes',component:TaxesComponent},
-   {path:'inventory/typetaxes',component:TypetaxesComponent},
-   // price level y discount
-   {path:'inventory/pricing',component:PricingComponent},
-
-//customer
-{path:'sales/customers',component:CustomerComponent},
-// punto de venta 
-{path:'sales/facturas',component:ViewsalesComponent},
-{path:'sales/proformas',component:ViewproformaComponent},
-{path:'sales/pointofsale/post',component:PointofsaleComponent},
-
-
-   // employers
-   {path:"human_resources/employers",component:EmployersComponent},
-  // items
-   {path:"inventory/items",component:ItemsComponent},
-   {path:"inventory/groups",component:GroupsComponent},
-   {path:"inventory/subgroups",component:SubgroupsComponent},
-   {path:"inventory/clasification",component:ClasificationComponent},
-   {path:'inventory/taxes',component:TaxesComponent},
-   {path:'inventory/typetaxes',component:TypetaxesComponent},
-   // price level y discount
-   {path:'inventory/pricing',component:PricingComponent},
+  
 
 
 
