@@ -51,7 +51,7 @@ export class SideMenuService {
         label: 'SIDEMENU.CUSTOMER_MANAGEMENT.LABEL',
         icon: 'people',
         children: [
-          { label: 'SIDEMENU.CUSTOMER_MANAGEMENT.CLIENTS', icon: 'groups', route: '/home/customers' },
+          { label: 'SIDEMENU.CUSTOMER_MANAGEMENT.CLIENTS', icon: 'groups', route: 'sales/customers' },
         ],
       },
 
