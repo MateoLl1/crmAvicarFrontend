@@ -23,6 +23,8 @@ import { ScheduleDetailComponent } from '../../pages/process/schedules/schedule-
 import { PointofsaleComponent } from '../../pages/sales/pointofsale/pointofsale.component';
 import { ViewproformaComponent } from '../../pages/sales/pointofsale/viewproforma/viewproforma.component';
 import { ViewsalesComponent } from '../../pages/sales/pointofsale/viewsales/viewsales.component';
+import { NotesofsalesComponent } from '../../pages/sales/notesofsales/notesofsales.component';
+import { CreatenoteofsaleComponent } from '../../pages/sales/notesofsales/createnoteofsale/createnoteofsale.component';
 
 export const workspaceRoutes: Routes = [
   {
@@ -55,6 +57,10 @@ export const workspaceRoutes: Routes = [
       { path: 'sales/facturas', component: ViewsalesComponent },
       { path: 'sales/proformas', component: ViewproformaComponent },
       { path: 'sales/pointofsale/post', component: PointofsaleComponent },
+      {path:'sales/noteofsale/post',component:CreatenoteofsaleComponent},
+      {path:'sales/noteofsale',component:NotesofsalesComponent},
+
+
 
       // employers
       { path: 'human_resources/employers', component: EmployersComponent },

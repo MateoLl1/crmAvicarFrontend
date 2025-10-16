@@ -20,8 +20,8 @@ export class ViewsalesComponent {
   getsales(){
       this.pointsalesS.getSales().subscribe((sales:any) => {
         this.alldata=sales
-      this.data=sales.map((sale:any) =>{
-        // estado 0 inactivo, 1 pendiente, 2 cancelado , 3 anulado
+      this.data=sales.filter((sale:any) => sale.type === 1).map((sale:any) =>{
+
         switch (sale.state) {
           case 0:
             sale.state = 'Inactivo';
@@ -38,7 +38,7 @@ export class ViewsalesComponent {
         }
         let totalpagado: number = 0;
         if (sale.pay && Array.isArray(sale.pay)) {
-          totalpagado = sale.pay.reduce((sum: number, payment: { money: number }) => sum + payment.money, 0);
+          totalpagado = sale.pay.reduce((sum: number, payment: { money: number | string }) => sum + Number(payment.money), 0);
         }
 
         return {
@@ -54,7 +54,14 @@ export class ViewsalesComponent {
           state: sale.state,
         }
 
-      });
+      })
     });
+  }
+  gettotales(){
+    let totalventas=0;
+    for (let i = 0; i < this.data?.length; i++) {
+      totalventas += parseFloat(this.data[i].total) ;
+    }
+    return totalventas.toFixed(2);
   }
 }

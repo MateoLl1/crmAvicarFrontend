@@ -1,11 +1,11 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { TableComponent } from "../../../shared/components/table/table.component";
-import { ActionToolBarComponent } from "../../../shared/components/action-tool-bar/action-tool-bar.component";
-import { CreateitemComponent } from "./createitem/createitem.component";
+import { TableComponent } from '../../../shared/components/table/table.component';
+import { ActionToolBarComponent } from '../../../shared/components/action-tool-bar/action-tool-bar.component';
+import { CreateitemComponent } from './createitem/createitem.component';
 import * as bootstrap from 'bootstrap';
 import { ItemsService } from '../../../services/items.service';
-import { MatIcon } from "@angular/material/icon";
-import { ViewCustomFilesComponent } from "./view-custom-files/view-custom-files.component";
+import { MatIcon } from '@angular/material/icon';
+import { ViewCustomFilesComponent } from './view-custom-files/view-custom-files.component';
 import { json } from 'stream/consumers';
 import { ExelService } from '../../../services/exel.service';
 import { TemplateitemsService } from '../../../services/templateitems.service';
@@ -14,7 +14,7 @@ import { ClasificationService } from '../../../services/clasification.service';
 import { GroupService } from '../../../services/group.service';
 import { SubGroupService } from '../../../services/sub-group.service';
 import { filter } from 'rxjs';
-import { EditpricingComponent } from "../pricing/editpricing/editpricing.component";
+import { EditpricingComponent } from '../pricing/editpricing/editpricing.component';
 
 @Component({
   selector: 'app-items',
@@ -25,8 +25,8 @@ import { EditpricingComponent } from "../pricing/editpricing/editpricing.compone
     CreateitemComponent,
     MatIcon,
     ViewCustomFilesComponent,
-    EditpricingComponent
-],
+    EditpricingComponent,
+  ],
   templateUrl: './items.component.html',
   styleUrl: './items.component.css',
 })
@@ -58,26 +58,34 @@ export class ItemsComponent implements OnInit {
 
   ngOnInit(): void {
     this.templateS.getall('items').subscribe((e: any) => {
-      if(e[0]){
-
+      if (e[0]) {
         this.datap = JSON.parse(e[0].customfields);
       }
     });
 
     this.getFilters();
-    this.GetItems({ all: this.all ,filtro:{state:1} });
+    this.GetItems({ all: this.all, filtro: { state: 1 } });
   }
 
   getFilters() {
-    
     this.filters = [];
     this.filters.push({
       field: 'state',
       label: 'stado',
       value: '1',
       options: [
-        { id: 1, description: 'Activo',  },
+        { id: 1, description: 'Activo' },
         { id: 2, description: 'Inactivo' },
+      ],
+    });
+    this.filters.push({
+      field: 'typo',
+      label: 'tipo',
+      value: '1',
+      options: [
+        { id: 0, description: 'inventario' },
+        { id: 1, description: 'servicio' },
+        { id: 2, description: 'Otros cargos' },
       ],
     });
     this.clasificaS.getAll().subscribe((e: any) => {
@@ -182,20 +190,25 @@ export class ItemsComponent implements OnInit {
           });
 
           return {
-           
             clasification:
               item.subgroup?.group?.clasification?.description ?? null,
             group: item.subgroup?.group?.description ?? null,
             photo: item.photo ?? null,
             subgroup: item.subgroup?.description ?? null,
             id: item.id ?? null,
-             category: item.category?.description ?? null,
+            category: item.category?.description ?? null,
             name: item.name ?? null,
             price: item.price ?? null,
             amount: item.amount ?? null,
             description: item.description ?? null,
             state: item.state === 1 ? 'Activo' : 'Inactivo',
-            tipo: item.typeitem	 === 1 ? 'servicio' : 'producto',
+            tipo:
+              item.typeitem === 0
+                ? 'inventario'
+                : item.typeitem === 1
+                ? 'servicio'
+                : 'otros cargos',
+
             tasa: item.taxes?.description ?? null,
             costo: item.costo ?? null,
             ...datapObj,
@@ -206,32 +219,32 @@ export class ItemsComponent implements OnInit {
         this.endpage = e.last_page;
       });
   }
-   openmodalshoweditpricingitem() {
-     if (!this.itemSelected) {
-       Swal.fire({
-         icon: 'warning',
-         title: 'Seleccione un solo artículo para editar',
-         showConfirmButton: false,
-         timer: 1500,
-       });
-     } else {
-       // item modal c abre
-        const modalElement = document.getElementById('editpricingmodal');
-        if (modalElement) {
-          const modal = new bootstrap.Modal(modalElement);
-          modal.show();
-        }
-     }
-   }
+  openmodalshoweditpricingitem() {
+    if (!this.itemSelected) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Seleccione un solo artículo para editar',
+        showConfirmButton: false,
+        timer: 1500,
+      });
+    } else {
+      // item modal c abre
+      const modalElement = document.getElementById('editpricingmodal');
+      if (modalElement) {
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+      }
+    }
+  }
   formS() {
-    this.ngOnInit()
+    this.ngOnInit();
     this.closemodal();
   }
   buscar(event: any) {
     this.GetItems({ search: event });
   }
   filtersselected(e: any) {
-    this.GetItems({ all: this.all, filtro:e });
+    this.GetItems({ all: this.all, filtro: e });
   }
   allbuton(event: any) {
     this.all = !this.all;
@@ -269,7 +282,7 @@ export class ItemsComponent implements OnInit {
 
   edit() {
     if (this.itemSelected) {
-      this.itemdata = this.data.find((d:any) => d.id === this.itemSelected.id);
+      this.itemdata = this.data.find((d: any) => d.id === this.itemSelected.id);
       this.openmodal();
     } else {
       alert('Seleccione un item');
@@ -290,8 +303,8 @@ export class ItemsComponent implements OnInit {
       typeitem: 2,
       taxes: '',
       state: 1,
-      customfields: []
-   };
+      customfields: [],
+    };
     this.openmodal();
   }
   openmodal() {
@@ -373,7 +386,7 @@ export class ItemsComponent implements OnInit {
           'cost',
           'description',
           'servicio',
-          'iva'
+          'iva',
         ]);
         const invalidRows = datosprocesados.invalidRows;
         const validRows = datosprocesados.validRows;
@@ -423,7 +436,7 @@ export class ItemsComponent implements OnInit {
               icon: 'error',
               confirmButtonText: 'Cerrar',
             });
-          }
+          },
         });
       };
 

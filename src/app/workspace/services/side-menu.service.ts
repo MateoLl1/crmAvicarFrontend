@@ -65,14 +65,25 @@ export class SideMenuService {
           { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_SERVICES_REGISTRATION', icon: 'inventory_2', route: '/home/inventory/items' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.TYPE_TAXES', icon: 'inventory_2', route: '/home/inventory/typetaxes' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.TAXES', icon: 'inventory_2', route: '/home/inventory/taxes' },
+          
           // { label: 'SIDEMENU.COMMERCIAL_SALES.QUOTER_PROFORMA', icon: 'request_quote', route: '/home/comercial/cotizador-proforma' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.INVOICE_PAYMENT', icon: 'paid', route: '/home/sales/pointofsale/post' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.CREDIT_NOTE', icon: 'receipt', route: '/home/comercial/nota-credito' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.CREDIT_NOTE', icon: 'receipt', route: '/home/sales/noteofsale/post' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.PRICE_LEVELS', icon: 'trending_up', route: '/home/inventory/pricing' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.COMMISSIONS_LEVEL', icon: 'trending_up', route: '/home/comercial/nivel-comisiones' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.INTERNAL_CHAT', icon: 'forum', route: '/home/comercial/chat-interno' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.GROUPS_CREATION', icon: 'groups_2', route: '/home/comercial/grupos' },
         ],
+      },{
+        // finansas 
+        label: 'SIDEMENU.FINANCE.LABEL',
+        icon: 'account_balance',
+        children: [
+          { label: 'SIDEMENU.FINANCE.SALES', icon: 'money_off', route: '/home/sales/facturas' },
+          { label: 'SIDEMENU.FINANCE.QUOTES', icon: 'description', route: '/home/sales/proformas' },
+          { label: 'SIDEMENU.FINANCE.NOTES', icon: 'note', route: '/home/sales/noteofsale' },
+        ]
+
       },
 
       {

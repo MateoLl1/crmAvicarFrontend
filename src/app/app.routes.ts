@@ -22,19 +22,6 @@ import {MenuSaleFunnelsComponent} from './components/menu-sale-funnels/menu-sale
 import {LeadsComponent} from './pages/sale-funnel/leads/leads.component';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
-import { ItemsComponent } from './pages/inventory/items/items.component';
-import { group } from 'console';
-import { GroupsComponent } from './pages/inventory/groups/groups.component';
-import { SubgroupsComponent } from './pages/inventory/subgroups/subgroups.component';
-import { ClasificationComponent } from './pages/inventory/clasification/clasification.component';
-import { TaxesComponent } from './pages/inventory/taxes/taxes.component';
-import { TypetaxesComponent } from './pages/inventory/typetaxes/typetaxes.component';
-import { PricingComponent } from './pages/inventory/pricing/pricing.component';
-import { CustomerComponent } from './pages/sales/customer/customer.component';
-import { EmployersComponent } from './pages/humanresources/employers/employers.component';
-import { PointofsaleComponent } from './pages/sales/pointofsale/pointofsale.component';
-import { ViewsalesComponent } from './pages/sales/pointofsale/viewsales/viewsales.component';
-import { ViewproformaComponent } from './pages/sales/pointofsale/viewproforma/viewproforma.component';
 import {ScheduleListComponent} from './pages/process/schedules/schedule-list/schedule-list.component';
 import {ScheduleDetailComponent} from './pages/process/schedules/schedule-detail/schedule-detail.component';
 
@@ -52,19 +39,12 @@ export const routes: Routes = [
     loadChildren: () => import('./workspace/routes/workspace.routes').then(m => m.default),
     canActivate: [authGuard]
   },
+  
 
   {
     path: 'shared',
     loadChildren: () => import('./shared/routes/shared.routes').then(m => m.default),
   },
-
-
-  //customer
-  
-
-
-
-    // TODO Rutas temporales
   { path: 'administration/collaborators', component: CollaboratorsComponent },
   { path: 'administration/process-levels', component: ProcessLevelsComponent },
   { path: 'administration/process-managers', component: ProcessManagersComponent },

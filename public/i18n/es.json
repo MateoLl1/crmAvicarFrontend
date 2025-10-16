@@ -90,6 +90,12 @@
       "INTERNAL_CHAT": "Chat interno",
       "GROUPS_CREATION": "Creación de grupos"
     },
+    "FINANCE": {
+      "LABEL": "Finanzas",
+      "SALES": "Ventas",
+      "QUOTES": "Proformas",
+      "NOTES": "Notas de crédito"
+    },
     "PROCESSES": {
       "LABEL": "Procesos",
       "PROCESS_CREATION": "Creación de procesos",

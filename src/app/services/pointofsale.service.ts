@@ -31,4 +31,7 @@ export class PointofsaleService {
 getProforma(id:any) {
   return  this.http.get(environments.apiBaseUrl + '/api/sales/pointofsale/proformas/'+id);
 }
+getSale(id:any) {
+  
+  return  this.http.get(environments.apiBaseUrl + '/api/sales/pointofsale/pos/'+id);}
 }

@@ -14,8 +14,26 @@ import { environments } from '../../../../environments/environment';
   styleUrl: './table.component.css',
 })
 export class TableComponent implements OnInit {
+ 
+  /**
+* id se usa para  poder darle orden a la tabla y ocultar los campos 
+* Ejemplo: `id = 'usersTable'`
+* 
+* Se usa para definir el orden y los campos visibles en la tabla.
+*/
   @Input() id = '';
+   /**
+* init se usa para iniciar los campos que se van a ver y dejar los demas ocultos
+* Ejemplo: [init]="'id,name,value'" o [init]="columnas visibles"
+*
+* usar este formato para dar los campos visibles en la tabla
+*/ 
   @Input() init: string = '';
+  /**
+  * pagination se usa para habilitar la paginación y el buscador en la tabla
+  * datos necesarios para su uso lastpage 
+  * Ejemplo: [pagination]="true"
+  */
   @Input() pagination: boolean = false;
   @Input() lastpage: number = 0;
   @Input() data: any[] = [];
@@ -29,11 +47,17 @@ export class TableComponent implements OnInit {
   @Output() rowClicked = new EventEmitter<any>();
   @Output() filtersselected = new EventEmitter<any>();
 
+   /**
+  * el resultado de filtros sale por filtersselected($event)
+  * datos necesarios para su uso type? por defecto select, field, label, value, options?
+  * 
+  */
   @Input() filters: {
+    type?: 'select'| 'date';
     field: string;
     label: string;
     value: string;
-    options: any[];
+    options?: any[];
   }[] = [];
   columnOrder: string[] = [];
 

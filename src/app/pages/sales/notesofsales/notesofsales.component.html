@@ -1,0 +1,8 @@
+<div class="h-75 overflow-auto">
+
+    <app-table id="notessale" (buscarchange)="search = $event"  (filtersselected)="buscar($event)" [filters]="[{field: 'dateinit', label: 'Fecha inicio', type: 'date', value: date},{field: 'dateend', label: 'Fecha fin', type: 'date', value: date}]" [init]="'id,value,number,date,memo,customerd,customerid,employer,typeincomeexpenditur,sale_serial'" [pagination]="true"  [data]="data"></app-table>
+</div>
+<div class=" flex justify-content-end align-content-center">
+  <h3 class="text-danger">Total:</h3>
+  <h3>{{ gettotal() }}</h3>
+</div>
