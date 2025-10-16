@@ -1,4 +1,27 @@
+<style>
+  .icono-grande {
+  font-size: 200px; 
+  height: 200px; 
+  width: 200px;
+}
+
+</style>
 <div class="d-flex justify-content-center align-items-center gap-5 pt-8">
+  <div class="text-center" (click)="goToCreate()">
+    
+    <mat-icon class="icono-grande">contact_emergency</mat-icon>
+    <img src="createTime.svg"   alt="create time" style="display: none;" class=" mb-3" width="300" height="200">
+    <i class="fa-solid fa-user-plus"></i>
+    <h5>Employee Registration</h5>
+  </div>
+ 
+  <div class="text-center" (click)="goToCreate()">
+    
+    <mat-icon class="icono-grande">group_add</mat-icon>
+    <img src="createTime.svg" style="display: none;"  alt="create time" class=" mb-3" width="300" height="200">
+    <h5>Create Employee</h5>
+  </div>
+
   <div class="text-center" (click)="goToCreate()">
     <img src="createTime.svg"  alt="create time" class=" mb-3" width="300" height="200">
     <h5>Schedules</h5>

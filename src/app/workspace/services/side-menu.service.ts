@@ -23,9 +23,9 @@ export class SideMenuService {
           { label: 'SIDEMENU.HOME.CREATE_COMPANY', icon: 'business', route: '/home/inicio/crear-empresa' },
           { label: 'SIDEMENU.HOME.TWO_FACTOR_SECURITY', icon: 'security', route: '/home/inicio/seguridad-2-pasos' },
           { label: 'SIDEMENU.HOME.PERMISSIONS', icon: 'admin_panel_settings', route: '/home/inicio/permisos' },
-          { label: 'SIDEMENU.HOME.TABLES', icon: 'table_chart', route: '/home/tablas' },
-          { label: 'SIDEMENU.HOME.EMPLOYEES', icon: 'groups', route: '/home/inicio/empleados' },
-          { label: 'SIDEMENU.HOME.SCHEDULES', icon: 'schedule', route: '/home/inicio/horarios' },
+          { label: 'SIDEMENU.HOME.TABLES', icon: 'table_chart', route: '/home/inicio/tablas' },
+          { label: 'SIDEMENU.HOME.EMPLOYEES', icon: 'groups', route: '/home/human_resources/employers' },
+          { label: 'SIDEMENU.HOME.SCHEDULES', icon: 'schedule', route: '/home/schedules' },
           { label: 'SIDEMENU.HOME.SECURITY_AUDIT', icon: 'fact_check', route: '/home/inicio/seguridad-auditoria' },
           { label: 'SIDEMENU.HOME.LANGUAGE', icon: 'translate', route: '/home/inicio/idioma' },
           { label: 'SIDEMENU.HOME.INCIDENT_MANAGER', icon: 'bug_report', route: '/home/inicio/gestor-incidencias' },
@@ -51,7 +51,7 @@ export class SideMenuService {
         label: 'SIDEMENU.CUSTOMER_MANAGEMENT.LABEL',
         icon: 'people',
         children: [
-          { label: 'SIDEMENU.CUSTOMER_MANAGEMENT.CLIENTS', icon: 'groups', route: '/home/customers' },
+          { label: 'SIDEMENU.CUSTOMER_MANAGEMENT.CLIENTS', icon: 'groups', route: 'sales/customers' },
         ],
       },
 
@@ -59,20 +59,31 @@ export class SideMenuService {
         label: 'SIDEMENU.COMMERCIAL_SALES.LABEL',
         icon: 'point_of_sale',
         children: [
-          { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_CLASIFICATION', icon: 'inventory_2', route: '/home/classification' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_GROUP', icon: 'inventory_2', route: '/home/group' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_SUBGROUP', icon: 'inventory_2', route: '/home/subgroup' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_SERVICES_REGISTRATION', icon: 'inventory_2', route: '/home/items' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.TYPE_TAXES', icon: 'inventory_2', route: '/home/typetaxes' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.TAXES', icon: 'inventory_2', route: '/home/taxes' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.QUOTER_PROFORMA', icon: 'request_quote', route: '/home/comercial/cotizador-proforma' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.INVOICE_PAYMENT', icon: 'paid', route: '/home/comercial/cobro-factura' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.CREDIT_NOTE', icon: 'receipt', route: '/home/comercial/nota-credito' },
-          { label: 'SIDEMENU.COMMERCIAL_SALES.PRICE_LEVELS', icon: 'trending_up', route: '/home/pricelevels' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_CLASIFICATION', icon: 'inventory_2', route: '/home/inventory/clasification' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_GROUP', icon: 'inventory_2', route: '/home/inventory/groups' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_SUBGROUP', icon: 'inventory_2', route: '/home/inventory/subgroups' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.PRODUCTS_SERVICES_REGISTRATION', icon: 'inventory_2', route: '/home/inventory/items' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.TYPE_TAXES', icon: 'inventory_2', route: '/home/inventory/typetaxes' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.TAXES', icon: 'inventory_2', route: '/home/inventory/taxes' },
+          
+          // { label: 'SIDEMENU.COMMERCIAL_SALES.QUOTER_PROFORMA', icon: 'request_quote', route: '/home/comercial/cotizador-proforma' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.INVOICE_PAYMENT', icon: 'paid', route: '/home/sales/pointofsale/post' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.CREDIT_NOTE', icon: 'receipt', route: '/home/sales/noteofsale/post' },
+          { label: 'SIDEMENU.COMMERCIAL_SALES.PRICE_LEVELS', icon: 'trending_up', route: '/home/inventory/pricing' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.COMMISSIONS_LEVEL', icon: 'trending_up', route: '/home/comercial/nivel-comisiones' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.INTERNAL_CHAT', icon: 'forum', route: '/home/comercial/chat-interno' },
           { label: 'SIDEMENU.COMMERCIAL_SALES.GROUPS_CREATION', icon: 'groups_2', route: '/home/comercial/grupos' },
         ],
+      },{
+        // finansas 
+        label: 'SIDEMENU.FINANCE.LABEL',
+        icon: 'account_balance',
+        children: [
+          { label: 'SIDEMENU.FINANCE.SALES', icon: 'money_off', route: '/home/sales/facturas' },
+          { label: 'SIDEMENU.FINANCE.QUOTES', icon: 'description', route: '/home/sales/proformas' },
+          { label: 'SIDEMENU.FINANCE.NOTES', icon: 'note', route: '/home/sales/noteofsale' },
+        ]
+
       },
 
       {

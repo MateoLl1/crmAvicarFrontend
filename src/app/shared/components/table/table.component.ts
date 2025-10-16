@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import {  DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { environments } from '../../../../environments/environment.development';
-
+import * as bootstrap from 'bootstrap';
+import { environments } from '../../../../environments/environment';
 @Component({
   selector: 'app-table',
   standalone: true,
@@ -14,7 +14,26 @@ import { environments } from '../../../../environments/environment.development';
   styleUrl: './table.component.css',
 })
 export class TableComponent implements OnInit {
+ 
+  /**
+* id se usa para  poder darle orden a la tabla y ocultar los campos 
+* Ejemplo: `id = 'usersTable'`
+* 
+* Se usa para definir el orden y los campos visibles en la tabla.
+*/
   @Input() id = '';
+   /**
+* init se usa para iniciar los campos que se van a ver y dejar los demas ocultos
+* Ejemplo: [init]="'id,name,value'" o [init]="columnas visibles"
+*
+* usar este formato para dar los campos visibles en la tabla
+*/ 
+  @Input() init: string = '';
+  /**
+  * pagination se usa para habilitar la paginación y el buscador en la tabla
+  * datos necesarios para su uso lastpage 
+  * Ejemplo: [pagination]="true"
+  */
   @Input() pagination: boolean = false;
   @Input() lastpage: number = 0;
   @Input() data: any[] = [];
@@ -28,11 +47,17 @@ export class TableComponent implements OnInit {
   @Output() rowClicked = new EventEmitter<any>();
   @Output() filtersselected = new EventEmitter<any>();
 
+   /**
+  * el resultado de filtros sale por filtersselected($event)
+  * datos necesarios para su uso type? por defecto select, field, label, value, options?
+  * 
+  */
   @Input() filters: {
+    type?: 'select'| 'date';
     field: string;
     label: string;
     value: string;
-    options: any[];
+    options?: any[];
   }[] = [];
   columnOrder: string[] = [];
 
@@ -46,14 +71,38 @@ export class TableComponent implements OnInit {
 
   hiddenColumns: Set<string> = new Set();
 
+  ngOnChanges() {
+     const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
+  if (!savedHidden) {
+    if(!this.init) return;
+    const initialColumns = this.init.split(',').map(col => col.trim());
+    if (this.data?.length > 0) {
+      const allColumns = Object.keys(this.data[0]);
+      allColumns.forEach(col => {
+        if (!initialColumns.includes(col)) {
+          this.hiddenColumns.add(col);
+        }
+      });
+    }
+  }
+
+    if(this.multiSelect){
+      this.selectedRows = [];
+      this.rowClicked.emit([]);
+    }else{
+      this.selectedRow = null;
+      this.rowClicked.emit(null);
+    }
+  }
+
 ngOnInit() {
   const savedHidden = localStorage.getItem(`hiddenColumns_${this.id}`);
+  const savedOrderStr = localStorage.getItem(`columnOrder_${this.id}`);
   if (savedHidden) {
     this.hiddenColumns = new Set(JSON.parse(savedHidden));
   }
 
-  const savedOrderStr = localStorage.getItem(`columnOrder_${this.id}`);
-  const currentColumns = this.data.length > 0 ? Object.keys(this.data[0]) : [];
+  const currentColumns = this.data?.length > 0 ? Object.keys(this.data[0]) : [];
 
   let columnOrder: string[] = [];
 
@@ -169,6 +218,13 @@ moveColumn(oldIndex: number, newIndex: number) {
 selectAllRows() {
   this.selectedRows = this.data.map((_, i) => i);
   this.rowClicked.emit(this.selectedRows.map(i => this.data[i]));
+}
+openconfiguremodal(){
+  const modalElement = document.getElementById('configureModal');
+    if (modalElement) {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
+    }
 }
 
 clearSelection() {

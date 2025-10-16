@@ -1,142 +1,239 @@
-<div class="modal fade" id="itemmodal" tabindex="-1" aria-labelledby="itemmodalLabel" aria-hidden="true">
+<div
+  class="modal fade"
+  id="itemmodal"
+  tabindex="-1"
+  aria-labelledby="itemmodalLabel"
+  aria-hidden="true"
+>
   <div class="modal-dialog modal-dialog-centered modal-xl">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="itemmodalLabel">
-          {{ productForm.get('id')?.value ? 'Editar Producto' : 'Crear Producto' }}
+          {{
+            productForm.get("id")?.value ? "Editar Producto" : "Crear Producto"
+          }}
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Cerrar"
+        ></button>
       </div>
 
       <div class="modal-body">
         <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+          <div class="row g-3">
+            <div class="mb-3">
+              <label for="photo" class="form-label">Foto</label>
+              <input
+                type="file"
+                id="photo"
+                accept="image/*"
+                class="form-control"
+                (change)="onFileSelected($event)"
+              />
+            </div>
+            @if(previewUrl){
 
+            <div class="mt-2">
+              <img
+                [src]="previewUrl"
+                alt="Vista previa"
+                class="img-thumbnail"
+                style="max-height: 150px"
+              />
+            </div>
+            }
+          </div>
           <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label fw-bold">Nombre</label>
-              <input type="text" class="form-control" formControlName="name" placeholder="nombre de producto" />
+              <input
+                type="text"
+                class="form-control"
+                formControlName="name"
+                placeholder="nombre de producto"
+              />
             </div>
 
             <div class="col-md-3">
               <label class="form-label fw-bold">Precio</label>
-              <input type="number" class="form-control" formControlName="price" />
+              <input
+                type="number"
+                class="form-control"
+                formControlName="price"
+              />
             </div>
-             <div class="col-md-3">
+            <div class="col-md-3">
               <label class="form-label fw-bold">Costo</label>
-              <input type="number" class="form-control" formControlName="costo" />
+              <input
+                type="number"
+                class="form-control"
+                formControlName="costo"
+              />
             </div>
 
             <div class="col-md-3">
               <label class="form-label fw-bold">Cantidad</label>
-              <input type="number" class="form-control" formControlName="amount" />
+              <input
+                type="number"
+                class="form-control"
+                formControlName="amount"
+              />
             </div>
-          
-              <div class="col-md-6">
-                <label class="form-label fw-bold">Estado</label>
-                <select class="form-select" formControlName="state">
-                  <option value=1>activo</option>
-                  <option value=2>inactivo</option>
-                </select>
-              </div>
-               <div class="col-md-6">
-                <label class="form-label fw-bold">Tipo de item</label>
-                <select class="form-select" formControlName="typeitem">
-                  <option value="0">producto</option>
-                  <option value="1">servicio</option>
-                </select>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-bold" for="subgroup">subgrupo </label>
-                <select name="subgroup" id="" formControlName="idsubgroup" class="form-select">
-                  <option value="">Seleccione un subgrupo</option>
-                  @for (item of subGroups; track $index) {
-                    <option [ngValue]="item.id">{{ item.description }}</option>
-                  }
-                </select>
-              </div>
-               <div class="col-md-6">
-                <label class="form-label fw-bold" for="subgroup">Categoria </label>
-                <select name="subgroup" id="" formControlName="idcategory" class="form-select">
-                  <option value="">Seleccione un Categoria</option>
-                  @for (item of itemCategory; track $index) {
-                    <option [ngValue]="item.id">{{ item.description }}</option>
-                  }
-                </select>
-              </div>
-               <div class="col-md-6">
-                <label class="form-label fw-bold" for="taxes">tasa </label>
-                <select name="texes" id="" formControlName="idtaxes" class="form-select">
-                  <option value="">Seleccione ua tasa</option>
-                  @for (item of taxes; track $index) {
-                    <option [ngValue]="item.id">{{ item.description }}</option>
-                  }
-                </select>
-              </div>
-                 <div class="col-md-12">
+
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Estado</label>
+              <select class="form-select" formControlName="state">
+                <option value="1">activo</option>
+                <option value="2">inactivo</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Tipo de item</label>
+              <select class="form-select" formControlName="typeitem">
+                <option value="0">inventario</option>
+                <option value="1">servicio</option>
+                <option value="2">Otros cargos</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold" for="subgroup">subgrupo </label>
+              <select
+                name="subgroup"
+                id=""
+                formControlName="idsubgroup"
+                class="form-select"
+              >
+                <option value="">Seleccione un subgrupo</option>
+                @for (item of subGroups; track $index) {
+                <option [ngValue]="item.id">{{ item.description }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold" for="subgroup"
+                >Categoria
+              </label>
+              <select
+                name="subgroup"
+                id=""
+                formControlName="idcategory"
+                class="form-select"
+              >
+                <option value="">Seleccione un Categoria</option>
+                @for (item of itemCategory; track $index) {
+                <option [ngValue]="item.id">{{ item.description }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold" for="taxes">tasa </label>
+              <select
+                name="texes"
+                id=""
+                formControlName="idtaxes"
+                class="form-select"
+              >
+                <option value="">Seleccione ua tasa</option>
+                @for (item of taxes; track $index) {
+                <option [ngValue]="item.id">{{ item.description }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-12">
               <label class="form-label fw-bold">Descripcion</label>
-              <textarea type="text" class="form-control" formControlName="description"></textarea>
+              <textarea
+                type="text"
+                class="form-control"
+                formControlName="description"
+              ></textarea>
             </div>
-             
           </div>
 
           <hr />
 
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h5 class="mb-0">Campos Personalizados</h5>
-          
-
           </div>
 
           <div formArrayName="customFields" class="row g-3 align-items-end">
             @for (field of customFields.controls; track field; let i = $index) {
-              <div [formGroupName]="i" class="col-12">
-                <div class="row g-2 align-items-end">
-                  <div class="col-md-4">
-                    <input type="text" class="form-control" placeholder="Nombre del campo" formControlName="label" />
-                  </div>
-                  <div class="col-md-2">
-                    <select class="form-select"   formControlName="type">
-                      <option value="text">Texto</option>
-                      <option value="number">Numérico</option>
-                      <option value="boolean">Booleano</option>
-                    </select>
-                  </div>
-                  <div class="col-md-1 text-center">
-                    <label for="">requerido</label>
-                    <input type="checkbox"  class="form-check-input" formControlName="required" />
-                  </div>
-                  <div class="col-md-3">
-                    @if (field.get('type')?.value === 'text') {
-                      <input type="text" class="form-control" formControlName="value" placeholder="Valor"/>
-                    }
-                    @if (field.get('type')?.value === 'number') {
-                      <input type="number" class="form-control" formControlName="value" placeholder="Valor"/>
-                    }
-                    @if (field.get('type')?.value === 'boolean') {
-                      <select class="form-select" formControlName="value">
-                        <option [ngValue]="true">true</option>
-                        <option [ngValue]="false">false</option>
-                      </select>
-                    }
-                  </div>
-                
+            <div [formGroupName]="i" class="col-12">
+              <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Nombre del campo"
+                    formControlName="label"
+                  />
+                </div>
+                <div class="col-md-2">
+                  <select class="form-select" formControlName="type">
+                    <option value="text">Texto</option>
+                    <option value="number">Numérico</option>
+                    <option value="boolean">Booleano</option>
+                  </select>
+                </div>
+                <div class="col-md-1 text-center">
+                  <label for="">requerido</label>
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    formControlName="required"
+                  />
+                </div>
+                <div class="col-md-3">
+                  @if (field.get('type')?.value === 'text') {
+                  <input
+                    type="text"
+                    class="form-control"
+                    formControlName="value"
+                    placeholder="Valor"
+                  />
+                  } @if (field.get('type')?.value === 'number') {
+                  <input
+                    type="number"
+                    class="form-control"
+                    formControlName="value"
+                    placeholder="Valor"
+                  />
+                  } @if (field.get('type')?.value === 'boolean') {
+                  <select class="form-select" formControlName="value">
+                    <option [ngValue]="true">true</option>
+                    <option [ngValue]="false">false</option>
+                  </select>
+                  }
                 </div>
               </div>
+            </div>
             }
           </div>
-
 
           <hr />
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-            <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
-              {{ productForm.get('id')?.value ? 'Actualizar' : 'Crear' }}
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cerrar
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="productForm.invalid"
+            >
+              {{ productForm.get("id")?.value ? "Actualizar" : "Crear" }}
             </button>
           </div>
-
         </form>
       </div>
     </div>
   </div>
 </div>
+
+

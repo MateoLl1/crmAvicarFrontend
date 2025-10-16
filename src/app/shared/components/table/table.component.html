@@ -1,4 +1,4 @@
-@if (data.length > 0) {
+@if (data ) {
 
 @if(id !== ''){
 <div class="modal fade" id="configureModal"  tabindex="-1" aria-labelledby="configureModalLabel" aria-hidden="true">
@@ -62,15 +62,20 @@
     <button class="btn btn-outline-secondary btn-sm text-nowrap" (click)="toggleAll()">All</button>
   </div>
   
+}
   @for (filter of filters; track $index) {
     <div class="flex-shrink-0 d-flex flex-column" style="min-width: 150px;">
       <label class="fw-bold small text-nowrap">{{ filter.label }}</label>
+      @if(filter.type === 'date'){
+        <input [(ngModel)]="filter.value" type="date" class="form-control form-control-sm" />
+      } @else {
       <select [(ngModel)]="filter.value" class="form-select form-select-sm">
         <option value="">- Seleccione -</option>
         @for (opt of filter.options; track opt.id) {
           <option [value]="opt.id">{{ opt.description }}</option>
         }
       </select>
+      }
     </div>
   }
   
@@ -80,11 +85,10 @@
     </div>
   }
  
-  @if(id !== ''){
-    <div class="ms-auto flex-shrink-0">
-      <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-bs-toggle="modal" data-bs-target="#configureModal">Configure</button>
-    </div>
-  }
+@if(id !== ''){
+  <div class="ms-auto flex-shrink-0">
+    <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" (click)="openconfiguremodal()">Configure</button>
+  </div>
 }
 </div>
 

@@ -12,12 +12,13 @@ export class CustomersService {
   delete(id:number){
     return this.http.delete(environments.apiBaseUrl+'/api/sales/customers/'+id);
   }
-  getcustomers({all = false, page = 1, search = '', filtros =[]} : {all?:boolean, page?:number, search?:string ,filtros?:any[]} = {}){
+  getcustomers({all = false, page = 1, search = '', filtros = {}} : {all?:boolean, page?:number, search?:string ,filtros?:{}} = {}){
     return this.http.get(environments.apiBaseUrl+'/api/sales/customers', {
       params: {
         all: all ? '1' : '0',
         page: page.toString(),
         search: search,
+        ...filtros
       }
     });
   }

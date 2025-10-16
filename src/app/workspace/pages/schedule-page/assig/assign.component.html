@@ -1,44 +1,48 @@
  <div>
       <div>
         <!--   STAR FILTERS    -->
-        <div class="d-flex mb-3 gap-2">
-          <div class="input-group">
-            <input type="text"
-                   class="form-control"
-                   placeholder="Search by name"
-                   [(ngModel)]="searchTerm"
-                   name="searchTerm">
-            <button class="btn btn-outline-primary" type="button" (click)="onSearch()">
-              Buscar
-            </button>
-          </div>
-          <select class="form-select" aria-label="Default select example"
-                  [(ngModel)]="state"
-                  (change)="onSearch()">
-            name="selectedState">
-            <option value="1" selected>Active</option>
-            <option value="0">Inactive</option>
-          </select>
-        </div>
+<!--        <div class="d-flex mb-3 gap-2">-->
+<!--          <div class="input-group">-->
+<!--            <input type="text"-->
+<!--                   class="form-control"-->
+<!--                   placeholder="Search by name"-->
+<!--                   [(ngModel)]="searchTerm"-->
+<!--                   name="searchTerm">-->
+<!--            <button class="btn btn-outline-primary" type="button" (click)="onSearch()">-->
+<!--              Buscar-->
+<!--            </button>-->
+<!--          </div>-->
+<!--          <select class="form-select" aria-label="Default select example"-->
+<!--                  [(ngModel)]="state"-->
+<!--                  (change)="onSearch()">-->
+<!--            name="selectedState">-->
+<!--            <option value="1" selected>Active</option>-->
+<!--            <option value="0">Inactive</option>-->
+<!--          </select>-->
+<!--        </div>-->
         <!--   END FILTERS    -->
         <!--   STAR BUTTONS    -->
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2" (click)="newUser()">
+          <button type="button"
+                  class="btn btn-add flex-fill d-flex align-items-center justify-content-center gap-2"
+                  (click)="openModal('new')">
             <mat-icon>add</mat-icon>
             <span>New</span>
           </button>
-          <button type="button" class="btn btn-edit flex-fill d-flex align-items-center justify-content-center gap-2"
-                  (click)="selectUser(selectedUser!)"
+
+          <button type="button"
+                  class="btn btn-edit flex-fill d-flex align-items-center justify-content-center gap-2"
+                  (click)="openModal('edit')"
                   [disabled]="!selectedUser">
             <mat-icon>edit</mat-icon>
             <span>Edit</span>
           </button>
-          <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"
-                  (click)="toggleState(selectedUser?.id!)"
-                  [disabled]="!selectedUser">
-            <!--            <mat-icon></mat-icon>-->
-            <span>Ative/Inactive</span>
-          </button>
+<!--          <button type="button" class="btn btn-state flex-fill d-flex align-items-center justify-content-center gap-2"-->
+<!--                  (click)="toggleState(selectedUser?.id!)"-->
+<!--                  [disabled]="!selectedUser">-->
+<!--            &lt;!&ndash;            <mat-icon></mat-icon>&ndash;&gt;-->
+<!--            <span>Ative/Inactive</span>-->
+<!--          </button>-->
 <!--          <button type="button"-->
 <!--                  class="btn btn-print flex-fill d-flex align-items-center justify-content-center gap-2"-->
 <!--                  (click)="downloadPdf()">-->
@@ -47,40 +51,65 @@
 <!--          </button>-->
           <button type="button"
                   class="btn btn-delete flex-fill d-flex align-items-center justify-content-center gap-2"
-                  (click)="deleteUser(selectedUser?.id!)"
+                  (click)="deleteAssign(selectedUser?.assignment_id!)"
                   [disabled]="!selectedUser">
             <mat-icon class="me-2">delete_outline</mat-icon>
             <span>Delete</span>
           </button>
         </div>
-        <div class="d-flex justify-content-end py-3">
-          <span>Total: {{totalAll}}</span>
-        </div>
+<!--        <div class="d-flex justify-content-end py-3">-->
+<!--          <span>Total: {{totalAll}}</span>-->
+<!--        </div>-->
         <!--   END BUTTONS    -->
         <!--   STAR FORM    -->
-        <div *ngIf="showForm">
-          <div class="d-flex justify-content-center">
-            <h1 class="fs-5 mt-3" >{{ selectedUser?.id ? 'Edit' : 'Create' }}</h1>
-          </div>
-          <form [formGroup]="formUser()" (ngSubmit)="onSubmit(this.formUser().value)">
-            <div class="form-floating mb-3 py-3 px-2">
-              <div class="form-floating mb-3">
-                <input type="text" class="form-control" id="nameInput" placeholder="Name" formControlName="name">
-                <label for="nameInput">Name</label>
+        <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+              <div class="modal-header bg-primary">
+                <h5 class="modal-title" id="userModalLabel">{{ selectedUser?.id ? 'Edit Assign' : 'Assign' }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
-              <div class="d-flex justify-content-center gap-2">
-                <button type="submit" class="btn btn-save d-flex align-items-center justify-content-center gap-2" [disabled]="formUser().invalid">
-                  <mat-icon>check_circle_outline</mat-icon><span>Save</span></button>
-                <button type="button" class="btn btn-cancel d-flex align-items-center justify-content-center gap-2" (click)="cancelForm()">
-                  <mat-icon>cancel</mat-icon><span>Cancel</span></button>
-              </div>
+
+              <form [formGroup]="formUser()" (ngSubmit)="onSubmit()">
+                <div class="modal-body">
+                  <div class="form-floating mb-3">
+                    <select class="form-select" id="userSelect" formControlName="user_id">
+                      <option value="" disabled selected>Seleccione un usuario</option>
+                      <option *ngFor="let user of usersAll" [value]="user.id">
+                        {{ user.name }}
+                      </option>
+                    </select>
+                    <label for="userSelect">Usuario</label>
+                  </div>
+
+                  <div class="form-floating mb-3">
+                    <select class="form-select" id="scheduleSelect" formControlName="schedule_id">
+                      <option value="" disabled selected>Seleccione un horario</option>
+                      <option *ngFor="let schedule of scheduleAll" [value]="schedule.id">
+                        {{ schedule.description }}
+                      </option>
+                    </select>
+                    <label for="scheduleSelect">Horario</label>
+                  </div>
+
+                </div>
+
+                <div class="modal-footer d-flex justify-content-between">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <mat-icon>cancel</mat-icon> Cancel
+                  </button>
+                  <button type="submit" class="btn btn-success" [disabled]="formUser().invalid">
+                    <mat-icon>check_circle_outline</mat-icon> Save
+                  </button>
+                </div>
+              </form>
             </div>
-          </form>
+          </div>
         </div>
         <!--   END FORM    -->
         <!-- STAR   LIST    -->
         <div>
-          <table class="table">
+          <table class="table mt-3">
             <thead>
             <tr>
               <th scope="col"></th>
@@ -99,6 +128,8 @@
                   <mat-icon>swap_vert</mat-icon>
                 </ng-template>
               </th>
+              <th scope="col">Schedule</th>
+
             </tr>
             </thead>
             <tbody>
@@ -112,11 +143,12 @@
                   aria-controls="collapseExample"
                   type="checkbox"
                   class="form-check-input"
-                  [checked]="selectedUser?.id === User.id"
+                  [checked]="selectedUser?.assignment_id === User.assignment_id"
                   (change)="selectOnly(User)"
                 />
               </th>
               <td>{{ User.name }}</td>
+              <td>{{ User.schedule_description }}</td>
             </tr>
             </tbody>
           </table>

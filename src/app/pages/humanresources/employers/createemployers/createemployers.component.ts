@@ -370,7 +370,7 @@ addPhone(phoneData: any = null) {
   const phoneGroup = this.fb.group({
     phonecode: [phoneData?.phonecode || '+593', Validators.required],
     name: [phoneData?.name || '', ],
-    email: [phoneData?.email || '', [ Validators.email]],
+    email: [phoneData?.email || '', [ ]],
     phone: [phoneData?.phone || '', [Validators.required, Validators.minLength(1), Validators.pattern(/^\d+$/) ]],
   });
   this.phones.push(phoneGroup);

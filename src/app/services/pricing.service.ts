@@ -45,7 +45,7 @@ export class PricingService {
   getpricelevelitems() {
     return this.http.get(environments.apiBaseUrl+'/api/inventory/itempricelevel');
   }
-  getdiscountitems( {all = false, page = 1, search = '', filtros =[]} : {all?:boolean, page?:number, search?:string ,filtros?:any[]} = {}) {
+  getdiscountitems( {all = false, page = 1, search = '', filtros ={}} : {all?:boolean, page?:number, search?:string ,filtros?:any} = {}) {
     return this.http.get(environments.apiBaseUrl+'/api/inventory/discountitems', {params:{all: all.toString(), page: page.toString(), search , filters: JSON.stringify(filtros)  }});
   }
   getpriceitem(id:any) {

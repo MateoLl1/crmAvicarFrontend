@@ -130,6 +130,9 @@ export class AuthService {
   getToken(): string | null {
     return localStorage.getItem(this.tokenKey);
   }
+  getUserInfo(){
+    return JSON.parse(localStorage.getItem(this.userKey) || '{}');
+  }
 
   getTenant(): string | null {
     const u = this.currentUserSubject.value;

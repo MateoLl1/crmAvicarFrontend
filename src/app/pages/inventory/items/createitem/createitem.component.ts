@@ -23,6 +23,8 @@ export class CreateitemComponent implements OnInit, OnChanges {
   taxes: any[] = [];
   itemCategory: any;
   templates: any[] = []; 
+   previewUrl: string | ArrayBuffer | null = null;
+selectedFile: File | null = null;
 
   private subGS = inject(SubGroupService);
   private itemsS = inject(ItemsService);
@@ -44,6 +46,7 @@ export class CreateitemComponent implements OnInit, OnChanges {
       customFields: this.fb.array([]),
       idtaxes: ['', Validators.required],
       idcategory: [''],
+      photo: [null],
     });
   }
 
@@ -150,33 +153,101 @@ export class CreateitemComponent implements OnInit, OnChanges {
     });
   }
 
-  onSubmit() {
-    if (this.productForm.valid) {
-      const payload = this.productForm.value;
+  onFileSelected(event: any) {
+  const file: File = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      const img = new Image();
+      img.src = e.target.result;
 
-      this.itemsS.create(payload).subscribe({
-        next: () => {
-         Swal.fire({
-  position: 'center',
-  icon: 'success',
-  title: 'Guardado correctamente',
-  showConfirmButton: false,
-  timer: 1500,
-}).then(() => {
-  this.formSubmit.emit();
-});
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const size = 400; // tamaño
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
 
-        },
-        error: () => {
-          Swal.fire({
-            position: 'center',
-            icon: 'error',
-            title: 'Error al guardar',
-            showConfirmButton: false,
-            timer: 1500,
-          });
-        }
-      });
-    }
+        if (!ctx) return;
+
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            this.selectedFile = new File([blob], file.name, { type: 'image/webp' });
+
+            
+            const previewReader = new FileReader();
+            previewReader.onload = () => {
+              this.previewUrl = previewReader.result;
+            };
+            previewReader.readAsDataURL(this.selectedFile);
+          }
+        }, 'image/webp', 0.8); //  calidad 80% backend comprime mas 50%
+      };
+    };
+    reader.readAsDataURL(file);
   }
+}
+
+ onSubmit() {
+  if (this.productForm.valid) {
+    const payload = this.productForm.value;
+
+    // Crear FormData para enviar datos + imagen
+    const formData = new FormData();
+
+    // Agregar los campos simples
+    for (const key in payload) {
+      if (key !== 'customFields' && payload[key] !== null && payload[key] !== undefined) {
+        formData.append(key, payload[key]);
+      }
+    }
+
+    // Agregar customFields como JSON
+    if (payload.customFields && payload.customFields.length > 0) {
+      formData.append('customFields', JSON.stringify(payload.customFields));
+    }
+
+    // Agregar imagen si existe
+    if (this.selectedFile) {
+      formData.append('photo', this.selectedFile, this.selectedFile.name);
+    }
+
+    this.itemsS.create(formData).subscribe({
+      next: () => {
+        Swal.fire({
+          position: 'center',
+          icon: 'success',
+          title: 'Guardado correctamente',
+          showConfirmButton: false,
+          timer: 1500,
+        }).then(() => {
+          this.formSubmit.emit();
+        });
+      },
+      error: (err) => {
+        console.error(err);
+        const mensaje =
+          err?.error?.message ||
+          (err?.error?.errors
+            ? Object.values(err.error.errors).flat().join(', ')
+            : 'Error desconocido');
+
+        Swal.fire({
+          position: 'center',
+          icon: 'error',
+          title: 'Error al guardar',
+          text: mensaje,
+          showConfirmButton: true,
+        });
+      },
+    });
+  }
+}
+
 }

@@ -1,10 +1,13 @@
-import { Component, OnInit, signal } from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit, signal} from '@angular/core';
 import {UsersService} from '../../../services/users.service';
 import { FormsModule, ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angular/forms';
 import { saveAs } from 'file-saver';
 import { MatIcon } from '@angular/material/icon';
-import {User} from '../../../../models/user.model';
+import { UserWithSchedule } from '../../../../core/interfaces/user.interface';
 import {NgForOf, NgIf} from '@angular/common';
+import * as bootstrap from 'bootstrap';
+import {ScheduleService} from '../../../../services/schedule.service';
+import {ScheduleModel} from '../../../../models/schedule.model';
 
 @Component({
   selector: 'app-assign',
@@ -20,8 +23,11 @@ import {NgForOf, NgIf} from '@angular/common';
   styleUrl: './assign.component.css'
 })
 export class AssignComponent {
-  users: User[] = [];
-  selectedUser: User | null = null;
+  users: UserWithSchedule[] = [];
+  usersAll: UserWithSchedule[] = [];
+  scheduleAll: ScheduleModel[] = [];
+
+  selectedUser: UserWithSchedule | null = null;
   showForm = false;
 
   currentPage = 1;
@@ -29,6 +35,7 @@ export class AssignComponent {
   perPage = 10;
   total = 0;
   totalAll = 0;
+  private userModal: bootstrap.Modal | null = null;
 
   sortBy = 'id';
   sortOrder = 'desc';
@@ -38,100 +45,121 @@ export class AssignComponent {
 
   formUser = signal<FormGroup>(
     new FormGroup({
-      name: new FormControl('', [Validators.required]),
-      email: new FormControl('', [Validators.required, Validators.email]),
-      address: new FormControl(''),
-      language: new FormControl('es'),
-      state: new FormControl('active')
+      id: new FormControl(''),
+      user_id: new FormControl('', Validators.required),
+      schedule_id: new FormControl('', Validators.required),
     })
   );
 
-  constructor(private userService: UsersService) {}
+  constructor(private userService: UsersService,
+              private scheduleService: ScheduleService,
+              private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     this.getUsers();
   }
 
-  onSubmit(user: User) {
-    // if (this.selectedUser?.id) {
-    //   this.updateUser(this.selectedUser.id, user);
-    // } else {
-    //   this.createUser(user);
-    // }
-  }
-
   getUsers(page: number = 1): void {
-    // this.userService.getAll(page, this.perPage, this.sortBy, this.sortOrder, this.searchTerm, this.state).subscribe({
-    //   next: response => {
-    //     this.users = response.data || [];
-    //     this.currentPage = response.meta?.current_page || 1;
-    //     this.lastPage = response.meta?.last_page || 1;
-    //     this.total = response.meta?.total || 0;
-    //     this.totalAll = response.meta?.total_all || 0;
-    //   },
-    //   error: err => console.log(err)
-    // });
+    this.userService.getUsersWithSchedules(page, this.perPage).subscribe({
+      next: (response) => {
+        this.users = response.data;
+        this.currentPage = response.current_page;
+        this.total = response.total;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error cargando usuarios:', err);
+      }
+    });
   }
 
-  createUser(user: Partial<User>): void {
-    // this.userService.store(user).subscribe({
-    //   next: (response) => {
-    //     this.users.unshift(response);
-    //     this.getUsers();
-    //     this.formUser().reset();
-    //   },
-    //   error: err => this.alertMessage = 'Error al crear el usuario'
-    // });
+  getUsersAll(page: number = 1): void {
+    this.userService.getUsers(page, this.perPage).subscribe({
+      next: (response) => {
+        this.usersAll = response.data;
+        this.currentPage = response.current_page;
+        this.total = response.total;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error cargando usuarios:', err);
+      }
+    });
   }
 
-  updateUser(id: number, user: Partial<User>): void {
-    // this.userService.update(id, user).subscribe({
-    //   next: () => {
-    //     this.getUsers();
-    //   },
-    //   error: err => console.log(err)
-    // });
+  getSchedules(): void {
+    this.scheduleService.ItemSelected().subscribe({
+      next: response => {
+        this.scheduleAll = response.data || [];
+        console.log(response.data)
+        this.cdr.detectChanges();
+
+
+      },
+      error: err => console.log(err)
+    });
   }
 
-  deleteUser(id: number): void {
-    // this.userService.delete(id).subscribe({
-    //   next: () => {
-    //     this.showForm = false;
-    //     this.formUser().reset();
-    //     this.getUsers();
-    //   },
-    //   error: err => console.log(err)
-    // });
+  onSubmit(): void {
+    const formValue = this.formUser().value;
+
+    if (formValue.user_id && formValue.schedule_id) {
+      if (formValue.id) {
+        this.updateAssign(formValue.user_id, formValue.schedule_id, formValue);
+      } else {
+        this.createAssign(formValue.user_id, formValue);
+      }
+    }
   }
 
-  downloadExcel() {
-    // this.userService.exportExcel().subscribe({
-    //   next: (blob: Blob) => {
-    //     saveAs(blob, 'Users.xlsx');
-    //   },
-    //   error: (err) => console.log(err)
-    // });
+  createAssign(userId: number, data: any): void {
+    this.scheduleService.assignSchedule(userId, {
+      schedule_id: data.schedule_id,
+      tolerance: data.tolerance || 0,
+      state: data.state || 'active'
+    }).subscribe({
+      next: (response) => {
+        this.alertMessage = response.message;
+        this.getUsers();
+        this.formUser().reset();
+        this.closeModal()
+      },
+      error: (err) => {
+        console.error(err);
+      }
+    });
   }
 
-  downloadPdf() {
-    // this.userService.exportPdf().subscribe(blob => {
-    //   saveAs(blob, 'Users.pdf');
-    // });
+  updateAssign(userId: number, scheduleId: number, data: any): void {
+    this.scheduleService.updateAssignedSchedule(userId, scheduleId, {
+      tolerance: data.tolerance || 0,
+      state: data.state || 'active'
+    }).subscribe({
+      next: (response) => {
+        this.alertMessage = response.message;
+        this.getUsers();
+        this.formUser().reset();
+        this.closeModal();
+      },
+      error: (err) => {
+        console.error(err);
+      }
+    });
   }
 
-  toggleState(id: number): void {
-    // this.userService.changeState(id).subscribe({
-    //   next: () => {
-    //     this.showForm = false;
-    //     this.formUser().reset();
-    //     this.getUsers();
-    //   },
-    //   error: err => console.log(err)
-    // });
+  deleteAssign(assignmentId: number): void {
+    this.scheduleService.deleteAssignedSchedule(assignmentId).subscribe({
+      next: (response) => {
+        this.alertMessage = response.message;
+        this.getUsers();
+      },
+      error: (err) => console.error(err)
+    });
   }
 
-  selectOnly(user: User) {
-    if (this.selectedUser?.id === user.id) {
+  selectOnly(user: UserWithSchedule) {
+    if (this.selectedUser?.assignment_id === user.assignment_id) {
       this.selectedUser = null;
     } else {
       this.selectedUser = user;
@@ -140,7 +168,7 @@ export class AssignComponent {
     this.formUser().reset();
   }
 
-  selectUser(user: User): void {
+  selectUser(user: UserWithSchedule): void {
     if (!user) return;
     this.showForm = true;
     this.formUser().patchValue({
@@ -150,12 +178,6 @@ export class AssignComponent {
       language: user.language,
       state: user.state
     });
-  }
-
-  newUser() {
-    this.selectedUser = null;
-    this.showForm = true;
-    this.formUser().reset();
   }
 
   prevPage() {
@@ -188,4 +210,35 @@ export class AssignComponent {
   onSearch(): void {
     this.getUsers(1);
   }
+
+  openModal(mode: 'new' | 'edit') {
+    const modalElement = document.getElementById('userModal');
+    if (!modalElement) return;
+
+    this.userModal = new bootstrap.Modal(modalElement);
+    this.getUsersAll();
+    this.getSchedules();
+
+    if (mode === 'new') {
+      this.selectedUser = null;
+      this.formUser().reset();
+    }
+    else if (mode === 'edit' && this.selectedUser) {
+
+      this.formUser().patchValue({
+        id: this.selectedUser.assignment_id,
+        user_id: this.selectedUser.user_id,
+        schedule_id: this.selectedUser.schedule_id,
+      });
+    }
+
+    this.userModal.show();
+  }
+
+
+
+  closeModal() {
+    this.userModal?.hide();
+  }
+
 }

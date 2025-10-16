@@ -61,8 +61,9 @@ export class PricelevelComponent implements OnInit {
     );
     myModal.show();
   }
+  dataselected: any = null;
   new() {
-    this.selectedrows = [{}];
+    this.dataselected = { id: null, description: '', type: 1, cuantity: 0, value: 0, dateinit: null, dateend: null, state: 1 };
     this.openmodal();
   }
   delete() {
@@ -113,7 +114,9 @@ export class PricelevelComponent implements OnInit {
       });
     }}
   edit() {
+    this.dataselected = this.selectedrows[0];
     if (this.selectedrows.length != 1) {
+      this.dataselected = this.selectedrows[0];
       Swal.fire({
         icon: 'error',
         title: 'Seleccione un registro para editar',

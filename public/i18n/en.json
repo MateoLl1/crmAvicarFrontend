@@ -109,6 +109,12 @@
       "CALENDARS_REGISTRATION": "Calendars registry",
       "TASKS_REGISTRATION": "Tasks registry"
     },
+    "FINANCE": {
+      "LABEL": "Finance",
+      "SALES": "Sales",
+      "QUOTES": "Quotes",
+      "NOTES": "Notes"
+    },
     "REPORTS_DASHBOARD": {
       "LABEL": "Reports & dashboard",
       "FUNNEL": "Funnel",
