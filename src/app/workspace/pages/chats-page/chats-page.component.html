@@ -29,25 +29,42 @@
       <div class="list-toolbar" (click)="$event.stopPropagation()">
         <div class="tb-row">
           <span class="tb-title">Filtros</span>
+
           <label class="tb-chip">
             <mat-icon>person</mat-icon>
-            <select class="chip-select" disabled>
-              <option>Tipo de cliente</option>
+            <select
+              class="chip-select"
+              [value]="selectedTypeFilter() ?? ''"
+              (change)="
+                selectedTypeFilter.set(
+                  $any($event.target).value ? +$any($event.target).value : null
+                )
+              "
+            >
+              <option value="">Tipo de cliente</option>
+              <option *ngFor="let t of customerTypes()" [value]="t.id">
+                {{ t.name }}
+              </option>
             </select>
           </label>
+
           <label class="tb-chip">
             <mat-icon>timeline</mat-icon>
             <select class="chip-select" disabled>
               <option>Fase del embudo</option>
             </select>
           </label>
+
           <label class="tb-chip">
             <mat-icon>view_kanban</mat-icon>
             <select class="chip-select" disabled>
               <option>Embudo</option>
             </select>
           </label>
-          <button class="btn mini ghost tb-clear" disabled>Limpiar</button>
+
+          <button class="btn mini ghost tb-clear" (click)="clearTypeFilter()">
+            Limpiar
+          </button>
         </div>
       </div>
 
@@ -63,6 +80,7 @@
           <img class="avatar-img" [src]="url" alt="avatar" />
         </ng-container>
         <ng-template #ph><div class="avatar"></div></ng-template>
+
         <div class="meta">
           <div class="name">{{ jidToTitle(c) }}</div>
           <div class="jid">{{ c.remote_jid }}</div>
@@ -138,6 +156,7 @@
         <button class="icon-btn head-more" (click)="toggleConvMenu($event)">
           <mat-icon>more_vert</mat-icon>
         </button>
+
         <div class="menu-panel" *ngIf="convMenuOpen()">
           <button class="menu-item">Ver contacto</button>
           <button class="menu-item">Silenciar</button>
@@ -352,31 +371,6 @@
               </button>
             </div>
           </div>
-
-          <button class="icon-btn quick" (click)="toggleQuickReplies($event)">
-            <mat-icon>flash_on</mat-icon>
-          </button>
-          <div class="quick-panel" *ngIf="quickOpen()">
-            <input
-              class="qp-search"
-              type="text"
-              placeholder="Buscar respuesta rápida"
-              [value]="quickSearch()"
-              (input)="
-                quickSearch.set($any($event.target).value); searchQuickReplies()
-              "
-            />
-            <div class="qp-list">
-              <button
-                class="qp-item"
-                *ngFor="let q of quickResults()?.data || []"
-                (click)="insertQuickReply(q)"
-              >
-                <div class="qp-title">{{ q.title }}</div>
-                <div class="qp-short">;{{ q.shortcut }}</div>
-              </button>
-            </div>
-          </div>
         </div>
 
         <div class="pending-media" *ngIf="pendingMedia() as p">
@@ -416,11 +410,13 @@
         </div>
 
         <textarea
+          #composer
           class="input"
           rows="1"
           placeholder="Escribe un mensaje"
           [value]="composing()"
-          (input)="composing.set($any($event.target).value)"
+          (input)="onComposerInput($event)"
+          (keydown)="onComposerKeydown($event)"
         ></textarea>
 
         <div class="right-tools">
@@ -437,6 +433,28 @@
           <mat-icon>send</mat-icon>
           Enviar
         </button>
+
+        <div class="quick-panel" *ngIf="quickOpen()">
+          <input
+            class="qp-search"
+            type="text"
+            placeholder="Buscar respuesta rápida"
+            [value]="quickSearch()"
+            (input)="
+              quickSearch.set($any($event.target).value); searchQuickReplies()
+            "
+          />
+          <div class="qp-list">
+            <button
+              class="qp-item"
+              *ngFor="let q of quickResults()?.data || []"
+              (click)="insertQuickReply(q)"
+            >
+              <div class="qp-title">{{ q.title }}</div>
+              <div class="qp-short">;{{ q.shortcut }}</div>
+            </button>
+          </div>
+        </div>
 
         <div class="location-panel" *ngIf="locationOpen()">
           <div class="loc-row">

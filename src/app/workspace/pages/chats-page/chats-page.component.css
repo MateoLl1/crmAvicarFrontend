@@ -570,7 +570,7 @@
 .label-panel {
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
+  right: 0;
   width: 320px;
   background: #fff;
   border: 1px solid #e5e7eb;
@@ -587,7 +587,7 @@
   margin-bottom: 8px;
 }
 .lp-list {
-  max-height: 220px;
+  max-height: 260px;
   overflow: auto;
   display: grid;
   gap: 6px;

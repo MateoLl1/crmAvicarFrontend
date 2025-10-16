@@ -36,6 +36,7 @@ export class ChatsPageComponent implements OnInit {
   @ViewChild('vidInput') vidInput!: ElementRef<HTMLInputElement>;
   @ViewChild('audInput') audInput!: ElementRef<HTMLInputElement>;
   @ViewChild('msgScroll') msgScroll!: ElementRef<HTMLElement>;
+  @ViewChild('composer') composerRef!: ElementRef<HTMLTextAreaElement>;
 
   instances = signal<WaAccount[]>([]);
   instanceName = signal<string | null>(null);
@@ -82,43 +83,56 @@ export class ChatsPageComponent implements OnInit {
 
   private bottomTimer: any = null;
 
-  readonly canSend = computed(() => !!this.composing().trim() || !!this.pendingMedia());
-
-  readonly filteredChats = computed(() => {
-    const q = this.search().toLowerCase().trim();
-    const list = this.chats();
-    if (!q) return list;
-    return list.filter(c =>
-      (this.jidToTitle(c) || '').toLowerCase().includes(q) ||
-      (c.remote_jid || '').toLowerCase().includes(q)
-    );
+  readonly selectedAccount = computed(() => {
+    const inst = this.instanceName();
+    return this.instances().find(a => a.external_key === inst) || null;
   });
 
-  trackByJid = (_: number, c: any) => c.remote_jid;
-  trackByMsg = (_: number, r: any) => this.recordKeyId(r);
+  readonly canSend = computed(() => !!this.composing().trim() || !!this.pendingMedia());
 
-  quickOpen = signal(false);
-  quickSearch = signal('');
-  quickResults = signal<Paginated<QuickReply> | null>(null);
-
+  // filtros de lista
   customerTypes = signal<CustomerType[]>([]);
-  selectedCustomerTypeId = signal<number | null>(null);
+  selectedTypeFilter = signal<number | null>(null);
+  private typeByJid = signal<Record<string, number | null>>({});
 
+  // etiquetas por contacto
   allLabels = signal<LeadLabel[]>([]);
   contactLabels = signal<LeadLabel[]>([]);
   labelPickerOpen = signal(false);
   labelSearch = signal('');
+  selectedCustomerTypeId = signal<number | null>(null);
 
-  selectedAccount = computed(() => {
-    const inst = this.instanceName();
-    const list = this.instances();
-    return list.find(a => a.external_key === inst) || null;
-  });
+  // respuestas rápidas
+  quickOpen = signal(false);
+  quickSearch = signal('');
+  quickResults = signal<Paginated<QuickReply> | null>(null);
 
   channelType = 'whatsapp';
 
+  readonly filteredChats = computed(() => {
+    const q = this.search().toLowerCase().trim();
+    const typeFilter = this.selectedTypeFilter();
+    const list = this.chats();
+    return list.filter(c => {
+      const title = (this.jidToTitle(c) || '').toLowerCase();
+      const jid = (c.remote_jid || '').toLowerCase();
+      const matchesText = !q || title.includes(q) || jid.includes(q);
+      if (!matchesText) return false;
+      if (!typeFilter) return true;
+      const tmap = this.typeByJid();
+      const t = tmap[c.remote_jid];
+      if (typeof t === 'number') return t === typeFilter;
+      return true;
+    });
+  });
+
+  // trackBys
+  trackByJid = (_: number, c: any) => c.remote_jid;
+  trackByMsg = (_: number, r: any) => this.recordKeyId(r);
+
   constructor() {
     this.stickers.set(this.emojiSvc.getAll());
+
     effect(() => {
       const inst = this.instanceName();
       const list = this.filteredChats();
@@ -136,14 +150,35 @@ export class ChatsPageComponent implements OnInit {
         }
       }
     }, { allowSignalWrites: true });
+
     effect(() => {
       if (!this.quickOpen()) return;
       this.searchQuickReplies();
     });
+
+    effect(() => {
+      const acc = this.selectedAccount();
+      const list = this.chats();
+      if (!acc || !list.length) return;
+      const map = { ...this.typeByJid() };
+      const missing = list.slice(0, 100).filter(c => !(c.remote_jid in map));
+      if (!missing.length) return;
+      for (const c of missing) {
+        this.tagging.showCustomerType({
+          channel_type: this.channelType,
+          channel_account_id: Number((acc as any).id ?? 0),
+          remote_id: c.remote_jid
+        }).subscribe(r => {
+          const current = this.typeByJid();
+          this.typeByJid.set({ ...current, [c.remote_jid]: r.data ? r.data.id : null });
+        });
+      }
+    }, { allowSignalWrites: true });
   }
 
   ngOnInit(): void {
     this.loadInstances();
+    this.ctSvc.index({ is_active: true }).subscribe(r => this.customerTypes.set(r.data || []));
   }
 
   @HostListener('document:click')
@@ -207,15 +242,6 @@ export class ChatsPageComponent implements OnInit {
     }
   }
 
-  toggleQuickReplies(e: MouseEvent) {
-    e.stopPropagation();
-    this.quickOpen.set(!this.quickOpen());
-    this.attachOpen.set(false);
-    this.stickerOpen.set(false);
-    this.locationOpen.set(false);
-    this.labelPickerOpen.set(false);
-  }
-
   openLabelPicker(e: MouseEvent) {
     e.stopPropagation();
     this.labelPickerOpen.set(!this.labelPickerOpen());
@@ -246,6 +272,7 @@ export class ChatsPageComponent implements OnInit {
     this.selectedChat.set(null);
     this.messages.set(null);
     this.avatars.set({});
+    this.typeByJid.set({});
     if (v) this.loadChats();
   }
 
@@ -284,7 +311,6 @@ export class ChatsPageComponent implements OnInit {
     const chat = this.selectedChat();
     if (!acc || !chat) return;
     const remoteId = chat.remote_jid;
-    this.ctSvc.index({ is_active: true }).subscribe(r => this.customerTypes.set(r.data || []));
     this.llSvc.index({ is_active: true }).subscribe(r => this.allLabels.set(r.data || []));
     this.tagging.showCustomerType({ channel_type: this.channelType, channel_account_id: Number((acc as any).id ?? 0), remote_id: remoteId }).subscribe(r => {
       this.selectedCustomerTypeId.set(r.data ? r.data.id : null);
@@ -305,7 +331,10 @@ export class ChatsPageComponent implements OnInit {
       channel_account_id: Number((acc as any).id ?? 0),
       remote_id: chat.remote_jid,
       customer_type_id: v as any
-    }).subscribe();
+    }).subscribe(() => {
+      const map = this.typeByJid();
+      this.typeByJid.set({ ...map, [chat.remote_jid]: v });
+    });
   }
 
   addLabels(ids: number[]) {
@@ -349,6 +378,43 @@ export class ChatsPageComponent implements OnInit {
     return items.filter(l => l.name.toLowerCase().includes(q));
   }
 
+  // === quick replies invocadas con "/" ===
+  onComposerInput(event: Event) {
+    const el = event.target as HTMLTextAreaElement;
+    const val = el.value;
+    this.composing.set(val);
+    const pos = el.selectionStart ?? val.length;
+    const before = val.slice(0, pos);
+    const idx = before.lastIndexOf('/');
+    if (idx === -1) {
+      this.quickOpen.set(false);
+      return;
+    }
+    const afterSlash = before.slice(idx + 1);
+    if (/\s/.test(afterSlash)) {
+      this.quickOpen.set(false);
+      return;
+    }
+    this.quickSearch.set(afterSlash);
+    this.quickOpen.set(true);
+    this.searchQuickReplies();
+  }
+
+  onComposerKeydown(e: KeyboardEvent) {
+    if (this.quickOpen()) {
+      if (e.key === 'Escape') {
+        this.quickOpen.set(false);
+      }
+      if (e.key === 'Enter') {
+        const first = this.quickResults()?.data?.[0];
+        if (first) {
+          e.preventDefault();
+          this.insertQuickReply(first);
+        }
+      }
+    }
+  }
+
   searchQuickReplies() {
     const acc = this.selectedAccount();
     if (!acc) return;
@@ -363,22 +429,27 @@ export class ChatsPageComponent implements OnInit {
   }
 
   insertQuickReply(qr: QuickReply) {
-    const cur = this.composing();
+    const el = this.composerRef?.nativeElement;
     const content = qr.content || '';
-    this.composing.set(cur ? `${cur}\n${content}` : content);
+    if (!el) {
+      const cur = this.composing();
+      this.composing.set(cur ? `${cur}\n${content}` : content);
+      this.quickOpen.set(false);
+      this.scrollToBottom(0, true);
+      return;
+    }
+    const val = el.value;
+    const pos = el.selectionStart ?? val.length;
+    const before = val.slice(0, pos);
+    const slashIdx = before.lastIndexOf('/');
+    const after = val.slice(pos);
+    const newVal = `${before.slice(0, slashIdx)}${content}${after}`;
+    this.composing.set(newVal);
+    el.value = newVal;
+    const caret = (before.slice(0, slashIdx) + content).length;
+    el.setSelectionRange(caret, caret);
     this.quickOpen.set(false);
     this.scrollToBottom(0, true);
-  }
-
-  scrollToBottom(wait = 0, force = false) {
-    if (this.bottomTimer) clearTimeout(this.bottomTimer);
-    this.bottomTimer = setTimeout(() => {
-      const el = this.msgScroll?.nativeElement;
-      if (!el) return;
-      if (!force && !this.stickBottom()) return;
-      el.scrollTop = el.scrollHeight;
-      this.bottomTimer = null;
-    }, wait);
   }
 
   syncAndLoadMessages() {
@@ -391,6 +462,17 @@ export class ChatsPageComponent implements OnInit {
       next: () => this.loadMessages(chat.id),
       error: () => this.loadMessages(chat.id)
     });
+  }
+
+  scrollToBottom(wait = 0, force = false) {
+    if (this.bottomTimer) clearTimeout(this.bottomTimer);
+    this.bottomTimer = setTimeout(() => {
+      const el = this.msgScroll?.nativeElement;
+      if (!el) return;
+      if (!force && !this.stickBottom()) return;
+      el.scrollTop = el.scrollHeight;
+      this.bottomTimer = null;
+    }, wait);
   }
 
   loadMessages(conversationId: number) {
@@ -687,5 +769,9 @@ export class ChatsPageComponent implements OnInit {
   getAvatar(c: any): string | null {
     const v = this.avatars()[c.remote_jid];
     return v || null;
+  }
+
+  clearTypeFilter() {
+    this.selectedTypeFilter.set(null);
   }
 }
