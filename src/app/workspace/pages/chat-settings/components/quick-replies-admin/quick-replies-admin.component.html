@@ -1,0 +1,207 @@
+<div class="tools">
+  <input
+    class="in"
+    type="text"
+    placeholder="Buscar..."
+    [value]="q()"
+    (input)="q.set($any($event.target).value)"
+  />
+  <button class="btn ghost" (click)="search()">
+    <mat-icon>search</mat-icon>Buscar
+  </button>
+</div>
+
+<div class="new">
+  <div class="row">
+    <input
+      class="in"
+      type="text"
+      placeholder="Título"
+      [value]="fTitle()"
+      (input)="fTitle.set($any($event.target).value)"
+    />
+    <input
+      class="in small"
+      type="text"
+      placeholder=";shortcut"
+      [value]="fShortcut()"
+      (input)="fShortcut.set($any($event.target).value)"
+    />
+    <select
+      class="in small"
+      [value]="fVisibility()"
+      (change)="fVisibility.set($any($event.target).value)"
+    >
+      <option value="global">global</option>
+      <option value="restricted">restricted</option>
+    </select>
+    <input
+      class="in small"
+      type="text"
+      placeholder="canal"
+      [value]="fChannelType()"
+      (input)="fChannelType.set($any($event.target).value)"
+    />
+    <input
+      class="in small"
+      type="number"
+      placeholder="cuentaId"
+      [value]="fChannelAccountId() ?? ''"
+      (input)="setFChannelAccountIdFromEvent($event)"
+    />
+    <input
+      class="in small"
+      type="text"
+      placeholder="locale"
+      [value]="fLocale()"
+      (input)="fLocale.set($any($event.target).value)"
+    />
+    <input
+      class="in small"
+      type="number"
+      placeholder="orden"
+      [value]="fOrder() ?? 0"
+      (input)="setFOrderFromEvent($event)"
+    />
+    <label class="chk"
+      ><input
+        type="checkbox"
+        [checked]="fActive()"
+        (change)="fActive.set($any($event.target).checked)"
+      />Activo</label
+    >
+  </div>
+  <textarea
+    class="ta"
+    rows="3"
+    placeholder="Contenido"
+    [value]="fContent()"
+    (input)="fContent.set($any($event.target).value)"
+  ></textarea>
+  <div class="actions">
+    <button class="btn primary" (click)="create()">
+      <mat-icon>add</mat-icon>Agregar
+    </button>
+  </div>
+</div>
+
+<div class="list">
+  <div class="head">
+    <div>Título</div>
+    <div>Shortcut</div>
+    <div>Visibilidad</div>
+    <div>Canal</div>
+    <div>Cuenta</div>
+    <div>Locale</div>
+    <div>Orden</div>
+    <div>Activo</div>
+    <div></div>
+  </div>
+
+  <div class="item" *ngFor="let r of listing()?.data || []">
+    <ng-container *ngIf="editId() !== r.id; else editTpl">
+      <div>{{ r.title }}</div>
+      <div>
+        ;<b>{{ r.shortcut }}</b>
+      </div>
+      <div>{{ r.visibility }}</div>
+      <div>{{ r.channel_type || "—" }}</div>
+      <div>{{ r.channel_account_id ?? "—" }}</div>
+      <div>{{ r.locale || "—" }}</div>
+      <div>{{ r.sort_order }}</div>
+      <div>{{ r.is_active ? "Sí" : "No" }}</div>
+      <div class="actions">
+        <button class="icon" (click)="startEdit(r)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button class="icon danger" (click)="remove(r.id)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-template #editTpl>
+      <div>
+        <input
+          class="in"
+          type="text"
+          [value]="eTitle()"
+          (input)="eTitle.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <input
+          class="in small"
+          type="text"
+          [value]="eShortcut()"
+          (input)="eShortcut.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <select
+          class="in small"
+          [value]="eVisibility()"
+          (change)="eVisibility.set($any($event.target).value)"
+        >
+          <option value="global">global</option>
+          <option value="restricted">restricted</option>
+        </select>
+      </div>
+      <div>
+        <input
+          class="in small"
+          type="text"
+          [value]="eChannelType()"
+          (input)="eChannelType.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <input
+          class="in small"
+          type="number"
+          [value]="eChannelAccountId() ?? ''"
+          (input)="setEChannelAccountIdFromEvent($event)"
+        />
+      </div>
+      <div>
+        <input
+          class="in small"
+          type="text"
+          [value]="eLocale()"
+          (input)="eLocale.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <input
+          class="in small"
+          type="number"
+          [value]="eOrder() ?? 0"
+          (input)="setEOrderFromEvent($event)"
+        />
+      </div>
+      <div>
+        <input
+          type="checkbox"
+          [checked]="eActive()"
+          (change)="eActive.set($any($event.target).checked)"
+        />
+      </div>
+      <div class="actions">
+        <button class="icon" (click)="saveEdit(r.id)">
+          <mat-icon>save</mat-icon>
+        </button>
+        <button class="icon" (click)="cancelEdit()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="colspan">
+        <textarea
+          class="ta"
+          rows="3"
+          [value]="eContent()"
+          (input)="eContent.set($any($event.target).value)"
+        ></textarea>
+      </div>
+    </ng-template>
+  </div>
+</div>

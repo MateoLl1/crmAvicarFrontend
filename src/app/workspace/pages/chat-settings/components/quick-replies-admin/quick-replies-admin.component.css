@@ -1,0 +1,97 @@
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.in {
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+.in.small {
+  width: 120px;
+}
+.btn {
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  background: #fff;
+}
+.btn.ghost {
+  background: #fff;
+}
+.btn.primary {
+  background: #0ea5e9;
+  color: #fff;
+  border-color: #0ea5e9;
+}
+.new {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ta {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+.chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.list {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.head,
+.item {
+  display: grid;
+  grid-template-columns: 2fr 140px 120px 120px 120px 120px 80px 80px 120px;
+  align-items: start;
+  gap: 8px;
+}
+.head {
+  background: #f3f4f6;
+  font-weight: 700;
+  padding: 8px 10px;
+}
+.item {
+  border-top: 1px solid #f1f5f9;
+  padding: 8px 10px;
+}
+.icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.icon.danger {
+  color: #dc2626;
+}
+.colspan {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+}

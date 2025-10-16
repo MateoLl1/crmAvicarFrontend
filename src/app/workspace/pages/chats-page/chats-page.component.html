@@ -32,39 +32,39 @@
 
           <label class="tb-chip">
             <mat-icon>person</mat-icon>
-            <select class="chip-select">
+            <select
+              class="chip-select"
+              [value]="selectedTypeFilter() ?? ''"
+              (change)="
+                selectedTypeFilter.set(
+                  $any($event.target).value ? +$any($event.target).value : null
+                )
+              "
+            >
               <option value="">Tipo de cliente</option>
-              <option>Lead</option>
-              <option>Cliente</option>
-              <option>Proveedor</option>
-              <option>Partner</option>
+              <option *ngFor="let t of customerTypes()" [value]="t.id">
+                {{ t.name }}
+              </option>
             </select>
           </label>
 
           <label class="tb-chip">
             <mat-icon>timeline</mat-icon>
-            <select class="chip-select">
-              <option value="">Fase del embudo</option>
-              <option>Nuevo</option>
-              <option>Contactado</option>
-              <option>Calificado</option>
-              <option>Propuesta</option>
-              <option>Cerrado ganado</option>
-              <option>Cerrado perdido</option>
+            <select class="chip-select" disabled>
+              <option>Fase del embudo</option>
             </select>
           </label>
 
           <label class="tb-chip">
             <mat-icon>view_kanban</mat-icon>
-            <select class="chip-select">
-              <option value="">Embudo</option>
-              <option>Ventas</option>
-              <option>Soporte</option>
-              <option>Onboarding</option>
+            <select class="chip-select" disabled>
+              <option>Embudo</option>
             </select>
           </label>
 
-          <button class="btn mini ghost tb-clear">Limpiar</button>
+          <button class="btn mini ghost tb-clear" (click)="clearTypeFilter()">
+            Limpiar
+          </button>
         </div>
       </div>
 
@@ -74,18 +74,16 @@
         class="item"
         *ngFor="let c of filteredChats(); trackBy: trackByJid"
         (click)="selectChat(c)"
-        [class.active]="selectedChat()?.remoteJid === c.remoteJid"
+        [class.active]="selectedChat()?.remote_jid === c.remote_jid"
       >
         <ng-container *ngIf="getAvatar(c) as url; else ph">
           <img class="avatar-img" [src]="url" alt="avatar" />
         </ng-container>
-        <ng-template #ph>
-          <div class="avatar"></div>
-        </ng-template>
+        <ng-template #ph><div class="avatar"></div></ng-template>
 
         <div class="meta">
           <div class="name">{{ jidToTitle(c) }}</div>
-          <div class="jid">{{ c.remoteJid }}</div>
+          <div class="jid">{{ c.remote_jid }}</div>
         </div>
       </div>
     </aside>
@@ -93,7 +91,67 @@
     <main class="chat-main" *ngIf="selectedChat(); else empty">
       <header class="conv-head" (click)="$event.stopPropagation()">
         <div class="title">{{ jidToTitle(selectedChat()!) }}</div>
-        <div class="sub">{{ selectedChat()!.remoteJid }}</div>
+        <div class="sub">{{ selectedChat()!.remote_jid }}</div>
+
+        <div class="tagging">
+          <label class="ct-wrap">
+            <span class="ct-label">Tipo</span>
+            <select
+              class="ct-select"
+              [value]="selectedCustomerTypeId() ?? ''"
+              (change)="changeCustomerType($any($event.target).value)"
+            >
+              <option value="">Sin tipo</option>
+              <option *ngFor="let t of customerTypes()" [value]="t.id">
+                {{ t.name }}
+              </option>
+            </select>
+          </label>
+
+          <div class="labels">
+            <div
+              class="chip"
+              *ngFor="let l of contactLabels()"
+              [style.borderColor]="l.color || '#e5e7eb'"
+              [style.background]="l.color ? l.color + '22' : '#f3f4f6'"
+            >
+              <span
+                class="chip-dot"
+                [style.background]="l.color || '#9ca3af'"
+              ></span>
+              <span class="chip-name">{{ l.name }}</span>
+              <button class="chip-x" (click)="removeLabel(l.id)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <button class="chip add" (click)="openLabelPicker($event)">
+              <mat-icon>add</mat-icon><span>Añadir</span>
+            </button>
+
+            <div class="label-panel" *ngIf="labelPickerOpen()">
+              <input
+                class="lp-search"
+                type="text"
+                placeholder="Buscar etiqueta"
+                [value]="labelSearch()"
+                (input)="labelSearch.set($any($event.target).value)"
+              />
+              <div class="lp-list">
+                <button
+                  class="lp-item"
+                  *ngFor="let l of filteredAvailableLabels()"
+                  (click)="addLabels([l.id])"
+                >
+                  <span
+                    class="lp-dot"
+                    [style.background]="l.color || '#9ca3af'"
+                  ></span>
+                  <span class="lp-name">{{ l.name }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <button class="icon-btn head-more" (click)="toggleConvMenu($event)">
           <mat-icon>more_vert</mat-icon>
@@ -108,16 +166,128 @@
         </div>
       </header>
 
-      <div class="msg-scroll">
+      <div class="msg-scroll" #msgScroll (scroll)="onScrollMessages()">
         <div class="loading" *ngIf="loadingMessages()">Cargando mensajes…</div>
 
         <ng-container *ngIf="messages() as msg">
+          <button
+            class="btn mini ghost load-more"
+            *ngIf="msg.meta.current_page < msg.meta.last_page"
+            (click)="loadMore()"
+          >
+            Cargar anteriores
+          </button>
+
           <div
             class="bubble"
-            *ngFor="let r of msg.records; trackBy: recordKeyId"
+            *ngFor="let r of msg.data; trackBy: trackByMsg"
             [class.me]="isFromMe(r)"
           >
-            <div class="text">{{ recordText(r) }}</div>
+            <ng-container *ngIf="isImage(r); else notImg">
+              <ng-container *ngIf="firstAttachment(r) as att">
+                <ng-container
+                  *ngIf="attPublicUrl(att) as url; else imgFallback"
+                >
+                  <img
+                    class="bubble-img"
+                    [src]="url"
+                    alt="img"
+                    loading="lazy"
+                    (load)="scrollToBottom(50)"
+                    (error)="onMediaError(att)"
+                  />
+                </ng-container>
+                <ng-template #imgFallback>
+                  <button
+                    class="btn mini ghost"
+                    (click)="retryAttachment(att.id)"
+                  >
+                    No se pudo cargar. Reintentar
+                  </button>
+                  <div class="text" *ngIf="recordText(r)">
+                    {{ recordText(r) }}
+                  </div>
+                </ng-template>
+              </ng-container>
+            </ng-container>
+
+            <ng-template #notImg>
+              <ng-container *ngIf="isVideo(r); else notVid">
+                <ng-container *ngIf="firstAttachment(r) as att">
+                  <ng-container
+                    *ngIf="attPublicUrl(att) as url; else vidFallback"
+                  >
+                    <video
+                      class="bubble-video"
+                      [src]="url"
+                      controls
+                      preload="metadata"
+                      (loadedmetadata)="scrollToBottom(50)"
+                      (error)="onMediaError(att)"
+                    ></video>
+                  </ng-container>
+                  <ng-template #vidFallback>
+                    <button
+                      class="btn mini ghost"
+                      (click)="retryAttachment(att.id)"
+                    >
+                      No se pudo cargar. Reintentar
+                    </button>
+                    <div class="text" *ngIf="recordText(r)">
+                      {{ recordText(r) }}
+                    </div>
+                  </ng-template>
+                </ng-container>
+              </ng-container>
+            </ng-template>
+
+            <ng-template #notVid>
+              <ng-container *ngIf="isAudio(r); else notAud">
+                <ng-container *ngIf="firstAttachment(r) as att">
+                  <ng-container
+                    *ngIf="attPublicUrl(att) as url; else audFallback"
+                  >
+                    <audio
+                      class="bubble-audio"
+                      [src]="url"
+                      controls
+                      preload="metadata"
+                      (loadedmetadata)="scrollToBottom(50)"
+                      (error)="onMediaError(att)"
+                    ></audio>
+                  </ng-container>
+                  <ng-template #audFallback>
+                    <button
+                      class="btn mini ghost"
+                      (click)="retryAttachment(att.id)"
+                    >
+                      No se pudo cargar. Reintentar
+                    </button>
+                    <div class="text" *ngIf="recordText(r)">
+                      {{ recordText(r) }}
+                    </div>
+                  </ng-template>
+                </ng-container>
+              </ng-container>
+            </ng-template>
+
+            <ng-template #notAud>
+              <ng-container *ngIf="isDocument(r); else justText">
+                <ng-container *ngIf="firstAttachment(r) as att">
+                  <button type="button" class="doc-link" (click)="openDoc(att)">
+                    {{ att?.file_name || "Documento" }}
+                  </button>
+                  <div class="text" *ngIf="recordText(r)">
+                    {{ recordText(r) }}
+                  </div>
+                </ng-container>
+              </ng-container>
+            </ng-template>
+
+            <ng-template #justText>
+              <div class="text">{{ recordText(r) }}</div>
+            </ng-template>
+
             <div class="time">{{ recordTime(r) }}</div>
           </div>
         </ng-container>
@@ -125,20 +295,77 @@
 
       <footer class="composer" (click)="$event.stopPropagation()">
         <div class="left-tools">
-          <button class="icon-btn audio">
-            <mat-icon>mic</mat-icon>
+          <input
+            type="file"
+            #docInput
+            hidden
+            (change)="handleFilePicked($event, 'document')"
+          />
+          <input
+            type="file"
+            #imgInput
+            accept="image/*"
+            hidden
+            (change)="handleFilePicked($event, 'image')"
+          />
+          <input
+            type="file"
+            #vidInput
+            accept="video/*"
+            hidden
+            (change)="handleFilePicked($event, 'video')"
+          />
+          <input
+            type="file"
+            #audInput
+            accept="audio/*"
+            hidden
+            (change)="handleFilePicked($event, 'audio')"
+          />
+
+          <button class="icon-btn clip" (click)="toggleAttach($event)">
+            <mat-icon>attach_file</mat-icon>
           </button>
+
+          <div class="attach-panel" *ngIf="attachOpen()">
+            <button
+              class="attach-item doc"
+              (click)="docInput.click(); attachOpen.set(false)"
+            >
+              <mat-icon>description</mat-icon><span>Documento</span>
+            </button>
+            <button
+              class="attach-item img"
+              (click)="imgInput.click(); attachOpen.set(false)"
+            >
+              <mat-icon>image</mat-icon><span>Imagen</span>
+            </button>
+            <button
+              class="attach-item vid"
+              (click)="vidInput.click(); attachOpen.set(false)"
+            >
+              <mat-icon>movie</mat-icon><span>Video</span>
+            </button>
+            <button
+              class="attach-item location"
+              (click)="openLocationPanel($event)"
+            >
+              <mat-icon>location_on</mat-icon><span>Ubicación</span>
+            </button>
+          </div>
 
           <div class="sticker-wrap">
             <button class="icon-btn sticker" (click)="toggleStickers($event)">
               <mat-icon>insert_emoticon</mat-icon>
             </button>
-
             <div class="sticker-panel" *ngIf="stickerOpen()">
               <button
                 class="sticker-item"
-                *ngFor="let s of stickers"
-                (click)="stickerOpen.set(false)"
+                *ngFor="let s of stickers()"
+                (click)="
+                  composing.set((composing() + ' ' + s).trim());
+                  stickerOpen.set(false)
+                "
               >
                 {{ s }}
               </button>
@@ -146,72 +373,131 @@
           </div>
         </div>
 
-        <textarea
-          class="input"
-          rows="1"
-          placeholder="Escribe un mensaje"
-          [value]="composing()"
-          (input)="composing.set($any($event.target).value)"
-        ></textarea>
-
-        <div class="right-tools">
-          <button class="icon-btn clip" (click)="toggleAttach($event)">
-            <mat-icon>attach_file</mat-icon>
-          </button>
-
-          <div class="attach-panel" *ngIf="attachOpen()">
-            <input type="file" #docInput hidden />
-            <input type="file" #imgInput accept="image/*" hidden />
-            <input type="file" #vidInput accept="video/*" hidden />
-            <input type="file" #audInput accept="audio/*" hidden />
-
-            <button
-              class="attach-item doc"
-              (click)="docInput.click(); attachOpen.set(false)"
-            >
-              <mat-icon>description</mat-icon>
-              <span>Documento</span>
-            </button>
-            <button
-              class="attach-item img"
-              (click)="imgInput.click(); attachOpen.set(false)"
-            >
-              <mat-icon>image</mat-icon>
-              <span>Imagen</span>
-            </button>
-            <button
-              class="attach-item vid"
-              (click)="vidInput.click(); attachOpen.set(false)"
-            >
-              <mat-icon>movie</mat-icon>
-              <span>Video</span>
-            </button>
-            <button
-              class="attach-item aud"
-              (click)="audInput.click(); attachOpen.set(false)"
-            >
-              <mat-icon>mic</mat-icon>
-              <span>Audio</span>
-            </button>
-            <button class="attach-item contact">
-              <mat-icon>person</mat-icon>
-              <span>Contacto</span>
-            </button>
-            <button class="attach-item location">
-              <mat-icon>location_on</mat-icon>
-              <span>Ubicación</span>
+        <div class="pending-media" *ngIf="pendingMedia() as p">
+          <div class="pm-content">
+            <ng-container [ngSwitch]="p.kind">
+              <img
+                *ngSwitchCase="'image'"
+                class="pm-thumb"
+                [src]="previewUrl()"
+                alt="preview"
+              />
+              <video
+                *ngSwitchCase="'video'"
+                class="pm-thumb"
+                [src]="previewUrl()"
+                muted
+              ></video>
+              <ng-container *ngSwitchCase="'audio'">
+                <audio
+                  class="pm-audio"
+                  [src]="previewUrl()"
+                  controls
+                  *ngIf="previewUrl(); else audioName"
+                ></audio>
+              </ng-container>
+              <ng-template #audioName
+                ><div class="pm-doc">{{ p.file.name }}</div></ng-template
+              >
+              <div *ngSwitchCase="'document'" class="pm-doc">
+                {{ p.file.name }}
+              </div>
+            </ng-container>
+            <button class="pm-remove" (click)="clearPendingMedia()">
+              <mat-icon>close</mat-icon>
             </button>
           </div>
         </div>
 
+        <textarea
+          #composer
+          class="input"
+          rows="1"
+          placeholder="Escribe un mensaje"
+          [value]="composing()"
+          (input)="onComposerInput($event)"
+          (keydown)="onComposerKeydown($event)"
+        ></textarea>
+
+        <div class="right-tools">
+          <button class="icon-btn audio" (click)="audInput.click()">
+            <mat-icon>mic</mat-icon>
+          </button>
+        </div>
+
         <button
           class="btn primary"
+          [disabled]="sending() || !canSend()"
           (click)="sendMessage()"
-          [disabled]="sending() || !composing().trim()"
         >
           <mat-icon>send</mat-icon>
           Enviar
         </button>
+
+        <div class="quick-panel" *ngIf="quickOpen()">
+          <div class="qp-list">
+            <button
+              class="qp-item"
+              *ngFor="let q of allQuickReplies(); let i = index"
+              [attr.data-qindex]="i"
+              [class.active]="i === quickActive()"
+              (mouseover)="quickActive.set(i)"
+              (click)="insertQuickReply(q, { keepMenuOpen: true })"
+            >
+              <div class="qp-title">{{ q.title }}</div>
+              <!-- Aquí el cambio: de ; a / -->
+              <div class="qp-short">/{{ q.shortcut }}</div>
+            </button>
+            <div class="qp-empty" *ngIf="!allQuickReplies().length">
+              Sin resultados
+            </div>
+          </div>
+        </div>
+
+        <div class="location-panel" *ngIf="locationOpen()">
+          <div class="loc-row">
+            <input
+              class="loc-input"
+              type="text"
+              placeholder="Nombre"
+              [value]="locName()"
+              (input)="locName.set($any($event.target).value)"
+            />
+          </div>
+          <div class="loc-row">
+            <input
+              class="loc-input"
+              type="text"
+              placeholder="Dirección"
+              [value]="locAddress()"
+              (input)="locAddress.set($any($event.target).value)"
+            />
+          </div>
+          <div class="loc-row grid">
+            <input
+              class="loc-input"
+              type="number"
+              placeholder="Latitud"
+              [value]="locLat() ?? ''"
+              (input)="onLatInput($event)"
+            />
+            <input
+              class="loc-input"
+              type="number"
+              placeholder="Longitud"
+              [value]="locLng() ?? ''"
+              (input)="onLngInput($event)"
+            />
+          </div>
+          <div class="loc-actions">
+            <button class="btn ghost" (click)="locationOpen.set(false)">
+              Cancelar
+            </button>
+            <button class="btn primary" (click)="sendLocation()">
+              Enviar ubicación
+            </button>
+          </div>
+        </div>
       </footer>
     </main>
 

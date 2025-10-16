@@ -6,19 +6,20 @@ import { PerfilPageComponent } from "../pages/perfil-page/perfil-page.component"
 import { LeadSourcesPageComponent } from "../pages/lead-sources-page/lead-sources-page.component";
 import { ChatsPageComponent } from "../pages/chats-page/chats-page.component";
 import { LeadsPageComponent } from "../pages/leads-page/leads-page.component";
+import { ChatSettingsPageComponent } from "../pages/chat-settings/pages/chat-settings-page.component";
 import { EmployersComponent } from "../../pages/humanresources/employers/employers.component";
 import { CustomerComponent } from "../../pages/sales/customer/customer.component";
-import { ItemsComponent } from "../../pages/inventory/items/items.component";
 import { ClasificationComponent } from "../../pages/inventory/clasification/clasification.component";
 import { GroupsComponent } from "../../pages/inventory/groups/groups.component";
 import { SubgroupsComponent } from "../../pages/inventory/subgroups/subgroups.component";
+import { ItemsComponent } from "../../pages/inventory/items/items.component";
 import { TypetaxesComponent } from "../../pages/inventory/typetaxes/typetaxes.component";
 import { TaxesComponent } from "../../pages/inventory/taxes/taxes.component";
 import { PricingComponent } from "../../pages/inventory/pricing/pricing.component";
+import { SchedulePageComponent } from "../pages/schedule-page/schedule-page.component";
+import { CreateComponent } from "../pages/schedule-page/create/create.component";
+import { AssignComponent } from "../pages/schedule-page/assig/assign.component";
 import { MenuSaleFunnelsComponent } from "../../components/menu-sale-funnels/menu-sale-funnels.component";
-import {SchedulePageComponent} from '../pages/schedule-page/schedule-page.component';
-import {AssignComponent} from '../pages/schedule-page/assig/assign.component';
-import {CreateComponent} from '../pages/schedule-page/create/create.component';
 
 export const workspaceRoutes: Routes = [
   {
@@ -28,6 +29,7 @@ export const workspaceRoutes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
 
       { path: 'dashboard', component: HomePageComponent },
+      { path: 'tablas', component: ChatSettingsPageComponent },
       { path: 'profile', component: PerfilPageComponent },
       { path: 'lead', component: LeadsPageComponent },
       { path: 'lead-source', component: LeadSourcesPageComponent },

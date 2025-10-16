@@ -1,0 +1,75 @@
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.in {
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+.in.small {
+  width: 100px;
+}
+.chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.btn.primary {
+  background: #16a34a;
+  color: #fff;
+}
+.table {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.thead,
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 80px 80px 120px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.thead {
+  background: #f3f4f6;
+  font-weight: 700;
+}
+.row {
+  border-top: 1px solid #f1f5f9;
+}
+.actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.icon.danger {
+  color: #dc2626;
+}
+.tag {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #e5e7eb;
+}
