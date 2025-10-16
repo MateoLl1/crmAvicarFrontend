@@ -232,7 +232,6 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
   display: grid;
   padding: 6px;
-  z-index: 20;
 }
 .menu-item {
   text-align: left;
@@ -322,7 +321,6 @@
   background: #fff;
 }
 .left-tools {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -577,7 +575,6 @@
   border-radius: 12px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
   padding: 8px;
-  z-index: 22;
 }
 .lp-search {
   width: 100%;
@@ -622,12 +619,6 @@
   display: grid;
   gap: 8px;
 }
-.qp-search {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-}
 .qp-list {
   max-height: 260px;
   overflow: auto;
@@ -645,10 +636,19 @@
   background: #f9fafb;
   cursor: pointer;
 }
+.qp-item.active {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
 .qp-title {
   font-weight: 600;
 }
 .qp-short {
   font-size: 12px;
+  color: #64748b;
+}
+.qp-empty {
+  padding: 8px;
+  text-align: center;
   color: #64748b;
 }

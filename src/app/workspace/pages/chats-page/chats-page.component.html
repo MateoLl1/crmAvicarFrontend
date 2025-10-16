@@ -435,24 +435,22 @@
         </button>
 
         <div class="quick-panel" *ngIf="quickOpen()">
-          <input
-            class="qp-search"
-            type="text"
-            placeholder="Buscar respuesta rápida"
-            [value]="quickSearch()"
-            (input)="
-              quickSearch.set($any($event.target).value); searchQuickReplies()
-            "
-          />
           <div class="qp-list">
             <button
               class="qp-item"
-              *ngFor="let q of quickResults()?.data || []"
-              (click)="insertQuickReply(q)"
+              *ngFor="let q of allQuickReplies(); let i = index"
+              [attr.data-qindex]="i"
+              [class.active]="i === quickActive()"
+              (mouseover)="quickActive.set(i)"
+              (click)="insertQuickReply(q, { keepMenuOpen: true })"
             >
               <div class="qp-title">{{ q.title }}</div>
-              <div class="qp-short">;{{ q.shortcut }}</div>
+              <!-- Aquí el cambio: de ; a / -->
+              <div class="qp-short">/{{ q.shortcut }}</div>
             </button>
+            <div class="qp-empty" *ngIf="!allQuickReplies().length">
+              Sin resultados
+            </div>
           </div>
         </div>
 
