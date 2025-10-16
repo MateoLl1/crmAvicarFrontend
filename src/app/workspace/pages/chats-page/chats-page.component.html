@@ -29,42 +29,25 @@
       <div class="list-toolbar" (click)="$event.stopPropagation()">
         <div class="tb-row">
           <span class="tb-title">Filtros</span>
-
           <label class="tb-chip">
             <mat-icon>person</mat-icon>
-            <select class="chip-select">
-              <option value="">Tipo de cliente</option>
-              <option>Lead</option>
-              <option>Cliente</option>
-              <option>Proveedor</option>
-              <option>Partner</option>
+            <select class="chip-select" disabled>
+              <option>Tipo de cliente</option>
             </select>
           </label>
-
           <label class="tb-chip">
             <mat-icon>timeline</mat-icon>
-            <select class="chip-select">
-              <option value="">Fase del embudo</option>
-              <option>Nuevo</option>
-              <option>Contactado</option>
-              <option>Calificado</option>
-              <option>Propuesta</option>
-              <option>Cerrado ganado</option>
-              <option>Cerrado perdido</option>
+            <select class="chip-select" disabled>
+              <option>Fase del embudo</option>
             </select>
           </label>
-
           <label class="tb-chip">
             <mat-icon>view_kanban</mat-icon>
-            <select class="chip-select">
-              <option value="">Embudo</option>
-              <option>Ventas</option>
-              <option>Soporte</option>
-              <option>Onboarding</option>
+            <select class="chip-select" disabled>
+              <option>Embudo</option>
             </select>
           </label>
-
-          <button class="btn mini ghost tb-clear">Limpiar</button>
+          <button class="btn mini ghost tb-clear" disabled>Limpiar</button>
         </div>
       </div>
 
@@ -80,7 +63,6 @@
           <img class="avatar-img" [src]="url" alt="avatar" />
         </ng-container>
         <ng-template #ph><div class="avatar"></div></ng-template>
-
         <div class="meta">
           <div class="name">{{ jidToTitle(c) }}</div>
           <div class="jid">{{ c.remote_jid }}</div>
@@ -93,10 +75,69 @@
         <div class="title">{{ jidToTitle(selectedChat()!) }}</div>
         <div class="sub">{{ selectedChat()!.remote_jid }}</div>
 
+        <div class="tagging">
+          <label class="ct-wrap">
+            <span class="ct-label">Tipo</span>
+            <select
+              class="ct-select"
+              [value]="selectedCustomerTypeId() ?? ''"
+              (change)="changeCustomerType($any($event.target).value)"
+            >
+              <option value="">Sin tipo</option>
+              <option *ngFor="let t of customerTypes()" [value]="t.id">
+                {{ t.name }}
+              </option>
+            </select>
+          </label>
+
+          <div class="labels">
+            <div
+              class="chip"
+              *ngFor="let l of contactLabels()"
+              [style.borderColor]="l.color || '#e5e7eb'"
+              [style.background]="l.color ? l.color + '22' : '#f3f4f6'"
+            >
+              <span
+                class="chip-dot"
+                [style.background]="l.color || '#9ca3af'"
+              ></span>
+              <span class="chip-name">{{ l.name }}</span>
+              <button class="chip-x" (click)="removeLabel(l.id)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <button class="chip add" (click)="openLabelPicker($event)">
+              <mat-icon>add</mat-icon><span>Añadir</span>
+            </button>
+
+            <div class="label-panel" *ngIf="labelPickerOpen()">
+              <input
+                class="lp-search"
+                type="text"
+                placeholder="Buscar etiqueta"
+                [value]="labelSearch()"
+                (input)="labelSearch.set($any($event.target).value)"
+              />
+              <div class="lp-list">
+                <button
+                  class="lp-item"
+                  *ngFor="let l of filteredAvailableLabels()"
+                  (click)="addLabels([l.id])"
+                >
+                  <span
+                    class="lp-dot"
+                    [style.background]="l.color || '#9ca3af'"
+                  ></span>
+                  <span class="lp-name">{{ l.name }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <button class="icon-btn head-more" (click)="toggleConvMenu($event)">
           <mat-icon>more_vert</mat-icon>
         </button>
-
         <div class="menu-panel" *ngIf="convMenuOpen()">
           <button class="menu-item">Ver contacto</button>
           <button class="menu-item">Silenciar</button>
@@ -123,7 +164,6 @@
             *ngFor="let r of msg.data; trackBy: trackByMsg"
             [class.me]="isFromMe(r)"
           >
-            <!-- IMAGEN -->
             <ng-container *ngIf="isImage(r); else notImg">
               <ng-container *ngIf="firstAttachment(r) as att">
                 <ng-container
@@ -152,7 +192,6 @@
               </ng-container>
             </ng-container>
 
-            <!-- VIDEO -->
             <ng-template #notImg>
               <ng-container *ngIf="isVideo(r); else notVid">
                 <ng-container *ngIf="firstAttachment(r) as att">
@@ -183,7 +222,6 @@
               </ng-container>
             </ng-template>
 
-            <!-- AUDIO -->
             <ng-template #notVid>
               <ng-container *ngIf="isAudio(r); else notAud">
                 <ng-container *ngIf="firstAttachment(r) as att">
@@ -214,7 +252,6 @@
               </ng-container>
             </ng-template>
 
-            <!-- DOCUMENTO / PDF -->
             <ng-template #notAud>
               <ng-container *ngIf="isDocument(r); else justText">
                 <ng-container *ngIf="firstAttachment(r) as att">
@@ -276,29 +313,25 @@
               class="attach-item doc"
               (click)="docInput.click(); attachOpen.set(false)"
             >
-              <mat-icon>description</mat-icon>
-              <span>Documento</span>
+              <mat-icon>description</mat-icon><span>Documento</span>
             </button>
             <button
               class="attach-item img"
               (click)="imgInput.click(); attachOpen.set(false)"
             >
-              <mat-icon>image</mat-icon>
-              <span>Imagen</span>
+              <mat-icon>image</mat-icon><span>Imagen</span>
             </button>
             <button
               class="attach-item vid"
               (click)="vidInput.click(); attachOpen.set(false)"
             >
-              <mat-icon>movie</mat-icon>
-              <span>Video</span>
+              <mat-icon>movie</mat-icon><span>Video</span>
             </button>
             <button
               class="attach-item location"
               (click)="openLocationPanel($event)"
             >
-              <mat-icon>location_on</mat-icon>
-              <span>Ubicación</span>
+              <mat-icon>location_on</mat-icon><span>Ubicación</span>
             </button>
           </div>
 
@@ -306,7 +339,6 @@
             <button class="icon-btn sticker" (click)="toggleStickers($event)">
               <mat-icon>insert_emoticon</mat-icon>
             </button>
-
             <div class="sticker-panel" *ngIf="stickerOpen()">
               <button
                 class="sticker-item"
@@ -317,6 +349,31 @@
                 "
               >
                 {{ s }}
+              </button>
+            </div>
+          </div>
+
+          <button class="icon-btn quick" (click)="toggleQuickReplies($event)">
+            <mat-icon>flash_on</mat-icon>
+          </button>
+          <div class="quick-panel" *ngIf="quickOpen()">
+            <input
+              class="qp-search"
+              type="text"
+              placeholder="Buscar respuesta rápida"
+              [value]="quickSearch()"
+              (input)="
+                quickSearch.set($any($event.target).value); searchQuickReplies()
+              "
+            />
+            <div class="qp-list">
+              <button
+                class="qp-item"
+                *ngFor="let q of quickResults()?.data || []"
+                (click)="insertQuickReply(q)"
+              >
+                <div class="qp-title">{{ q.title }}</div>
+                <div class="qp-short">;{{ q.shortcut }}</div>
               </button>
             </div>
           </div>
@@ -380,6 +437,51 @@
           <mat-icon>send</mat-icon>
           Enviar
         </button>
+
+        <div class="location-panel" *ngIf="locationOpen()">
+          <div class="loc-row">
+            <input
+              class="loc-input"
+              type="text"
+              placeholder="Nombre"
+              [value]="locName()"
+              (input)="locName.set($any($event.target).value)"
+            />
+          </div>
+          <div class="loc-row">
+            <input
+              class="loc-input"
+              type="text"
+              placeholder="Dirección"
+              [value]="locAddress()"
+              (input)="locAddress.set($any($event.target).value)"
+            />
+          </div>
+          <div class="loc-row grid">
+            <input
+              class="loc-input"
+              type="number"
+              placeholder="Latitud"
+              [value]="locLat() ?? ''"
+              (input)="onLatInput($event)"
+            />
+            <input
+              class="loc-input"
+              type="number"
+              placeholder="Longitud"
+              [value]="locLng() ?? ''"
+              (input)="onLngInput($event)"
+            />
+          </div>
+          <div class="loc-actions">
+            <button class="btn ghost" (click)="locationOpen.set(false)">
+              Cancelar
+            </button>
+            <button class="btn primary" (click)="sendLocation()">
+              Enviar ubicación
+            </button>
+          </div>
+        </div>
       </footer>
     </main>
 

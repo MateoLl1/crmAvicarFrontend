@@ -5,6 +5,11 @@ import { WhatsappApiService } from '../../../core/services/Whatsapp/whatsapp-api
 import { WaAccount } from '../../../core/interfaces/whatsapp.interfaces';
 import { environments } from '../../../../environments/environment';
 import { EmojiService } from '../../../core/services/Whatsapp/emoji.service';
+import { CustomerTypesService } from '../../../core/services/chat/customer-types.service';
+import { LeadLabelsService } from '../../../core/services/chat/lead-labels.service';
+import { QuickRepliesService } from '../../../core/services/chat/quick-replies.service';
+import { ClientTaggingService } from '../../../core/services/chat/client-tagging.service';
+import { CustomerType, LeadLabel, Paginated, QuickReply } from '../../../core/interfaces/chat-metadata.interfaces';
 
 type MediaKind = 'image' | 'video' | 'document' | 'audio';
 
@@ -18,8 +23,11 @@ type MediaKind = 'image' | 'video' | 'document' | 'audio';
 export class ChatsPageComponent implements OnInit {
   private api = inject(WhatsappApiService);
   private emojiSvc = inject(EmojiService);
+  private ctSvc = inject(CustomerTypesService);
+  private llSvc = inject(LeadLabelsService);
+  private qrSvc = inject(QuickRepliesService);
+  private tagging = inject(ClientTaggingService);
 
-  // === DEBUG ===
   private readonly DEBUG = false;
   private dlog = (...a: any[]) => { if (this.DEBUG) console.log('[ChatsPage]', ...a); };
 
@@ -62,17 +70,13 @@ export class ChatsPageComponent implements OnInit {
   pendingMedia = signal<{ file: File; kind: MediaKind } | null>(null);
   previewUrl = signal<string | null>(null);
 
-  // Autoscroll control
   stickBottom = signal(true);
   justOpenedConv = signal(false);
 
-  // Adjuntos que fallan
   failedMedia = signal<Record<string, boolean>>({});
 
-  // Cache local id -> url para evitar reevaluaciones/relayouts
   private attUrlCache = new Map<number, string>();
 
-  // trackBy estable (evita recrear nodos y recargar medios)
   private keyMemo = new WeakMap<any, string>();
   private keySeq = 1;
 
@@ -90,9 +94,28 @@ export class ChatsPageComponent implements OnInit {
     );
   });
 
-  // === trackBy ESTABLE ===
   trackByJid = (_: number, c: any) => c.remote_jid;
   trackByMsg = (_: number, r: any) => this.recordKeyId(r);
+
+  quickOpen = signal(false);
+  quickSearch = signal('');
+  quickResults = signal<Paginated<QuickReply> | null>(null);
+
+  customerTypes = signal<CustomerType[]>([]);
+  selectedCustomerTypeId = signal<number | null>(null);
+
+  allLabels = signal<LeadLabel[]>([]);
+  contactLabels = signal<LeadLabel[]>([]);
+  labelPickerOpen = signal(false);
+  labelSearch = signal('');
+
+  selectedAccount = computed(() => {
+    const inst = this.instanceName();
+    const list = this.instances();
+    return list.find(a => a.external_key === inst) || null;
+  });
+
+  channelType = 'whatsapp';
 
   constructor() {
     this.stickers.set(this.emojiSvc.getAll());
@@ -113,6 +136,10 @@ export class ChatsPageComponent implements OnInit {
         }
       }
     }, { allowSignalWrites: true });
+    effect(() => {
+      if (!this.quickOpen()) return;
+      this.searchQuickReplies();
+    });
   }
 
   ngOnInit(): void {
@@ -125,12 +152,13 @@ export class ChatsPageComponent implements OnInit {
     this.attachOpen.set(false);
     this.stickerOpen.set(false);
     this.locationOpen.set(false);
+    this.quickOpen.set(false);
+    this.labelPickerOpen.set(false);
   }
 
   onScrollMessages() {
     const el = this.msgScroll?.nativeElement;
-    if (!el) return;
-    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const distance = el ? el.scrollHeight - el.scrollTop - el.clientHeight : 0;
     this.stickBottom.set(distance < 120);
   }
 
@@ -140,6 +168,8 @@ export class ChatsPageComponent implements OnInit {
     this.attachOpen.set(false);
     this.stickerOpen.set(false);
     this.locationOpen.set(false);
+    this.quickOpen.set(false);
+    this.labelPickerOpen.set(false);
   }
 
   toggleAttach(e: MouseEvent) {
@@ -148,6 +178,8 @@ export class ChatsPageComponent implements OnInit {
     this.convMenuOpen.set(false);
     this.stickerOpen.set(false);
     this.locationOpen.set(false);
+    this.quickOpen.set(false);
+    this.labelPickerOpen.set(false);
   }
 
   toggleStickers(e: MouseEvent) {
@@ -156,6 +188,8 @@ export class ChatsPageComponent implements OnInit {
     this.attachOpen.set(false);
     this.convMenuOpen.set(false);
     this.locationOpen.set(false);
+    this.quickOpen.set(false);
+    this.labelPickerOpen.set(false);
   }
 
   openLocationPanel(e: MouseEvent) {
@@ -163,12 +197,32 @@ export class ChatsPageComponent implements OnInit {
     this.locationOpen.set(true);
     this.attachOpen.set(false);
     this.stickerOpen.set(false);
+    this.quickOpen.set(false);
+    this.labelPickerOpen.set(false);
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(pos => {
         this.locLat.set(pos.coords.latitude);
         this.locLng.set(pos.coords.longitude);
       });
     }
+  }
+
+  toggleQuickReplies(e: MouseEvent) {
+    e.stopPropagation();
+    this.quickOpen.set(!this.quickOpen());
+    this.attachOpen.set(false);
+    this.stickerOpen.set(false);
+    this.locationOpen.set(false);
+    this.labelPickerOpen.set(false);
+  }
+
+  openLabelPicker(e: MouseEvent) {
+    e.stopPropagation();
+    this.labelPickerOpen.set(!this.labelPickerOpen());
+    this.quickOpen.set(false);
+    this.attachOpen.set(false);
+    this.stickerOpen.set(false);
+    this.locationOpen.set(false);
   }
 
   loadInstances(): void {
@@ -199,7 +253,6 @@ export class ChatsPageComponent implements OnInit {
     const inst = this.instanceName();
     if (!inst) return;
     this.loadingChats.set(true);
-    // sincroniza y luego lee de DB
     this.api.syncFindChats(inst, { page: 1, pageSize: 200, onlyWithMessages: true, per_page: 50, order: 'desc' }).subscribe({
       next: res => {
         this.chats.set(res.data || []);
@@ -217,12 +270,115 @@ export class ChatsPageComponent implements OnInit {
     this.selectedChat.set(c);
     this.page.set(1);
     this.stickBottom.set(true);
-    this.justOpenedConv.set(true);     // solo al abrir
+    this.justOpenedConv.set(true);
     this.failedMedia.set({});
     this.attUrlCache.clear();
     this.syncAndLoadMessages();
     this.convMenuOpen.set(false);
     this.clearPendingMedia();
+    this.hydrateTagging();
+  }
+
+  hydrateTagging() {
+    const acc = this.selectedAccount();
+    const chat = this.selectedChat();
+    if (!acc || !chat) return;
+    const remoteId = chat.remote_jid;
+    this.ctSvc.index({ is_active: true }).subscribe(r => this.customerTypes.set(r.data || []));
+    this.llSvc.index({ is_active: true }).subscribe(r => this.allLabels.set(r.data || []));
+    this.tagging.showCustomerType({ channel_type: this.channelType, channel_account_id: Number((acc as any).id ?? 0), remote_id: remoteId }).subscribe(r => {
+      this.selectedCustomerTypeId.set(r.data ? r.data.id : null);
+    });
+    this.tagging.getLabels({ channel_type: this.channelType, channel_account_id: Number((acc as any).id ?? 0), remote_id: remoteId }).subscribe(r => {
+      this.contactLabels.set(r.data || []);
+    });
+  }
+
+  changeCustomerType(id: string) {
+    const acc = this.selectedAccount();
+    const chat = this.selectedChat();
+    if (!acc || !chat) return;
+    const v = id ? parseFloat(id) : null;
+    this.selectedCustomerTypeId.set(v as any);
+    this.tagging.updateCustomerType({
+      channel_type: this.channelType,
+      channel_account_id: Number((acc as any).id ?? 0),
+      remote_id: chat.remote_jid,
+      customer_type_id: v as any
+    }).subscribe();
+  }
+
+  addLabels(ids: number[]) {
+    const acc = this.selectedAccount();
+    const chat = this.selectedChat();
+    if (!acc || !chat || !ids.length) return;
+    this.tagging.attachLabels({
+      channel_type: this.channelType,
+      channel_account_id: Number((acc as any).id ?? 0),
+      remote_id: chat.remote_jid,
+      label_ids: ids
+    }).subscribe(() => {
+      const current = new Set(this.contactLabels().map(l => l.id));
+      const toAdd = this.allLabels().filter(l => ids.includes(l.id));
+      const merged = [...this.contactLabels(), ...toAdd.filter(l => !current.has(l.id))];
+      this.contactLabels.set(merged);
+      this.labelPickerOpen.set(false);
+      this.labelSearch.set('');
+    });
+  }
+
+  removeLabel(id: number) {
+    const acc = this.selectedAccount();
+    const chat = this.selectedChat();
+    if (!acc || !chat) return;
+    this.tagging.detachLabel({
+      channel_type: this.channelType,
+      channel_account_id: Number((acc as any).id ?? 0),
+      remote_id: chat.remote_jid,
+      label_id: id
+    }).subscribe(() => {
+      this.contactLabels.set(this.contactLabels().filter(l => l.id !== id));
+    });
+  }
+
+  filteredAvailableLabels(): LeadLabel[] {
+    const q = this.labelSearch().toLowerCase().trim();
+    const selected = new Set(this.contactLabels().map(l => l.id));
+    const items = this.allLabels().filter(l => !selected.has(l.id));
+    if (!q) return items;
+    return items.filter(l => l.name.toLowerCase().includes(q));
+  }
+
+  searchQuickReplies() {
+    const acc = this.selectedAccount();
+    if (!acc) return;
+    const q = this.quickSearch().trim();
+    this.qrSvc.search({
+      q,
+      channel_type: this.channelType,
+      channel_account_id: Number((acc as any).id ?? 0),
+      is_active: true,
+      per_page: 50
+    }).subscribe(res => this.quickResults.set(res));
+  }
+
+  insertQuickReply(qr: QuickReply) {
+    const cur = this.composing();
+    const content = qr.content || '';
+    this.composing.set(cur ? `${cur}\n${content}` : content);
+    this.quickOpen.set(false);
+    this.scrollToBottom(0, true);
+  }
+
+  scrollToBottom(wait = 0, force = false) {
+    if (this.bottomTimer) clearTimeout(this.bottomTimer);
+    this.bottomTimer = setTimeout(() => {
+      const el = this.msgScroll?.nativeElement;
+      if (!el) return;
+      if (!force && !this.stickBottom()) return;
+      el.scrollTop = el.scrollHeight;
+      this.bottomTimer = null;
+    }, wait);
   }
 
   syncAndLoadMessages() {
@@ -237,24 +393,11 @@ export class ChatsPageComponent implements OnInit {
     });
   }
 
-  // >>>> AHORA PÚBLICO (antes private) <<<<
-  scrollToBottom(wait = 0, force = false) {
-    if (this.bottomTimer) clearTimeout(this.bottomTimer);
-    this.bottomTimer = setTimeout(() => {
-      const el = this.msgScroll?.nativeElement;
-      if (!el) return;
-      if (!force && !this.stickBottom()) return;
-      el.scrollTop = el.scrollHeight;
-      this.bottomTimer = null;
-    }, wait);
-  }
-
   loadMessages(conversationId: number) {
     this.api.listDbMessages(conversationId, { order: 'asc', per_page: 100, page: 1 }).subscribe({
       next: res => {
         this.messages.set(res);
         this.loadingMessages.set(false);
-        // solo al abrir por primera vez
         this.scrollToBottom(0, this.justOpenedConv());
         this.justOpenedConv.set(false);
       },
@@ -292,14 +435,10 @@ export class ChatsPageComponent implements OnInit {
     const inst = this.instanceName();
     const chat = this.selectedChat();
     if (!inst || !chat) return;
-
     const pending = this.pendingMedia();
     const text = this.composing().trim();
-
     if (!pending && !text) return;
-
     this.sending.set(true);
-
     if (pending) {
       const caption = text || this.defaultCaptionFor(pending);
       const form = new FormData();
@@ -315,7 +454,6 @@ export class ChatsPageComponent implements OnInit {
       });
       return;
     }
-
     this.api.sendText(inst, chat.remote_jid, text, false).subscribe({
       next: () => this.afterSend(),
       error: () => this.sending.set(false)
@@ -382,7 +520,18 @@ export class ChatsPageComponent implements OnInit {
     });
   }
 
-  // --- DESCARGA/ABRIR DOCS ---
+  onLatInput(e: Event) {
+    const v = (e.target as HTMLInputElement).value;
+    const n = parseFloat(v);
+    this.locLat.set(isNaN(n) ? null : n);
+  }
+
+  onLngInput(e: Event) {
+    const v = (e.target as HTMLInputElement).value;
+    const n = parseFloat(v);
+    this.locLng.set(isNaN(n) ? null : n);
+  }
+
   openDoc(att: any) {
     if (!att) return;
     const id = Number(att.id);
@@ -392,8 +541,6 @@ export class ChatsPageComponent implements OnInit {
       return;
     }
     if (!id) return;
-
-    // intenta re-descargar y abrir
     this.api.retryAttachmentDownload(String(id)).subscribe({
       next: (r) => {
         const url = r?.public_url || r?.data?.public_url;
@@ -419,7 +566,6 @@ export class ChatsPageComponent implements OnInit {
     }
   }
 
-  // Actualiza el attachment en el estado actual
   private patchAttachmentUrlInState(attId: number, url: string) {
     const cur = this.messages();
     if (!cur?.data?.length) return;
@@ -437,28 +583,20 @@ export class ChatsPageComponent implements OnInit {
     if (changed) this.messages.set({ ...cur });
   }
 
-  // Único lugar que construye/recupera URLs de adjuntos (con cache local)
   attPublicUrl(att: any): string | null {
     if (!att) return null;
-
-    // 1) si viene public_url, usarlo y cachear
     if (att.public_url) {
       if (att.id) this.attUrlCache.set(Number(att.id), String(att.public_url));
       return String(att.public_url);
     }
-
-    // 2) si ya lo cacheamos por id
     if (att.id && this.attUrlCache.has(Number(att.id))) {
       return this.attUrlCache.get(Number(att.id))!;
     }
-
-    // 3) si hay storage_path, construir y cachear
     if (att.storage_path) {
       const url = `${environments.apiBaseUrl}/storage/${att.storage_path}`;
       if (att.id) this.attUrlCache.set(Number(att.id), url);
       return url;
     }
-
     return null;
   }
 
@@ -494,7 +632,6 @@ export class ChatsPageComponent implements OnInit {
     return `+${num}`;
   }
 
-  // === trackBy estable para mensajes ===
   recordKeyId(r: any): string {
     if (r?.provider_message_id) return String(r.provider_message_id);
     if (r?.id) return String(r.id);

@@ -1,0 +1,105 @@
+<div class="toolbar">
+  <input
+    class="in"
+    type="text"
+    placeholder="Nombre"
+    [value]="formName()"
+    (input)="formName.set($any($event.target).value)"
+  />
+  <input
+    class="in"
+    type="text"
+    placeholder="#Color"
+    [value]="formColor()"
+    (input)="formColor.set($any($event.target).value)"
+  />
+  <input
+    class="in small"
+    type="number"
+    placeholder="Orden"
+    [value]="formOrder() ?? 0"
+    (input)="onFormOrder($event)"
+  />
+  <label class="chk">
+    <input
+      type="checkbox"
+      [checked]="formActive()"
+      (change)="formActive.set($any($event.target).checked)"
+    />
+    Activo
+  </label>
+  <button class="btn primary" (click)="create()">Agregar</button>
+</div>
+
+<div class="table">
+  <div class="thead">
+    <div>Nombre</div>
+    <div>Color</div>
+    <div>Orden</div>
+    <div>Activo</div>
+    <div></div>
+  </div>
+
+  <div class="row" *ngFor="let r of rows()">
+    <ng-container *ngIf="editRowId() !== r.id; else editTpl">
+      <div>{{ r.name }}</div>
+      <div>
+        <span class="tag" [style.background]="r.color || '#e5e7eb'">{{
+          r.color || "—"
+        }}</span>
+      </div>
+      <div>{{ r.sort_order }}</div>
+      <div>{{ r.is_active ? "Sí" : "No" }}</div>
+      <div class="actions">
+        <button class="icon" (click)="startEdit(r)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button class="icon danger" (click)="remove(r.id)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-template #editTpl>
+      <div>
+        <input
+          class="in"
+          type="text"
+          [value]="editName()"
+          (input)="editName.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <input
+          class="in"
+          type="text"
+          [value]="editColor()"
+          (input)="editColor.set($any($event.target).value)"
+        />
+      </div>
+      <div>
+        <input
+          class="in small"
+          type="number"
+          [value]="editOrder() ?? 0"
+          (input)="onEditOrder($event)"
+        />
+      </div>
+      <div>
+        <input
+          type="checkbox"
+          [checked]="editActive()"
+          (change)="editActive.set($any($event.target).checked)"
+        />
+      </div>
+      <div class="actions">
+        <button class="icon" (click)="saveEdit(r.id)">
+          <mat-icon>save</mat-icon>
+        </button>
+        <button class="icon" (click)="cancelEdit()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </ng-template>
+  </div>
+</div>

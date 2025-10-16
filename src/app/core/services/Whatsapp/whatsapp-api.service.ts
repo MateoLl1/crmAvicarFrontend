@@ -93,7 +93,7 @@ export class WhatsappApiService {
     );
   }
 
-  // === NUEVO: SYNC CHATS y luego LISTA desde DB ===
+
   syncFindChats(
     instanceName: string,
     opts: { page?: number; pageSize?: number; onlyWithMessages?: boolean; per_page?: number; order?: 'asc' | 'desc' }
