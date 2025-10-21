@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environments } from '../../environments/environment.development';
+import { environments } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -16,5 +16,5 @@ export class TaxService {
  create(data:any){
   return this.http.post(environments.apiBaseUrl + '/api/inventory/taxes', data);
  }
-  
+
 }

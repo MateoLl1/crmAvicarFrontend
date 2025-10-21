@@ -3,7 +3,7 @@ import {HttpClient} from '@angular/common/http';
 import {catchError, map, Observable} from 'rxjs';
 import {AmountModel, ApiResponse} from '../models/model.index';
 import {Handle} from '../exceptions/handler';
-import {environments} from '../../environments/environment.development';
+import {environments} from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'

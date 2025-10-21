@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environments } from '../../environments/environment.development';
+import { environments } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -55,7 +55,7 @@ export class PricingService {
     return this.http.get(environments.apiBaseUrl+'/api/inventory/discountitems/'+id);
   }
   deleteitempricelevel(id:any) {
-    
+
     return this.http.delete(environments.apiBaseUrl+'/api/inventory/itempricelevel/'+id);
   }
   deletediscountitem(id:any) {

@@ -5,7 +5,7 @@ import { ApiResponse } from '../models/api-response.model';
 import { SaleFunnelModel } from '../models/sale-funnel.model';
 import { Handle } from '../exceptions/handler';
 import {FunnelStageModel} from '../models/funnel-stage.model';
-import {environments} from '../../environments/environment.development';
+import {environments} from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'

@@ -4,7 +4,7 @@ import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../models/api-response.model';
 import { TypeProcessModel } from '../models/model.index'; // 👈 tu modelo
 import { Handle } from '../exceptions/handler';
-import {environments} from '../../environments/environment.development';
+import {environments} from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'

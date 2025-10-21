@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environments } from '../../environments/environment.development';
+import { environments } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +17,7 @@ export class ItemsService {
   delete(id:number){
     return this.http.delete(environments.apiBaseUrl+'/api/inventory/items/'+id);
   }
-  
+
   importExel(data:any){
     return this.http.post(environments.apiBaseUrl+'/api/inventory/saveitemsarray',data);
 

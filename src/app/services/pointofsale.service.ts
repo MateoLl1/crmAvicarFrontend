@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { environments } from '../../environments/environment.development';
+import { environments } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -32,6 +32,6 @@ getProforma(id:any) {
   return  this.http.get(environments.apiBaseUrl + '/api/sales/pointofsale/proformas/'+id);
 }
 getSale(id:any) {
-  
+
   return  this.http.get(environments.apiBaseUrl + '/api/sales/pointofsale/pos/'+id);}
 }
